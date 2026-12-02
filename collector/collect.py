@@ -145,10 +145,17 @@ def main() -> None:
     ruleset_id = int(env("WOW_RULESET_ID", "1"))
 
     if args.list_houses:
-        for r in (client.rulesets() or {}).get("rulesets", []):
-            print(f"jeu de règles {r.get('id')}: {r.get('name')}")
+        idx = client.rulesets() or {}
+        print("Clés de l'index des jeux de règles :", sorted(idx))
+        for r in idx.get("rulesets", []):
+            detail = client.get(f"/data/wow/ruleset/{r.get('id')}", "dynamic") or {}
+            print(f"jeu de règles {r.get('id')}: {r.get('name') or detail.get('name')}")
+        print(f"Maisons du jeu de règles {ruleset_id} (objets / marchandises en vente) :")
         for h in (client.houses(ruleset_id) or {}).get("auctions", []):
-            print(f"  maison {h.get('id')}: {h.get('name')}")
+            hid = h.get("id")
+            n_items = len((client.house_auctions(ruleset_id, hid) or {}).get("auctions") or [])
+            n_comm = len((client.house_commodities(ruleset_id, hid) or {}).get("auctions") or [])
+            print(f"  maison {hid}: {h.get('name')}  {n_items} / {n_comm}")
         return
 
     house_id = int(env("WOW_HOUSE_ID"))
