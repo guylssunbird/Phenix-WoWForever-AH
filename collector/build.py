@@ -5,6 +5,7 @@ Usage : python collector/build.py [--db data/ah.sqlite] [--out site/dashboard.js
 from __future__ import annotations
 
 import argparse
+import re
 import json
 import os
 import statistics
@@ -18,6 +19,7 @@ import store  # noqa: E402
 DAY = 24 * 3600
 MIN_LISTINGS = 5              # liquidité minimale pour compter un objet
 MIN_QUANTITY = 10             # unités en vente minimales aux deux relevés
+MIN_PRICE = 100               # prix de référence minimal (1 pa) : en dessous, les % n'ont pas de sens
 FLAT = 0.01                   # sous 1 %, un objet est considéré stable
 TOP_N = 10
 
@@ -148,7 +150,15 @@ def build(db_path: str, house_id: int | None, overrides_path: str) -> dict:
         return {r[0]: r[1:] for r in db.execute(
             "SELECT item_id, market_unit, listings, quantity FROM item_stats WHERE snapshot_id = ?", (snap_id,))}
 
-    now_stats = stats(snap_now)
+    # Classements limités aux consommables et composants (les catégories du tableau),
+    # hors commandes d'artisan et caisses, dont les prix n'ont pas de sens à comparer.
+    def eligible(i: int) -> bool:
+        m = meta.get(i, {})
+        name = m.get("name") or ""
+        return bool(m.get("category")) and not re.match(r"(Commission d|Caisse)", name)
+
+    now_stats = {i: v for i, v in stats(snap_now).items() if eligible(i)}
+    all_now = stats(snap_now)
     cache: dict[int, dict] = {}
     periods: dict[str, dict] = {}
     partial_used = False
@@ -172,7 +182,7 @@ def build(db_path: str, house_id: int | None, overrides_path: str) -> dict:
         for item_id, (price, listings, qty) in now_stats.items():
             r = ref_stats.get(item_id)
             if (not r or listings < MIN_LISTINGS or r[1] < MIN_LISTINGS or r[0] <= 0
-                    or qty < MIN_QUANTITY or r[2] < MIN_QUANTITY):
+                    or qty < MIN_QUANTITY or r[2] < MIN_QUANTITY or r[0] < MIN_PRICE):
                 continue
             changes[item_id] = price / r[0] - 1
 
@@ -189,6 +199,7 @@ def build(db_path: str, house_id: int | None, overrides_path: str) -> dict:
             "SELECT g.item_id, SUM(g.copper_gone), SUM(g.qty_gone) FROM item_gone g "
             "JOIN snapshots s ON s.id = g.snapshot_id WHERE s.house_id = ? AND s.taken_at > ? "
             "GROUP BY g.item_id ORDER BY 2 DESC", (house, ref[1])).fetchall()
+        gone = [g for g in gone if eligible(g[0])]
         ranked = sorted(changes.items(), key=lambda kv: kv[1])
         blocks = sorted([(i, c) for i, c, _ in gone if i in changes][:BLOCKS_N],
                         key=lambda ic: changes[ic[0]])
@@ -207,12 +218,60 @@ def build(db_path: str, house_id: int | None, overrides_path: str) -> dict:
             "blocks": [[ref_item(i)["id"], round(c / 10000), round(changes[i], 4)] for i, c in blocks],
         }
 
+    # Périodes longues : comparaison aux moyennes de TSM (pas de relevés horaires si anciens).
+    try:
+        tsm = {r[0]: r[1:] for r in db.execute("SELECT item_id, market, historical FROM tsm_realm")}
+        tsm_reg = {r[0]: r[1:] for r in db.execute("SELECT item_id, avg_sale, sold_per_day FROM tsm_region")}
+    except Exception:
+        tsm, tsm_reg = {}, {}
+    for key, col, label in (("14j", 0, "à la valeur de marché TSM (environ 14 j)"), ("60j", 1, "au prix historique TSM (60 j)")):
+        changes = {}
+        for item_id, (price, listings, qty) in now_stats.items():
+            t = tsm.get(item_id)
+            sold = (tsm_reg.get(item_id) or (0, 0))[1] or 0
+            if (not t or not t[col] or t[col] < MIN_PRICE or listings < MIN_LISTINGS
+                    or qty < MIN_QUANTITY or sold < 2):
+                continue
+            changes[item_id] = price / t[col] - 1
+        if not changes:
+            periods[key] = {"available": False}
+            continue
+        cats = []
+        for ckey, clabel in CATEGORIES:
+            vals = [c for i, c in changes.items() if meta.get(i, {}).get("category") == ckey]
+            cats.append({"key": ckey, "label": clabel,
+                         "change": statistics.median(vals) if vals else None,
+                         "down": sum(1 for v in vals if v < -FLAT),
+                         "up": sum(1 for v in vals if v > FLAT),
+                         "items": len(vals)})
+        # Volume : ventes par jour dans toute la région EU (TSM) x prix moyen de vente.
+        daily = sorted(((i, (tsm_reg[i][0] or 0) * (tsm_reg[i][1] or 0)) for i in changes if i in tsm_reg),
+                       key=lambda ic: -ic[1])
+        ranked = sorted(changes.items(), key=lambda kv: kv[1])
+        blocks = sorted(daily[:BLOCKS_N], key=lambda ic: changes[ic[0]])
+        periods[key] = {
+            "available": True,
+            "source": "tsm",
+            "reference_label": label,
+            "hours": 336 if key == "14j" else 1440,
+            "volume_gold": None,
+            "region_daily_gold": round(sum(v for _, v in daily) / 10000),
+            "up": sum(1 for v in changes.values() if v > FLAT),
+            "flat": sum(1 for v in changes.values() if -FLAT <= v <= FLAT),
+            "down": sum(1 for v in changes.values() if v < -FLAT),
+            "categories": cats,
+            "most_traded": [ref_item(i, gold=round(v / 10000)) for i, v in daily[:TOP_N]],
+            "risers": [ref_item(i, change=c) for i, c in reversed(ranked[-TOP_N:]) if c > 0],
+            "fallers": [ref_item(i, change=c) for i, c in ranked[:TOP_N] if c < 0],
+            "blocks": [[ref_item(i)["id"], round(v / 10000), round(changes[i], 4)] for i, v in blocks],
+        }
+
     advice = build_advice(db, house, snap_now, ref_item)
 
     notes = ["Volumes et « plus échangés » sont des estimations : annonces disparues entre deux relevés, "
              "hors expirations probables. Les annulations y sont comptées."]
     status = {i: f for i, f in db.execute("SELECT item_id, found FROM items")}
-    pending = sum(1 for i in now_stats if i not in status)
+    pending = sum(1 for i in all_now if i not in status)
     if pending:
         notes.append(f"{pending} objets en vente attendent encore leur nom et leur icône (récupérés par lots à chaque relevé).")
     if not any(p["available"] for p in periods.values()):

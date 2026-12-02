@@ -94,6 +94,7 @@ h2.sec{margin-top:30px}
     <div><span>En baisse</span><b class="down" id="kDown">–</b></div>
   </div>
   <div class="per" id="per"></div>
+  <p class="cap" id="perNote"></p>
 
   <h2 class="sec">Le marché en blocs <small data-win="@">24 h</small></h2>
   <div class="blocks" id="blocks"></div>
@@ -125,7 +126,7 @@ h2.sec{margin-top:30px}
 </div></div>
 
 <div class="band" id="marcheLists"><div class="wrap cols">
-  <section><h2>Les plus échangés <small data-win="@, estimé">24 h, estimé</small></h2><ol id="traded"></ol></section>
+  <section><h2><span data-trd>Les plus échangés</span> <small data-win="@, estimé">24 h, estimé</small></h2><ol id="traded"></ol></section>
   <section><h2>Plus fortes hausses <small data-win="@">24 h</small></h2><ol id="risers"></ol></section>
   <section><h2>Plus fortes baisses <small data-win="@">24 h</small></h2><ol id="fallers"></ol></section>
 </div></div>
@@ -141,10 +142,10 @@ const po = g => Math.round(g).toLocaleString("fr-FR") + " po";
 const n = x => Number(x).toLocaleString("fr-FR");
 const when = t => new Date(t * 1000).toLocaleString("fr-FR", {weekday:"long", hour:"2-digit", minute:"2-digit"});
 const hues = ["#c9a14a","#8fb3d9","#d98f8f","#9fd0a0","#d6b27a","#b59bd6","#9aa6b2"];
-const LABELS = {"6h":"6 h","12h":"12 h","24h":"24 h","3j":"3 j","7j":"7 j"};
+const LABELS = {"6h":"6 h","12h":"12 h","24h":"24 h","3j":"3 j","7j":"7 j","14j":"14 j (TSM)","60j":"60 j (TSM)"};
 let D = null, cur = null;
 
-const NOMINAL = {"6h":6,"12h":12,"24h":24,"3j":72,"7j":168};
+const NOMINAL = {"6h":6,"12h":12,"24h":24,"3j":72,"7j":168,"14j":336,"60j":1440};
 const winLabel = (key, p) => Math.abs(p.hours - NOMINAL[key]) <= NOMINAL[key] * 0.2 ? LABELS[key]
   : p.hours < 1 ? Math.round(p.hours * 60) + " min" : Math.round(p.hours) + " h";
 
@@ -174,8 +175,13 @@ function show(key) {
   const win = winLabel(key, p);
   document.querySelectorAll("#per button").forEach(b => b.setAttribute("aria-pressed", b.dataset.k === key));
   document.querySelectorAll("[data-win]").forEach(e => e.textContent = e.dataset.win.replace("@", win));
-  document.getElementById("kVolL").textContent = "Volume estimé sur " + win;
-  document.getElementById("kVol").textContent = po(p.volume_gold);
+  const tsm = p.source === "tsm";
+  document.getElementById("kVolL").textContent = tsm ? "Ventes par jour, région EU (TSM)" : "Volume estimé sur " + win;
+  document.getElementById("kVol").textContent = po(tsm ? p.region_daily_gold : p.volume_gold);
+  document.getElementById("perNote").textContent = tsm
+    ? `Prix actuel comparé ${p.reference_label}. Ce ne sont pas des relevés passés : TSM ne fournit que des moyennes. Pricing data from TradeSkillMaster.`
+    : "";
+  document.querySelectorAll("[data-trd]").forEach(e => e.textContent = tsm ? "Les plus vendus" : "Les plus échangés");
   document.getElementById("kUp").textContent = n(p.up);
   document.getElementById("kFlat").textContent = n(p.flat);
   document.getElementById("kDown").textContent = n(p.down);
@@ -187,7 +193,7 @@ function show(key) {
   const worst = [...known].sort((a, b) => a.change - b.change)[0];
   document.getElementById("title").textContent = known.length ? `${up} catégories en hausse, ${down} en baisse` : "Hôtel des ventes";
   document.getElementById("meta").textContent = known.length
-    ? `Sur ${win}. Plus forte hausse : ${best.label} (${pct(best.change)}). Plus forte baisse : ${worst.label} (${pct(worst.change)}). Dernier relevé ${when(D.snapshot_at)}.`
+    ? `${tsm ? "Par rapport à la moyenne sur " + win.replace(" (TSM)", "") : "Sur " + win}. Plus forte hausse : ${best.label} (${pct(best.change)}). Plus forte baisse : ${worst.label} (${pct(worst.change)}). Dernier relevé ${when(D.snapshot_at)}.`
     : `Dernier relevé ${when(D.snapshot_at)}.`;
 
   const total = p.blocks.reduce((a, b) => a + b[1], 0) || 1;
@@ -269,7 +275,8 @@ function render(d) {
     document.getElementById("meta").textContent = `Dernier relevé ${when(d.snapshot_at)}. Les variations s'afficheront au prochain relevé.`;
     return;
   }
-  show(avail.includes("24h") ? "24h" : avail[avail.length - 1]);
+  const own = avail.filter(k => !(d.periods[k].source === "tsm"));
+  show(own.includes("24h") ? "24h" : own.length ? own[own.length - 1] : avail[0]);
 }
 
 fetch("dashboard.json", {cache: "no-store"})
