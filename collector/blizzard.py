@@ -49,8 +49,8 @@ class Client:
         return self._token
 
     # --- requêtes ---------------------------------------------------------
-    def get(self, path: str, namespace: str, locale: bool = True, retries: int = 4):
-        params = {"namespace": f"{namespace}-forever-{self.region}"}
+    def get(self, path: str, namespace: str, locale: bool = True, retries: int = 4, flavor: str = "forever"):
+        params = {"namespace": f"{namespace}-{flavor}-{self.region}"}
         if locale:
             params["locale"] = self.locale
         url = f"https://{self.region}.api.blizzard.com{path}?{urllib.parse.urlencode(params)}"
@@ -96,8 +96,10 @@ class Client:
         return self.get(f"/data/wow/ruleset/{ruleset_id}/auctions/{house_id}/commodities", "dynamic", locale=False)
 
     # --- objets -----------------------------------------------------------
-    def item(self, item_id: int):
-        return self.get(f"/data/wow/item/{item_id}", "static")
+    # Beaucoup d'objets en vente sur Forever n'ont pas de fiche dans static-forever.
+    # On se rabat alors sur la base Classic Era (static-classic1x), qui a les mêmes objets.
+    def item(self, item_id: int, flavor: str = "forever"):
+        return self.get(f"/data/wow/item/{item_id}", "static", flavor=flavor)
 
-    def item_media(self, item_id: int):
-        return self.get(f"/data/wow/media/item/{item_id}", "static", locale=False)
+    def item_media(self, item_id: int, flavor: str = "forever"):
+        return self.get(f"/data/wow/media/item/{item_id}", "static", locale=False, flavor=flavor)

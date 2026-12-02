@@ -3,7 +3,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* VOICE work: a trader's morning ledger, dense and ordered
    IDEA a goblin broker's ledger page: ruled columns, gold figures, red and green ink
@@ -16,7 +16,7 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
 .band{padding-block:clamp(20px,3vw,40px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
 .wrap{max-width:1240px;margin:0 auto}
-h1,h2{font-family:"Cormorant Garamond",Georgia,serif;font-weight:700;letter-spacing:-.01em;line-height:1.05;margin:0}
+h1,h2{font-family:"EB Garamond",Georgia,serif;font-weight:700;letter-spacing:-.01em;line-height:1.05;margin:0}
 h1{font-size:clamp(32px,4.6vw,50px)}
 h2{font-size:clamp(26px,2.8vw,34px)}
 h2 small,h1 small{white-space:nowrap;font:500 13px Inter,sans-serif;color:var(--mute);margin-left:8px;letter-spacing:0}
@@ -38,9 +38,10 @@ h2 small,h1 small{white-space:nowrap;font:500 13px Inter,sans-serif;color:var(--
 .cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,3vw,44px)}
 ol{list-style:none;margin:14px 0 0;padding:0}
 li{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:center;padding:7px 0;border-bottom:1px dashed var(--line)}
-li .ico{width:28px;height:28px;border-radius:4px;border:1px solid var(--line);display:grid;place-items:center;font:700 13px "Cormorant Garamond",serif;color:var(--bg);overflow:hidden}
+li .ico{width:28px;height:28px;border-radius:4px;border:1px solid var(--line);display:grid;place-items:center;font:700 13px "EB Garamond",serif;color:var(--bg);overflow:hidden}
 li .ico img{width:100%;height:100%;display:block}
-li .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+li .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink);text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
+li .nm:hover{text-decoration-color:var(--gold)}
 li .v{font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
 .gold{color:var(--gold)}
 .notes{color:var(--mute);font-size:13px;border-top:1px solid var(--line);padding-top:14px}
@@ -59,9 +60,9 @@ li .v{font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
 </div></div>
 
 <div class="band"><div class="wrap cols">
-  <section><h2>Les plus échangés <small>24 h, estimé</small></h2><ol id="traded"></ol></section>
-  <section><h2>Plus fortes hausses <small>24 h</small></h2><ol id="risers"></ol></section>
-  <section><h2>Plus fortes baisses <small>24 h</small></h2><ol id="fallers"></ol></section>
+  <section><h2>Les plus échangés <small data-win="@, estimé">24 h, estimé</small></h2><ol id="traded"></ol></section>
+  <section><h2>Plus fortes hausses <small data-win="@">24 h</small></h2><ol id="risers"></ol></section>
+  <section><h2>Plus fortes baisses <small data-win="@">24 h</small></h2><ol id="fallers"></ol></section>
 </div></div>
 
 <div class="band"><div class="wrap notes" id="notes"></div></div>
@@ -84,12 +85,14 @@ function icon(it) {
 function list(id, items, val, empty) {
   const el = document.getElementById(id);
   el.innerHTML = items.length ? items.map(it =>
-    `<li>${icon(it)}<span class="nm" title="${esc(it.name)}">${esc(it.name)}</span>${val(it)}</li>`).join("")
+    `<li>${icon(it)}<a class="nm" href="https://www.wowhead.com/classic/fr/item=${Number(it.id)}" target="_blank" rel="noopener" title="${esc(it.name)}">${esc(it.name)}</a>${val(it)}</li>`).join("")
     : `<div class="empty">${esc(empty)}</div>`;
 }
 
 function render(d) {
   document.getElementById("demo").hidden = !d.demo;
+  const win = d.window_hours == null || d.window_hours >= 23 ? "24 h" : d.window_hours < 1 ? Math.round(d.window_hours * 60) + " min" : Math.round(d.window_hours) + " h";
+  document.querySelectorAll("[data-win]").forEach(e => e.textContent = e.dataset.win.replace("@", win));
   const cats = d.categories;
   const known = cats.filter(c => c.change != null);
   const up = known.filter(c => c.change > 0.005).length, down = known.filter(c => c.change < -0.005).length;
@@ -99,8 +102,8 @@ function render(d) {
     ? `${up} catégories en hausse, ${down} en baisse`
     : "Hôtel des ventes, 24 h";
   document.getElementById("meta").textContent = known.length
-    ? `Plus forte hausse : ${best.label} (${pct(best.change)}). Plus forte baisse : ${worst.label} (${pct(worst.change)}). Dernier relevé ${when(d.snapshot_at)}, comparé au relevé de ${when(d.reference_at)}.`
-    : `Dernier relevé ${when(d.snapshot_at)}. Les variations s'afficheront après 24 h de collecte.`;
+    ? `Sur ${win}. Plus forte hausse : ${best.label} (${pct(best.change)}). Plus forte baisse : ${worst.label} (${pct(worst.change)}). Dernier relevé ${when(d.snapshot_at)}, comparé au relevé de ${when(d.reference_at)}.`
+    : `Dernier relevé ${when(d.snapshot_at)}. Les variations s'afficheront au prochain relevé.`;
 
   const max = Math.max(0.1, ...known.map(c => Math.abs(c.change)));
   const scale = Math.ceil(max * 10) / 10;
@@ -123,7 +126,7 @@ function render(d) {
   list("risers", d.risers, it => `<span class="v up">${pct(it.change)}</span>`, "Aucune hausse mesurable.");
   list("fallers", d.fallers, it => `<span class="v down">${pct(it.change)}</span>`, "Aucune baisse mesurable.");
   document.getElementById("notes").innerHTML = d.notes.map(n => `<p>${esc(n)}</p>`).join("") +
-    "<p>Pourcentage d'une catégorie : variation médiane du prix de marché de ses objets, comptés seulement s'ils ont au moins 3 annonces aux deux relevés. Un objet est en hausse ou en baisse au-delà de 1 %.</p>";
+    "<p>Pourcentage d'une catégorie : variation médiane du prix de marché de ses objets, comptés seulement s'ils ont au moins 5 annonces et 10 unités en vente aux deux relevés. Un objet est en hausse ou en baisse au-delà de 1 %.</p>";
 }
 
 fetch("dashboard.json", {cache: "no-store"})

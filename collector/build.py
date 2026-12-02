@@ -17,7 +17,8 @@ import store  # noqa: E402
 
 DAY = 24 * 3600
 REF_TOLERANCE = 3 * 3600      # l'instantané de référence doit être à 24 h ± 3 h
-MIN_LISTINGS = 3              # liquidité minimale pour compter un objet
+MIN_LISTINGS = 5              # liquidité minimale pour compter un objet
+MIN_QUANTITY = 10             # unités en vente minimales aux deux relevés
 FLAT = 0.01                   # sous 1 %, un objet est considéré stable
 TOP_N = 10
 
@@ -44,6 +45,11 @@ def build(db_path: str, house_id: int | None, overrides_path: str) -> dict:
         "SELECT id, taken_at FROM snapshots WHERE house_id = ? AND taken_at BETWEEN ? AND ? "
         "ORDER BY ABS(taken_at - ?) LIMIT 1",
         (house, t_now - DAY - REF_TOLERANCE, t_now - DAY + REF_TOLERANCE, t_now - DAY)).fetchone()
+    if not ref:
+        # Moins de 24 h d'historique : on compare au plus ancien relevé disponible.
+        ref = db.execute(
+            "SELECT id, taken_at FROM snapshots WHERE house_id = ? AND taken_at <= ? "
+            "ORDER BY taken_at LIMIT 1", (house, t_now - 1200)).fetchone()
 
     overrides = load_overrides(overrides_path)
     meta = {}
@@ -67,6 +73,7 @@ def build(db_path: str, house_id: int | None, overrides_path: str) -> dict:
         "generated_at": int(time.time()),
         "snapshot_at": t_now,
         "reference_at": ref[1] if ref else None,
+        "window_hours": round((t_now - ref[1]) / 3600, 1) if ref else None,
         "categories": [],
         "most_traded": [],
         "risers": [],
@@ -80,7 +87,8 @@ def build(db_path: str, house_id: int | None, overrides_path: str) -> dict:
         changes = {}
         for item_id, (price, listings, _q) in now_stats.items():
             r = ref_stats.get(item_id)
-            if not r or listings < MIN_LISTINGS or r[1] < MIN_LISTINGS or r[0] <= 0:
+            if (not r or listings < MIN_LISTINGS or r[1] < MIN_LISTINGS or r[0] <= 0
+                    or _q < MIN_QUANTITY or r[2] < MIN_QUANTITY):
                 continue
             changes[item_id] = price / r[0] - 1
 
@@ -97,7 +105,7 @@ def build(db_path: str, house_id: int | None, overrides_path: str) -> dict:
         out["risers"] = [{**describe(i), "change": c} for i, c in reversed(ranked[-TOP_N:]) if c > 0]
         out["fallers"] = [{**describe(i), "change": c} for i, c in ranked[:TOP_N] if c < 0]
     else:
-        out["notes"].append("Moins de 24 h d'historique : les variations apparaîtront après une journée de collecte.")
+        out["notes"].append("Un seul relevé pour l'instant : les variations apparaîtront au prochain passage.")
         out["categories"] = [{"key": k, "label": l, "change": None, "down": 0, "up": 0, "items": 0}
                              for k, l in CATEGORIES]
 
@@ -108,9 +116,13 @@ def build(db_path: str, house_id: int | None, overrides_path: str) -> dict:
     out["most_traded"] = [{**describe(i), "gold": copper / 10000, "quantity": qty} for i, copper, qty in traded]
     out["notes"].append("« Les plus échangés » est une estimation : annonces disparues entre deux passages, "
                         "hors expirations probables. Les annulations y sont comptées.")
-    missing = sum(1 for i in now_stats if not meta.get(i, {}).get("category") and not meta.get(i, {}).get("name"))
+    status = {i: f for i, f in db.execute("SELECT item_id, found FROM items")}
+    missing = sum(1 for i in now_stats if status.get(i) == 2 and i not in overrides)
+    pending = sum(1 for i in now_stats if i not in status)
+    if pending:
+        out["notes"].append(f"{pending} objets en vente attendent encore leur nom et leur icône (récupérés par lots à chaque relevé).")
     if missing:
-        out["notes"].append(f"{missing} objets en vente n'ont pas de fiche dans l'API Blizzard et ne sont pas classés.")
+        out["notes"].append(f"{missing} objets en vente n'ont de fiche ni dans la base Forever ni dans la base Classic.")
     return out
 
 

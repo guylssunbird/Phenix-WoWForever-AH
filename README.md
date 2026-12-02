@@ -13,9 +13,9 @@ API Battle.net (toutes les heures)
 
 - **Source** : routes de l'hôtel des ventes de Forever dans l'API Battle.net (`dynamic-forever-eu`, `/data/wow/ruleset/{id}/auctions/{maison}` et `/commodities`). Elles ne sont **pas documentées officiellement** et peuvent changer sans prévenir.
 - **Prix de marché** : moyenne pondérée des 15 % d'unités les moins chères, pour résister aux annonces isolées.
-- **Variation d'une catégorie** : variation médiane du prix de marché de ses objets entre le dernier relevé et celui d'il y a 24 h (± 3 h). Un objet ne compte que s'il a au moins 3 annonces aux deux relevés.
+- **Variation d'une catégorie** : variation médiane du prix de marché de ses objets entre le dernier relevé et celui d'il y a 24 h (± 3 h). Un objet ne compte que s'il a au moins 5 annonces et 10 unités en vente aux deux relevés. Tant qu'il n'y a pas 24 h d'historique, la comparaison se fait avec le plus ancien relevé.
 - **« Les plus échangés » est une estimation.** L'API ne donne que les annonces en vente, jamais les ventes. On compte les annonces disparues entre deux relevés, hors celles qui allaient expirer. Les annulations y sont incluses : c'est une borne haute.
-- **Noms d'objets** : environ 40 % des objets en vente n'ont pas de fiche dans l'API objets de Forever. Ils s'affichent « Objet n° … » et ne sont pas classés tant qu'on ne les ajoute pas dans `data/item_overrides.json`.
+- **Noms et icônes** : cherchés d'abord dans la base Forever, puis dans la base Classic Era (`static-classic1x`) pour les objets que Forever n'a pas. Les objets les plus importants (valeur en vente) passent en premier, 3 000 par relevé. Ce qui manque partout peut être nommé dans `data/item_overrides.json`.
 
 ## Mise en place (GitHub Actions + GitHub Pages, gratuit)
 

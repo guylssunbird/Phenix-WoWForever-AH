@@ -18,14 +18,16 @@ import os
 import sys
 import time
 from collections import defaultdict
+from concurrent.futures import ThreadPoolExecutor
 
 sys.path.insert(0, os.path.dirname(__file__))
 from blizzard import Client  # noqa: E402
 import store  # noqa: E402
 
 KEEP_SECONDS = 8 * 24 * 3600          # 8 jours d'historique
-MAX_NEW_ITEMS_PER_RUN = 400           # fiches objets à récupérer par passage
+MAX_NEW_ITEMS_PER_RUN = 3000          # fiches objets à récupérer par passage
 REFETCH_MISSING_AFTER = 7 * 24 * 3600
+FLAVORS = ("forever", "classic1x")     # bases d'objets essayées dans l'ordre
 
 
 def env(name: str, default: str | None = None) -> str:
@@ -109,30 +111,51 @@ def estimate_gone(prev: dict[int, tuple], current: dict[int, tuple]):
 
 
 def refresh_items(db, client: Client, item_ids, now: int) -> int:
+    """Récupère nom, classe et icône des objets inconnus, les plus importants d'abord.
+
+    item_ids doit être trié par importance (valeur en vente décroissante).
+    found : 1 = fiche trouvée, 0 = ancienne absence à réessayer, 2 = absent partout.
+    """
     known = {row[0]: (row[1], row[2]) for row in db.execute("SELECT item_id, found, fetched_at FROM items")}
     todo = [i for i in item_ids
-            if i not in known or (known[i][0] == 0 and now - known[i][1] > REFETCH_MISSING_AFTER)]
+            if i not in known or known[i][0] == 0
+            or (known[i][0] == 2 and now - known[i][1] > REFETCH_MISSING_AFTER)]
     todo = todo[:MAX_NEW_ITEMS_PER_RUN]
-    for item_id in todo:
-        data = client.item(item_id)
+
+    def fetch(item_id: int):
+        data = flavor = None
+        for flavor in FLAVORS:
+            data = client.item(item_id, flavor)
+            if data is not None:
+                break
         if data is None:
-            db.execute("INSERT OR REPLACE INTO items VALUES (?,?,?,?,?,?,0,?)",
-                       (item_id, None, None, None, None, None, now))
-            continue
+            return item_id, None, None
         icon = None
-        media = client.item_media(item_id)
-        for asset in (media or {}).get("assets") or []:
-            if asset.get("key") == "icon":
-                icon = asset.get("value")
-        name = data.get("name")
-        if isinstance(name, dict):                    # si locale non respectée
-            name = name.get("fr_FR") or next(iter(name.values()), None)
-        db.execute("INSERT OR REPLACE INTO items VALUES (?,?,?,?,?,?,1,?)", (
-            item_id, name,
-            (data.get("item_class") or {}).get("id"),
-            (data.get("item_subclass") or {}).get("id"),
-            (data.get("quality") or {}).get("type"),
-            icon, now))
+        for fl in dict.fromkeys((flavor, *FLAVORS)):
+            media = client.item_media(item_id, fl)
+            for asset in (media or {}).get("assets") or []:
+                if asset.get("key") == "icon":
+                    icon = asset.get("value")
+            if icon:
+                break
+        return item_id, data, icon
+
+    client._auth()                                   # un seul jeton pour tous les fils
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        for item_id, data, icon in pool.map(fetch, todo):
+            if data is None:
+                db.execute("INSERT OR REPLACE INTO items VALUES (?,?,?,?,?,?,2,?)",
+                           (item_id, None, None, None, None, None, now))
+                continue
+            name = data.get("name")
+            if isinstance(name, dict):                # si locale non respectée
+                name = name.get("fr_FR") or next(iter(name.values()), None)
+            db.execute("INSERT OR REPLACE INTO items VALUES (?,?,?,?,?,?,1,?)", (
+                item_id, name,
+                (data.get("item_class") or {}).get("id"),
+                (data.get("item_subclass") or {}).get("id"),
+                (data.get("quality") or {}).get("type"),
+                icon, now))
     return len(todo)
 
 
@@ -185,7 +208,10 @@ def main() -> None:
         db.executemany("INSERT INTO last_listings VALUES (?,?,?,?,?,?)",
                        [(house_id, *row) for row in listings])
 
-        fetched = refresh_items(db, client, sorted({l[1] for l in listings}), now)
+        value: dict[int, int] = defaultdict(int)
+        for _aid, item_id, qty, unit, _tl in listings:
+            value[item_id] += qty * unit
+        fetched = refresh_items(db, client, sorted(value, key=value.get, reverse=True), now)
         store.prune(db, KEEP_SECONDS, now)
 
     db.execute("VACUUM")

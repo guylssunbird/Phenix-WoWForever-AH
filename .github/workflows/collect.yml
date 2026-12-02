@@ -4,6 +4,9 @@ on:
   schedule:
     - cron: "7 * * * *"        # toutes les heures, à la 7e minute
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["collector/**", "site/**", ".github/workflows/**"]
 
 permissions:
   contents: write
