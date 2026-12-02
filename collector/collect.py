@@ -139,6 +139,13 @@ def refresh_items(db, client: Client, item_ids, now: int) -> int:
     def fetch(item_id: int):
         if time.time() > deadline:
             return item_id, "skip", None             # réessayé au prochain passage
+        try:
+            return fetch_one(item_id)
+        except Exception as e:                       # une fiche ratée ne bloque pas le relevé
+            print(f"Fiche {item_id} ignorée : {e}", flush=True)
+            return item_id, "skip", None
+
+    def fetch_one(item_id: int):
         data = flavor = None
         for flavor in FLAVORS:
             data = client.item(item_id, flavor)

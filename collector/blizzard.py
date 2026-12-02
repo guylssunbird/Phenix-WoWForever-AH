@@ -10,6 +10,7 @@ Routes relevées par la communauté (forum API Blizzard, novembre 2026) :
 from __future__ import annotations
 
 import base64
+import http.client
 import gzip
 import json
 import time
@@ -76,7 +77,7 @@ class Client:
                     delay *= 2
                     continue
                 raise BlizzardError(f"{e.code} sur {path}") from e
-            except urllib.error.URLError:
+            except (urllib.error.URLError, http.client.HTTPException, ConnectionError, TimeoutError):
                 if attempt < retries - 1:
                     time.sleep(delay)
                     delay *= 2
