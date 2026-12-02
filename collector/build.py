@@ -33,6 +33,88 @@ PERIODS = [("6h", 6), ("12h", 12), ("24h", 24), ("3j", 72), ("7j", 168)]
 BLOCKS_N = 250
 
 
+SELL_RATIO = 1.25        # prix actuel au moins 25 % au-dessus de la valeur de marché TSM
+BUY_RATIO = 0.75         # annonces au plus à 75 % de la valeur de référence
+AH_CUT = 0.05            # commission de l'hôtel des ventes
+MIN_SOLD_PER_DAY = 5     # ventes par jour dans la région (TSM)
+MIN_SALE_RATE = 0.2      # part des annonces qui finissent vendues (TSM)
+
+
+def build_advice(db, house: int, snap_now: int, ref_item) -> dict:
+    """Que vendre / Qu'acheter, à partir des moyennes publiques de TSM et du dernier relevé."""
+    try:
+        realm = {r[0]: r[1:] for r in db.execute(
+            "SELECT item_id, market, historical, updated_at FROM tsm_realm")}
+        region = {r[0]: r[1:] for r in db.execute(
+            "SELECT item_id, avg_sale, sale_rate, sold_per_day, updated_at FROM tsm_region")}
+    except Exception:
+        return {"available": False}
+    if not realm or not region:
+        return {"available": False}
+
+    # Seulement consommables et composants : l'équipement a des variantes (« de l'ours »,
+    # « des éléments »...) qui partagent un numéro d'objet, leurs prix ne se comparent pas.
+    tradable = {r[0] for r in db.execute("SELECT item_id FROM items WHERE class_id IN (0, 7)")}
+    current = {r[0]: r[1:] for r in db.execute(
+        "SELECT item_id, min_unit, quantity FROM item_stats WHERE snapshot_id = ?", (snap_now,))
+        if r[0] in tradable}
+
+    sell = []
+    for item_id, (min_unit, qty) in current.items():
+        if item_id not in realm or item_id not in region:
+            continue
+        market, historical, _ = realm[item_id]
+        avg_sale, rate, spd, _ = region[item_id]
+        ref = max(market or 0, historical or 0)
+        if not ref or (spd or 0) < MIN_SOLD_PER_DAY or (rate or 0) < MIN_SALE_RATE:
+            continue
+        ratio = min_unit / ref
+        if ratio >= SELL_RATIO:
+            sell.append(((ratio - 1) * ref * min(spd, 200), item_id, min_unit, ref, ratio - 1))
+    sell.sort(reverse=True)
+
+    listings: dict[int, list[tuple[int, int]]] = {}
+    for item_id, qty, unit in db.execute(
+            "SELECT item_id, quantity, unit_price FROM last_listings WHERE house_id = ?", (house,)):
+        listings.setdefault(item_id, []).append((unit, qty))
+    buy = []
+    for item_id, lots in listings.items():
+        if item_id not in tradable or item_id not in realm or item_id not in region:
+            continue
+        market, historical, _ = realm[item_id]
+        avg_sale, rate, spd, _ = region[item_id]
+        if not market or not historical or (spd or 0) < MIN_SOLD_PER_DAY or (rate or 0) < 0.3:
+            continue
+        resale = min(market, historical, avg_sale or market)     # prix de revente prudent
+        limit = int(resale * BUY_RATIO)
+        cap = max(1, int(spd / 5))                               # ne pas acheter plus que ce qui s'écoule
+        lots.sort()
+        qty = cost = 0
+        for unit, q in lots:
+            if unit > limit or qty >= cap:
+                break
+            take = min(q, cap - qty)
+            qty += take
+            cost += take * unit
+        if not qty:
+            continue
+        margin = int(resale * (1 - AH_CUT)) * qty - cost
+        if margin < 10000:                                       # moins de 1 po de marge : ignoré
+            continue
+        buy.append((margin, item_id, qty, limit, int(resale), cost))
+    buy.sort(reverse=True)
+
+    any_realm = next(iter(realm.values()))
+    return {
+        "available": True,
+        "tsm_realm_at": any_realm[2],
+        "tsm_region_at": next(iter(region.values()))[3],
+        "sell": [ref_item(i, price=p, floor=f, above=round(a, 3)) for _, i, p, f, a in sell[:12]],
+        "buy": [ref_item(i, quantity=q, max_price=l, resale=r, cost=c, margin=m)
+                for m, i, q, l, r, c in buy[:30]],
+    }
+
+
 def build(db_path: str, house_id: int | None, overrides_path: str) -> dict:
     db = store.connect(db_path)
     q = "SELECT id, house_id, taken_at FROM snapshots"
@@ -125,6 +207,8 @@ def build(db_path: str, house_id: int | None, overrides_path: str) -> dict:
             "blocks": [[ref_item(i)["id"], round(c / 10000), round(changes[i], 4)] for i, c in blocks],
         }
 
+    advice = build_advice(db, house, snap_now, ref_item)
+
     notes = ["Volumes et « plus échangés » sont des estimations : annonces disparues entre deux relevés, "
              "hors expirations probables. Les annulations y sont comptées."]
     status = {i: f for i, f in db.execute("SELECT item_id, found FROM items")}
@@ -141,6 +225,7 @@ def build(db_path: str, house_id: int | None, overrides_path: str) -> dict:
         "snapshot_at": t_now,
         "history_hours": round((t_now - oldest[1]) / 3600, 1),
         "periods": periods,
+        "advice": advice,
         "items": {str(i): {"name": meta.get(i, {}).get("name") or f"Objet n° {i}",
                            "icon": meta.get(i, {}).get("icon")} for i in sorted(used)},
         "notes": notes,
