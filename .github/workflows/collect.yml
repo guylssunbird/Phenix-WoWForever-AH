@@ -41,6 +41,20 @@ jobs:
         with:
           python-version: "3.12"
 
+      # Tant que WOW_HOUSE_ID n'est pas réglée, on affiche la liste des maisons
+      # dans le résumé du passage et on s'arrête là.
+      - name: Lister les maisons de vente
+        if: env.WOW_HOUSE_ID == ''
+        run: |
+          {
+            echo '## Maisons de vente disponibles'
+            echo 'Choisis la maison Horde et mets son numéro dans la variable `WOW_HOUSE_ID`.'
+            echo '```'
+            python collector/collect.py --list-houses
+            echo '```'
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+          exit 1
+
       - name: Relevé
         run: python collector/collect.py
 
