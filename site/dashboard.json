@@ -1,313 +1,1933 @@
 {
  "demo": true,
  "house_id": 0,
- "generated_at": 1796235115,
- "snapshot_at": 1796235115,
- "reference_at": 1796148715,
- "categories": [
-  {
-   "key": "flacons",
-   "label": "Flacons",
-   "change": 0.007484264711151434,
-   "down": 2,
-   "up": 2,
-   "items": 4
+ "generated_at": 1796244232,
+ "snapshot_at": 1796244232,
+ "history_hours": 25.0,
+ "periods": {
+  "6h": {
+   "available": true,
+   "hours": 6.0,
+   "reference_at": 1796222632,
+   "volume_gold": 11772,
+   "up": 21,
+   "flat": 4,
+   "down": 25,
+   "categories": [
+    {
+     "key": "flacons",
+     "label": "Flacons",
+     "change": -0.025290236353277318,
+     "down": 2,
+     "up": 2,
+     "items": 4
+    },
+    {
+     "key": "elixirs",
+     "label": "Élixirs",
+     "change": 0.23040993356349193,
+     "down": 1,
+     "up": 2,
+     "items": 3
+    },
+    {
+     "key": "potions",
+     "label": "Potions",
+     "change": -0.10196908700681595,
+     "down": 2,
+     "up": 1,
+     "items": 4
+    },
+    {
+     "key": "huiles",
+     "label": "Huiles et pierres",
+     "change": 0.036809648929349126,
+     "down": 1,
+     "up": 3,
+     "items": 4
+    },
+    {
+     "key": "nourriture",
+     "label": "Nourriture",
+     "change": -0.2099447513812155,
+     "down": 2,
+     "up": 1,
+     "items": 3
+    },
+    {
+     "key": "parchemins",
+     "label": "Parchemins",
+     "change": 0.015106331922410732,
+     "down": 1,
+     "up": 2,
+     "items": 4
+    },
+    {
+     "key": "divers",
+     "label": "Divers",
+     "change": -0.01590244306235805,
+     "down": 3,
+     "up": 1,
+     "items": 4
+    },
+    {
+     "key": "tissu",
+     "label": "Tissu",
+     "change": -0.1066507145450345,
+     "down": 4,
+     "up": 0,
+     "items": 4
+    },
+    {
+     "key": "metaux",
+     "label": "Métaux et pierres",
+     "change": -0.09779960955832029,
+     "down": 3,
+     "up": 0,
+     "items": 4
+    },
+    {
+     "key": "cuir",
+     "label": "Cuir",
+     "change": 0.10404061112790153,
+     "down": 0,
+     "up": 4,
+     "items": 4
+    },
+    {
+     "key": "herbes",
+     "label": "Herbes",
+     "change": 0.01912307383958778,
+     "down": 1,
+     "up": 2,
+     "items": 4
+    },
+    {
+     "key": "enchantement",
+     "label": "Enchantement",
+     "change": 0.00038910842343653496,
+     "down": 2,
+     "up": 2,
+     "items": 4
+    },
+    {
+     "key": "autres",
+     "label": "Autres composants",
+     "change": -0.08249419512764866,
+     "down": 3,
+     "up": 1,
+     "items": 4
+    }
+   ],
+   "most_traded": [
+    {
+     "id": 900048,
+     "gold": 1762,
+     "quantity": 86
+    },
+    {
+     "id": 900049,
+     "gold": 1571,
+     "quantity": 16
+    },
+    {
+     "id": 900046,
+     "gold": 1302,
+     "quantity": 21
+    },
+    {
+     "id": 900033,
+     "gold": 1074,
+     "quantity": 97
+    },
+    {
+     "id": 900032,
+     "gold": 1063,
+     "quantity": 26
+    },
+    {
+     "id": 900018,
+     "gold": 919,
+     "quantity": 87
+    },
+    {
+     "id": 900051,
+     "gold": 619,
+     "quantity": 40
+    },
+    {
+     "id": 900019,
+     "gold": 548,
+     "quantity": 7
+    },
+    {
+     "id": 900004,
+     "gold": 457,
+     "quantity": 46
+    },
+    {
+     "id": 900027,
+     "gold": 433,
+     "quantity": 11
+    }
+   ],
+   "risers": [
+    {
+     "id": 900007,
+     "change": 0.39171122994652396
+    },
+    {
+     "id": 900021,
+     "change": 0.340018908698001
+    },
+    {
+     "id": 900048,
+     "change": 0.2976988040255033
+    },
+    {
+     "id": 900008,
+     "change": 0.23040993356349193
+    },
+    {
+     "id": 900019,
+     "change": 0.12845487488474827
+    },
+    {
+     "id": 900037,
+     "change": 0.12539066438149016
+    },
+    {
+     "id": 900002,
+     "change": 0.12172284644194753
+    },
+    {
+     "id": 900040,
+     "change": 0.10451136769432212
+    },
+    {
+     "id": 900014,
+     "change": 0.10369930173822617
+    },
+    {
+     "id": 900039,
+     "change": 0.10356985456148093
+    }
+   ],
+   "fallers": [
+    {
+     "id": 900033,
+     "change": -0.31389874701238507
+    },
+    {
+     "id": 900011,
+     "change": -0.28558394160583944
+    },
+    {
+     "id": 900041,
+     "change": -0.2777021732854963
+    },
+    {
+     "id": 900050,
+     "change": -0.26739926739926745
+    },
+    {
+     "id": 900020,
+     "change": -0.21832563207490063
+    },
+    {
+     "id": 900017,
+     "change": -0.2099447513812155
+    },
+    {
+     "id": 900009,
+     "change": -0.20380228136882128
+    },
+    {
+     "id": 900003,
+     "change": -0.18150412960609907
+    },
+    {
+     "id": 900022,
+     "change": -0.16642305282940073
+    },
+    {
+     "id": 900032,
+     "change": -0.16369301866013442
+    }
+   ],
+   "blocks": [
+    [
+     900033,
+     1074,
+     -0.3139
+    ],
+    [
+     900011,
+     3,
+     -0.2856
+    ],
+    [
+     900041,
+     58,
+     -0.2777
+    ],
+    [
+     900050,
+     6,
+     -0.2674
+    ],
+    [
+     900020,
+     324,
+     -0.2183
+    ],
+    [
+     900017,
+     1,
+     -0.2099
+    ],
+    [
+     900009,
+     3,
+     -0.2038
+    ],
+    [
+     900003,
+     100,
+     -0.1815
+    ],
+    [
+     900022,
+     21,
+     -0.1664
+    ],
+    [
+     900032,
+     1063,
+     -0.1637
+    ],
+    [
+     900047,
+     13,
+     -0.1516
+    ],
+    [
+     900035,
+     9,
+     -0.1292
+    ],
+    [
+     900015,
+     0,
+     -0.1213
+    ],
+    [
+     900028,
+     19,
+     -0.1197
+    ],
+    [
+     900030,
+     5,
+     -0.1098
+    ],
+    [
+     900049,
+     1571,
+     -0.1073
+    ],
+    [
+     900031,
+     10,
+     -0.1035
+    ],
+    [
+     900005,
+     0,
+     -0.0934
+    ],
+    [
+     900045,
+     0,
+     -0.0704
+    ],
+    [
+     900004,
+     457,
+     -0.0643
+    ],
+    [
+     900052,
+     305,
+     -0.0577
+    ],
+    [
+     900029,
+     6,
+     -0.0397
+    ],
+    [
+     900027,
+     433,
+     -0.0198
+    ],
+    [
+     900026,
+     41,
+     -0.012
+    ],
+    [
+     900023,
+     35,
+     -0.0003
+    ],
+    [
+     900036,
+     8,
+     0.0032
+    ],
+    [
+     900042,
+     3,
+     0.0068
+    ],
+    [
+     900013,
+     4,
+     0.0121
+    ],
+    [
+     900001,
+     42,
+     0.0137
+    ],
+    [
+     900025,
+     70,
+     0.0212
+    ],
+    [
+     900024,
+     8,
+     0.0305
+    ],
+    [
+     900043,
+     105,
+     0.0314
+    ],
+    [
+     900012,
+     102,
+     0.0319
+    ],
+    [
+     900044,
+     180,
+     0.051
+    ],
+    [
+     900038,
+     6,
+     0.0603
+    ],
+    [
+     900016,
+     59,
+     0.0615
+    ],
+    [
+     900046,
+     1302,
+     0.0712
+    ],
+    [
+     900051,
+     619,
+     0.0924
+    ],
+    [
+     900039,
+     5,
+     0.1036
+    ],
+    [
+     900014,
+     60,
+     0.1037
+    ],
+    [
+     900040,
+     43,
+     0.1045
+    ],
+    [
+     900002,
+     1,
+     0.1217
+    ],
+    [
+     900019,
+     548,
+     0.1285
+    ],
+    [
+     900008,
+     94,
+     0.2304
+    ],
+    [
+     900048,
+     1762,
+     0.2977
+    ],
+    [
+     900021,
+     38,
+     0.34
+    ],
+    [
+     900007,
+     4,
+     0.3917
+    ]
+   ]
   },
-  {
-   "key": "elixirs",
-   "label": "Élixirs",
-   "change": 0.24496308227025432,
-   "down": 2,
-   "up": 2,
-   "items": 4
+  "12h": {
+   "available": true,
+   "hours": 12.0,
+   "reference_at": 1796201032,
+   "volume_gold": 28033,
+   "up": 26,
+   "flat": 1,
+   "down": 23,
+   "categories": [
+    {
+     "key": "flacons",
+     "label": "Flacons",
+     "change": -0.05524018073762221,
+     "down": 2,
+     "up": 2,
+     "items": 4
+    },
+    {
+     "key": "elixirs",
+     "label": "Élixirs",
+     "change": 0.36435124508519,
+     "down": 1,
+     "up": 2,
+     "items": 3
+    },
+    {
+     "key": "potions",
+     "label": "Potions",
+     "change": -0.09250892681428685,
+     "down": 3,
+     "up": 1,
+     "items": 4
+    },
+    {
+     "key": "huiles",
+     "label": "Huiles et pierres",
+     "change": 0.053693819293385237,
+     "down": 1,
+     "up": 2,
+     "items": 4
+    },
+    {
+     "key": "nourriture",
+     "label": "Nourriture",
+     "change": -0.3076139410187667,
+     "down": 2,
+     "up": 1,
+     "items": 3
+    },
+    {
+     "key": "parchemins",
+     "label": "Parchemins",
+     "change": 0.04725530581778559,
+     "down": 1,
+     "up": 3,
+     "items": 4
+    },
+    {
+     "key": "divers",
+     "label": "Divers",
+     "change": -0.1861046873912024,
+     "down": 4,
+     "up": 0,
+     "items": 4
+    },
+    {
+     "key": "tissu",
+     "label": "Tissu",
+     "change": -0.11120526098577327,
+     "down": 3,
+     "up": 1,
+     "items": 4
+    },
+    {
+     "key": "metaux",
+     "label": "Métaux et pierres",
+     "change": -0.0957500200667758,
+     "down": 2,
+     "up": 2,
+     "items": 4
+    },
+    {
+     "key": "cuir",
+     "label": "Cuir",
+     "change": 0.12435064368207327,
+     "down": 0,
+     "up": 4,
+     "items": 4
+    },
+    {
+     "key": "herbes",
+     "label": "Herbes",
+     "change": 0.06497558973896356,
+     "down": 1,
+     "up": 3,
+     "items": 4
+    },
+    {
+     "key": "enchantement",
+     "label": "Enchantement",
+     "change": 0.05629869388433267,
+     "down": 2,
+     "up": 2,
+     "items": 4
+    },
+    {
+     "key": "autres",
+     "label": "Autres composants",
+     "change": 0.051611087029654334,
+     "down": 1,
+     "up": 3,
+     "items": 4
+    }
+   ],
+   "most_traded": [
+    {
+     "id": 900049,
+     "gold": 6086,
+     "quantity": 71
+    },
+    {
+     "id": 900046,
+     "gold": 3871,
+     "quantity": 68
+    },
+    {
+     "id": 900027,
+     "gold": 2904,
+     "quantity": 74
+    },
+    {
+     "id": 900032,
+     "gold": 2156,
+     "quantity": 49
+    },
+    {
+     "id": 900048,
+     "gold": 1762,
+     "quantity": 86
+    },
+    {
+     "id": 900052,
+     "gold": 1683,
+     "quantity": 73
+    },
+    {
+     "id": 900033,
+     "gold": 1632,
+     "quantity": 130
+    },
+    {
+     "id": 900018,
+     "gold": 1111,
+     "quantity": 103
+    },
+    {
+     "id": 900004,
+     "gold": 1093,
+     "quantity": 112
+    },
+    {
+     "id": 900051,
+     "gold": 1038,
+     "quantity": 68
+    }
+   ],
+   "risers": [
+    {
+     "id": 900021,
+     "change": 0.6476791497135266
+    },
+    {
+     "id": 900008,
+     "change": 0.486149802890933
+    },
+    {
+     "id": 900007,
+     "change": 0.36435124508519
+    },
+    {
+     "id": 900019,
+     "change": 0.3569856938422069
+    },
+    {
+     "id": 900048,
+     "change": 0.2976988040255033
+    },
+    {
+     "id": 900014,
+     "change": 0.2538396624472574
+    },
+    {
+     "id": 900037,
+     "change": 0.24957322363081746
+    },
+    {
+     "id": 900051,
+     "change": 0.24889010080696705
+    },
+    {
+     "id": 900044,
+     "change": 0.19972581276929113
+    },
+    {
+     "id": 900040,
+     "change": 0.1451314328026656
+    }
+   ],
+   "fallers": [
+    {
+     "id": 900033,
+     "change": -0.43854970032375407
+    },
+    {
+     "id": 900017,
+     "change": -0.4245472837022133
+    },
+    {
+     "id": 900041,
+     "change": -0.39421713416110404
+    },
+    {
+     "id": 900028,
+     "change": -0.3336384761636505
+    },
+    {
+     "id": 900011,
+     "change": -0.32962328767123283
+    },
+    {
+     "id": 900020,
+     "change": -0.3076139410187667
+    },
+    {
+     "id": 900050,
+     "change": -0.3031358885017421
+    },
+    {
+     "id": 900027,
+     "change": -0.2952661204324879
+    },
+    {
+     "id": 900015,
+     "change": -0.23913043478260865
+    },
+    {
+     "id": 900022,
+     "change": -0.22720526553526488
+    }
+   ],
+   "blocks": [
+    [
+     900033,
+     1632,
+     -0.4385
+    ],
+    [
+     900017,
+     1,
+     -0.4245
+    ],
+    [
+     900041,
+     58,
+     -0.3942
+    ],
+    [
+     900028,
+     53,
+     -0.3336
+    ],
+    [
+     900011,
+     4,
+     -0.3296
+    ],
+    [
+     900020,
+     614,
+     -0.3076
+    ],
+    [
+     900050,
+     8,
+     -0.3031
+    ],
+    [
+     900027,
+     2904,
+     -0.2953
+    ],
+    [
+     900015,
+     0,
+     -0.2391
+    ],
+    [
+     900022,
+     191,
+     -0.2272
+    ],
+    [
+     900035,
+     26,
+     -0.2024
+    ],
+    [
+     900003,
+     155,
+     -0.1849
+    ],
+    [
+     900001,
+     43,
+     -0.1759
+    ],
+    [
+     900032,
+     2156,
+     -0.1672
+    ],
+    [
+     900047,
+     18,
+     -0.1505
+    ],
+    [
+     900031,
+     10,
+     -0.116
+    ],
+    [
+     900029,
+     18,
+     -0.1064
+    ],
+    [
+     900009,
+     4,
+     -0.099
+    ],
+    [
+     900010,
+     159,
+     -0.0861
+    ],
+    [
+     900005,
+     2,
+     -0.0828
+    ],
+    [
+     900026,
+     71,
+     -0.0769
+    ],
+    [
+     900025,
+     133,
+     -0.0255
+    ],
+    [
+     900045,
+     3,
+     -0.0153
+    ],
+    [
+     900016,
+     119,
+     0.0018
+    ],
+    [
+     900036,
+     8,
+     0.0109
+    ],
+    [
+     900034,
+     251,
+     0.011
+    ],
+    [
+     900023,
+     44,
+     0.0196
+    ],
+    [
+     900049,
+     6086,
+     0.0203
+    ],
+    [
+     900012,
+     114,
+     0.0397
+    ],
+    [
+     900043,
+     249,
+     0.0401
+    ],
+    [
+     900030,
+     10,
+     0.0449
+    ],
+    [
+     900004,
+     1093,
+     0.0654
+    ],
+    [
+     900024,
+     19,
+     0.0749
+    ],
+    [
+     900052,
+     1683,
+     0.0829
+    ],
+    [
+     900042,
+     5,
+     0.0898
+    ],
+    [
+     900038,
+     34,
+     0.1003
+    ],
+    [
+     900039,
+     7,
+     0.1036
+    ],
+    [
+     900013,
+     25,
+     0.1055
+    ],
+    [
+     900002,
+     1,
+     0.1259
+    ],
+    [
+     900046,
+     3871,
+     0.1279
+    ],
+    [
+     900040,
+     43,
+     0.1451
+    ],
+    [
+     900044,
+     489,
+     0.1997
+    ],
+    [
+     900051,
+     1038,
+     0.2489
+    ],
+    [
+     900014,
+     102,
+     0.2538
+    ],
+    [
+     900048,
+     1762,
+     0.2977
+    ],
+    [
+     900019,
+     891,
+     0.357
+    ],
+    [
+     900007,
+     12,
+     0.3644
+    ],
+    [
+     900008,
+     216,
+     0.4861
+    ],
+    [
+     900021,
+     82,
+     0.6477
+    ]
+   ]
   },
-  {
-   "key": "potions",
-   "label": "Potions",
-   "change": -0.21312824435237038,
-   "down": 4,
-   "up": 0,
-   "items": 4
+  "24h": {
+   "available": true,
+   "hours": 24.0,
+   "reference_at": 1796157832,
+   "volume_gold": 59809,
+   "up": 15,
+   "flat": 1,
+   "down": 22,
+   "categories": [
+    {
+     "key": "flacons",
+     "label": "Flacons",
+     "change": 0.007484264711151434,
+     "down": 1,
+     "up": 1,
+     "items": 2
+    },
+    {
+     "key": "elixirs",
+     "label": "Élixirs",
+     "change": 0.7827015739755673,
+     "down": 0,
+     "up": 2,
+     "items": 2
+    },
+    {
+     "key": "potions",
+     "label": "Potions",
+     "change": -0.036325031562033705,
+     "down": 1,
+     "up": 0,
+     "items": 1
+    },
+    {
+     "key": "huiles",
+     "label": "Huiles et pierres",
+     "change": -0.10350318471337583,
+     "down": 2,
+     "up": 1,
+     "items": 3
+    },
+    {
+     "key": "nourriture",
+     "label": "Nourriture",
+     "change": -0.5712440202205463,
+     "down": 2,
+     "up": 0,
+     "items": 2
+    },
+    {
+     "key": "parchemins",
+     "label": "Parchemins",
+     "change": -0.09569223232167046,
+     "down": 3,
+     "up": 1,
+     "items": 4
+    },
+    {
+     "key": "divers",
+     "label": "Divers",
+     "change": -0.37527461745011415,
+     "down": 3,
+     "up": 0,
+     "items": 3
+    },
+    {
+     "key": "tissu",
+     "label": "Tissu",
+     "change": -0.18229809551010184,
+     "down": 3,
+     "up": 1,
+     "items": 4
+    },
+    {
+     "key": "metaux",
+     "label": "Métaux et pierres",
+     "change": -0.28915386379270813,
+     "down": 3,
+     "up": 0,
+     "items": 3
+    },
+    {
+     "key": "cuir",
+     "label": "Cuir",
+     "change": 0.046983453533058994,
+     "down": 1,
+     "up": 2,
+     "items": 4
+    },
+    {
+     "key": "herbes",
+     "label": "Herbes",
+     "change": 0.06554183336232389,
+     "down": 1,
+     "up": 2,
+     "items": 3
+    },
+    {
+     "key": "enchantement",
+     "label": "Enchantement",
+     "change": 0.39734413389194523,
+     "down": 1,
+     "up": 2,
+     "items": 3
+    },
+    {
+     "key": "autres",
+     "label": "Autres composants",
+     "change": 0.1907060514873986,
+     "down": 1,
+     "up": 3,
+     "items": 4
+    }
+   ],
+   "most_traded": [
+    {
+     "id": 900049,
+     "gold": 11291,
+     "quantity": 139
+    },
+    {
+     "id": 900027,
+     "gold": 9345,
+     "quantity": 207
+    },
+    {
+     "id": 900046,
+     "gold": 8387,
+     "quantity": 165
+    },
+    {
+     "id": 900032,
+     "gold": 7805,
+     "quantity": 161
+    },
+    {
+     "id": 900048,
+     "gold": 4242,
+     "quantity": 231
+    },
+    {
+     "id": 900033,
+     "gold": 2276,
+     "quantity": 163
+    },
+    {
+     "id": 900052,
+     "gold": 1817,
+     "quantity": 79
+    },
+    {
+     "id": 900004,
+     "gold": 1584,
+     "quantity": 174
+    },
+    {
+     "id": 900019,
+     "gold": 1502,
+     "quantity": 26
+    },
+    {
+     "id": 900051,
+     "gold": 1463,
+     "quantity": 104
+    }
+   ],
+   "risers": [
+    {
+     "id": 900007,
+     "change": 0.949438202247191
+    },
+    {
+     "id": 900021,
+     "change": 0.651931401931402
+    },
+    {
+     "id": 900008,
+     "change": 0.6159649457039436
+    },
+    {
+     "id": 900051,
+     "change": 0.6025652240470618
+    },
+    {
+     "id": 900048,
+     "change": 0.5795480130586514
+    },
+    {
+     "id": 900046,
+     "change": 0.39734413389194523
+    },
+    {
+     "id": 900052,
+     "change": 0.2809852582204566
+    },
+    {
+     "id": 900016,
+     "change": 0.23596185863478136
+    },
+    {
+     "id": 900037,
+     "change": 0.22097347552638769
+    },
+    {
+     "id": 900002,
+     "change": 0.18613861386138608
+    }
+   ],
+   "fallers": [
+    {
+     "id": 900028,
+     "change": -0.6696341293115486
+    },
+    {
+     "id": 900020,
+     "change": -0.628056801052298
+    },
+    {
+     "id": 900033,
+     "change": -0.6087800446022962
+    },
+    {
+     "id": 900050,
+     "change": -0.562363238512035
+    },
+    {
+     "id": 900017,
+     "change": -0.5144312393887946
+    },
+    {
+     "id": 900027,
+     "change": -0.37527461745011415
+    },
+    {
+     "id": 900015,
+     "change": -0.3731343283582089
+    },
+    {
+     "id": 900031,
+     "change": -0.3021531201280917
+    },
+    {
+     "id": 900035,
+     "change": -0.28915386379270813
+    },
+    {
+     "id": 900032,
+     "change": -0.26577420149140785
+    }
+   ],
+   "blocks": [
+    [
+     900028,
+     196,
+     -0.6696
+    ],
+    [
+     900020,
+     1159,
+     -0.6281
+    ],
+    [
+     900033,
+     2276,
+     -0.6088
+    ],
+    [
+     900050,
+     10,
+     -0.5624
+    ],
+    [
+     900017,
+     7,
+     -0.5144
+    ],
+    [
+     900027,
+     9345,
+     -0.3753
+    ],
+    [
+     900015,
+     0,
+     -0.3731
+    ],
+    [
+     900031,
+     21,
+     -0.3022
+    ],
+    [
+     900035,
+     90,
+     -0.2892
+    ],
+    [
+     900032,
+     7805,
+     -0.2658
+    ],
+    [
+     900036,
+     14,
+     -0.2337
+    ],
+    [
+     900024,
+     43,
+     -0.1957
+    ],
+    [
+     900003,
+     325,
+     -0.1712
+    ],
+    [
+     900025,
+     285,
+     -0.1585
+    ],
+    [
+     900022,
+     199,
+     -0.1203
+    ],
+    [
+     900013,
+     40,
+     -0.1035
+    ],
+    [
+     900029,
+     28,
+     -0.0988
+    ],
+    [
+     900043,
+     350,
+     -0.0779
+    ],
+    [
+     900023,
+     72,
+     -0.0711
+    ],
+    [
+     900012,
+     260,
+     -0.0363
+    ],
+    [
+     900045,
+     7,
+     -0.0301
+    ],
+    [
+     900038,
+     58,
+     -0.0262
+    ],
+    [
+     900039,
+     28,
+     -0.0095
+    ],
+    [
+     900030,
+     10,
+     0.0504
+    ],
+    [
+     900044,
+     603,
+     0.0655
+    ],
+    [
+     900049,
+     11291,
+     0.1004
+    ],
+    [
+     900040,
+     73,
+     0.1035
+    ],
+    [
+     900042,
+     7,
+     0.1509
+    ],
+    [
+     900002,
+     2,
+     0.1861
+    ],
+    [
+     900037,
+     21,
+     0.221
+    ],
+    [
+     900016,
+     208,
+     0.236
+    ],
+    [
+     900052,
+     1817,
+     0.281
+    ],
+    [
+     900046,
+     8387,
+     0.3973
+    ],
+    [
+     900048,
+     4242,
+     0.5795
+    ],
+    [
+     900051,
+     1463,
+     0.6026
+    ],
+    [
+     900008,
+     1069,
+     0.616
+    ],
+    [
+     900021,
+     172,
+     0.6519
+    ],
+    [
+     900007,
+     18,
+     0.9494
+    ]
+   ]
   },
-  {
-   "key": "huiles",
-   "label": "Huiles et pierres",
-   "change": 0.0090969656985741,
-   "down": 2,
-   "up": 2,
-   "items": 4
+  "3j": {
+   "available": true,
+   "hours": 25.0,
+   "reference_at": 1796154232,
+   "volume_gold": 60462,
+   "up": 4,
+   "flat": 0,
+   "down": 8,
+   "categories": [
+    {
+     "key": "flacons",
+     "label": "Flacons",
+     "change": -0.2673277884410322,
+     "down": 1,
+     "up": 0,
+     "items": 1
+    },
+    {
+     "key": "elixirs",
+     "label": "Élixirs",
+     "change": 0.949438202247191,
+     "down": 0,
+     "up": 1,
+     "items": 1
+    },
+    {
+     "key": "potions",
+     "label": "Potions",
+     "change": -0.040290318893587806,
+     "down": 1,
+     "up": 0,
+     "items": 1
+    },
+    {
+     "key": "huiles",
+     "label": "Huiles et pierres",
+     "change": 0.07650393285582457,
+     "down": 0,
+     "up": 1,
+     "items": 1
+    },
+    {
+     "key": "nourriture",
+     "label": "Nourriture",
+     "change": null,
+     "down": 0,
+     "up": 0,
+     "items": 0
+    },
+    {
+     "key": "parchemins",
+     "label": "Parchemins",
+     "change": null,
+     "down": 0,
+     "up": 0,
+     "items": 0
+    },
+    {
+     "key": "divers",
+     "label": "Divers",
+     "change": -0.36388616766627563,
+     "down": 2,
+     "up": 0,
+     "items": 2
+    },
+    {
+     "key": "tissu",
+     "label": "Tissu",
+     "change": -0.09764089121887287,
+     "down": 1,
+     "up": 0,
+     "items": 1
+    },
+    {
+     "key": "metaux",
+     "label": "Métaux et pierres",
+     "change": null,
+     "down": 0,
+     "up": 0,
+     "items": 0
+    },
+    {
+     "key": "cuir",
+     "label": "Cuir",
+     "change": -0.014948859166010964,
+     "down": 1,
+     "up": 0,
+     "items": 1
+    },
+    {
+     "key": "herbes",
+     "label": "Herbes",
+     "change": 0.036496844385035754,
+     "down": 0,
+     "up": 1,
+     "items": 1
+    },
+    {
+     "key": "enchantement",
+     "label": "Enchantement",
+     "change": 0.1850733049752329,
+     "down": 1,
+     "up": 1,
+     "items": 2
+    },
+    {
+     "key": "autres",
+     "label": "Autres composants",
+     "change": -0.5680345572354212,
+     "down": 1,
+     "up": 0,
+     "items": 1
+    }
+   ],
+   "most_traded": [
+    {
+     "id": 900049,
+     "gold": 11291,
+     "quantity": 139
+    },
+    {
+     "id": 900027,
+     "gold": 9345,
+     "quantity": 207
+    },
+    {
+     "id": 900046,
+     "gold": 8387,
+     "quantity": 165
+    },
+    {
+     "id": 900032,
+     "gold": 7805,
+     "quantity": 161
+    },
+    {
+     "id": 900048,
+     "gold": 4242,
+     "quantity": 231
+    },
+    {
+     "id": 900033,
+     "gold": 2276,
+     "quantity": 163
+    },
+    {
+     "id": 900034,
+     "gold": 1972,
+     "quantity": 77
+    },
+    {
+     "id": 900052,
+     "gold": 1817,
+     "quantity": 79
+    },
+    {
+     "id": 900004,
+     "gold": 1584,
+     "quantity": 174
+    },
+    {
+     "id": 900019,
+     "gold": 1502,
+     "quantity": 26
+    }
+   ],
+   "risers": [
+    {
+     "id": 900007,
+     "change": 0.949438202247191
+    },
+    {
+     "id": 900046,
+     "change": 0.483123709187107
+    },
+    {
+     "id": 900016,
+     "change": 0.07650393285582457
+    },
+    {
+     "id": 900044,
+     "change": 0.036496844385035754
+    }
+   ],
+   "fallers": [
+    {
+     "id": 900028,
+     "change": -0.6333307501549907
+    },
+    {
+     "id": 900050,
+     "change": -0.5680345572354212
+    },
+    {
+     "id": 900003,
+     "change": -0.2673277884410322
+    },
+    {
+     "id": 900045,
+     "change": -0.11297709923664123
+    },
+    {
+     "id": 900029,
+     "change": -0.09764089121887287
+    },
+    {
+     "id": 900026,
+     "change": -0.09444158517756052
+    },
+    {
+     "id": 900012,
+     "change": -0.040290318893587806
+    },
+    {
+     "id": 900039,
+     "change": -0.014948859166010964
+    }
+   ],
+   "blocks": [
+    [
+     900028,
+     196,
+     -0.6333
+    ],
+    [
+     900050,
+     13,
+     -0.568
+    ],
+    [
+     900003,
+     325,
+     -0.2673
+    ],
+    [
+     900045,
+     7,
+     -0.113
+    ],
+    [
+     900029,
+     28,
+     -0.0976
+    ],
+    [
+     900026,
+     229,
+     -0.0944
+    ],
+    [
+     900012,
+     260,
+     -0.0403
+    ],
+    [
+     900039,
+     28,
+     -0.0149
+    ],
+    [
+     900044,
+     603,
+     0.0365
+    ],
+    [
+     900016,
+     208,
+     0.0765
+    ],
+    [
+     900046,
+     8387,
+     0.4831
+    ],
+    [
+     900007,
+     18,
+     0.9494
+    ]
+   ]
   },
-  {
-   "key": "nourriture",
-   "label": "Nourriture",
-   "change": -0.43023580544545476,
-   "down": 3,
-   "up": 1,
-   "items": 4
-  },
-  {
-   "key": "parchemins",
-   "label": "Parchemins",
-   "change": -0.09569223232167046,
-   "down": 3,
-   "up": 1,
-   "items": 4
-  },
-  {
-   "key": "divers",
-   "label": "Divers",
-   "change": -0.2668806809989187,
-   "down": 4,
-   "up": 0,
-   "items": 4
-  },
-  {
-   "key": "tissu",
-   "label": "Tissu",
-   "change": -0.18229809551010184,
-   "down": 3,
-   "up": 1,
-   "items": 4
-  },
-  {
-   "key": "metaux",
-   "label": "Métaux et pierres",
-   "change": -0.28915386379270813,
-   "down": 3,
-   "up": 0,
-   "items": 3
-  },
-  {
-   "key": "cuir",
-   "label": "Cuir",
-   "change": 0.046983453533058994,
-   "down": 1,
-   "up": 2,
-   "items": 4
-  },
-  {
-   "key": "herbes",
-   "label": "Herbes",
-   "change": -0.006167364943510667,
-   "down": 2,
-   "up": 2,
-   "items": 4
-  },
-  {
-   "key": "enchantement",
-   "label": "Enchantement",
-   "change": 0.39734413389194523,
-   "down": 1,
-   "up": 2,
-   "items": 3
-  },
-  {
-   "key": "autres",
-   "label": "Autres composants",
-   "change": 0.1907060514873986,
-   "down": 1,
-   "up": 3,
-   "items": 4
+  "7j": {
+   "available": false
   }
- ],
- "most_traded": [
-  {
-   "id": 900049,
-   "name": "Mojo puissant",
-   "icon": null,
-   "gold": 33581.0697,
-   "quantity": 407
-  },
-  {
-   "id": 900032,
-   "name": "Étoffe lunaire",
-   "icon": null,
-   "gold": 24205.0654,
-   "quantity": 519
-  },
-  {
-   "id": 900046,
-   "name": "Poussière d'illusion",
-   "icon": null,
-   "gold": 21179.3198,
-   "quantity": 408
-  },
-  {
-   "id": 900027,
-   "name": "Flacon de grand mojo",
-   "icon": null,
-   "gold": 19821.0381,
-   "quantity": 462
-  },
-  {
-   "id": 900019,
-   "name": "Soupe de rhinocéros",
-   "icon": null,
-   "gold": 14996.3213,
-   "quantity": 242
-  },
-  {
-   "id": 900033,
-   "name": "Barre d'arcanite",
-   "icon": null,
-   "gold": 12566.8525,
-   "quantity": 768
-  },
-  {
-   "id": 900048,
-   "name": "Résidu lumineux",
-   "icon": null,
-   "gold": 10158.5324,
-   "quantity": 529
-  },
-  {
-   "id": 900034,
-   "name": "Barre de thorium",
-   "icon": null,
-   "gold": 8679.7911,
-   "quantity": 312
-  },
-  {
-   "id": 900052,
-   "name": "Bâtonnet en argent",
-   "icon": null,
-   "gold": 7175.3269,
-   "quantity": 300
-  },
-  {
-   "id": 900018,
-   "name": "Poisson-chat de nuit grillé",
-   "icon": null,
-   "gold": 5251.6356,
-   "quantity": 427
-  }
- ],
- "risers": [
-  {
-   "id": 900007,
-   "name": "Élixir de puissance du feu",
-   "icon": null,
-   "change": 0.949438202247191
-  },
-  {
-   "id": 900021,
-   "name": "Parchemin d'Esprit IV",
-   "icon": null,
-   "change": 0.651931401931402
-  },
-  {
-   "id": 900008,
-   "name": "Élixir de puissance de l'ombre",
-   "icon": null,
-   "change": 0.6159649457039436
-  },
-  {
-   "id": 900051,
-   "name": "Cœur de feu",
-   "icon": null,
-   "change": 0.6025652240470618
-  },
-  {
-   "id": 900048,
-   "name": "Résidu lumineux",
-   "icon": null,
-   "change": 0.5795480130586514
-  },
-  {
-   "id": 900046,
-   "name": "Poussière d'illusion",
-   "icon": null,
-   "change": 0.39734413389194523
-  },
-  {
-   "id": 900004,
-   "name": "Flacon de résistance chromatique",
-   "icon": null,
-   "change": 0.32938221998995476
-  },
-  {
-   "id": 900019,
-   "name": "Soupe de rhinocéros",
-   "icon": null,
-   "change": 0.3064965586010149
-  },
-  {
-   "id": 900052,
-   "name": "Bâtonnet en argent",
-   "icon": null,
-   "change": 0.2809852582204566
-  },
-  {
-   "id": 900016,
-   "name": "Pierre de lest dense",
-   "icon": null,
-   "change": 0.23596185863478136
-  }
- ],
- "fallers": [
-  {
-   "id": 900028,
-   "name": "Pierre de foyer de poche",
-   "icon": null,
-   "change": -0.6696341293115486
-  },
-  {
-   "id": 900011,
-   "name": "Potion de rage puissante",
-   "icon": null,
-   "change": -0.6665247018739353
-  },
-  {
-   "id": 900020,
-   "name": "Calmar grillé",
-   "icon": null,
-   "change": -0.628056801052298
-  },
-  {
-   "id": 900033,
-   "name": "Barre d'arcanite",
-   "icon": null,
-   "change": -0.6087800446022962
-  },
-  {
-   "id": 900050,
-   "name": "Essence de terre",
-   "icon": null,
-   "change": -0.562363238512035
-  },
-  {
-   "id": 900017,
-   "name": "Steak de loup grillé",
-   "icon": null,
-   "change": -0.5144312393887946
-  },
-  {
-   "id": 900041,
-   "name": "Lotus noir",
-   "icon": null,
-   "change": -0.45651162069072515
-  },
-  {
-   "id": 900027,
-   "name": "Flacon de grand mojo",
-   "icon": null,
-   "change": -0.37527461745011415
-  },
-  {
-   "id": 900001,
+ },
+ "items": {
+  "900001": {
    "name": "Flacon de pouvoir suprême",
-   "icon": null,
-   "change": -0.3736124057283281
+   "icon": null
   },
-  {
-   "id": 900015,
+  "900002": {
+   "name": "Flacon des Titans",
+   "icon": null
+  },
+  "900003": {
+   "name": "Flacon de sagesse distillée",
+   "icon": null
+  },
+  "900004": {
+   "name": "Flacon de résistance chromatique",
+   "icon": null
+  },
+  "900005": {
+   "name": "Élixir de la mangouste",
+   "icon": null
+  },
+  "900007": {
+   "name": "Élixir de puissance du feu",
+   "icon": null
+  },
+  "900008": {
+   "name": "Élixir de puissance de l'ombre",
+   "icon": null
+  },
+  "900009": {
+   "name": "Potion de soins majeure",
+   "icon": null
+  },
+  "900010": {
+   "name": "Potion de mana majeure",
+   "icon": null
+  },
+  "900011": {
+   "name": "Potion de rage puissante",
+   "icon": null
+  },
+  "900012": {
+   "name": "Potion de protection contre le feu supérieure",
+   "icon": null
+  },
+  "900013": {
+   "name": "Huile de mana brillante",
+   "icon": null
+  },
+  "900014": {
+   "name": "Huile de sorcier brillante",
+   "icon": null
+  },
+  "900015": {
    "name": "Pierre à aiguiser dense",
-   "icon": null,
-   "change": -0.3731343283582089
+   "icon": null
+  },
+  "900016": {
+   "name": "Pierre de lest dense",
+   "icon": null
+  },
+  "900017": {
+   "name": "Steak de loup grillé",
+   "icon": null
+  },
+  "900018": {
+   "name": "Poisson-chat de nuit grillé",
+   "icon": null
+  },
+  "900019": {
+   "name": "Soupe de rhinocéros",
+   "icon": null
+  },
+  "900020": {
+   "name": "Calmar grillé",
+   "icon": null
+  },
+  "900021": {
+   "name": "Parchemin d'Esprit IV",
+   "icon": null
+  },
+  "900022": {
+   "name": "Parchemin d'Intelligence IV",
+   "icon": null
+  },
+  "900023": {
+   "name": "Parchemin de Protection IV",
+   "icon": null
+  },
+  "900024": {
+   "name": "Parchemin de Force IV",
+   "icon": null
+  },
+  "900025": {
+   "name": "Bandage en étoffe runique épais",
+   "icon": null
+  },
+  "900026": {
+   "name": "Thé de triage",
+   "icon": null
+  },
+  "900027": {
+   "name": "Flacon de grand mojo",
+   "icon": null
+  },
+  "900028": {
+   "name": "Pierre de foyer de poche",
+   "icon": null
+  },
+  "900029": {
+   "name": "Étoffe runique",
+   "icon": null
+  },
+  "900030": {
+   "name": "Étoffe gangrenée",
+   "icon": null
+  },
+  "900031": {
+   "name": "Tisse-mage",
+   "icon": null
+  },
+  "900032": {
+   "name": "Étoffe lunaire",
+   "icon": null
+  },
+  "900033": {
+   "name": "Barre d'arcanite",
+   "icon": null
+  },
+  "900034": {
+   "name": "Barre de thorium",
+   "icon": null
+  },
+  "900035": {
+   "name": "Minerai de thorium",
+   "icon": null
+  },
+  "900036": {
+   "name": "Barre de vrai-argent",
+   "icon": null
+  },
+  "900037": {
+   "name": "Cuir robuste",
+   "icon": null
+  },
+  "900038": {
+   "name": "Peau robuste traitée",
+   "icon": null
+  },
+  "900039": {
+   "name": "Peau lourde",
+   "icon": null
+  },
+  "900040": {
+   "name": "Cuir lourd",
+   "icon": null
+  },
+  "900041": {
+   "name": "Lotus noir",
+   "icon": null
+  },
+  "900042": {
+   "name": "Fleur de peste",
+   "icon": null
+  },
+  "900043": {
+   "name": "Feuillerêve",
+   "icon": null
+  },
+  "900044": {
+   "name": "Sauge-argent des montagnes",
+   "icon": null
+  },
+  "900045": {
+   "name": "Grande essence éternelle",
+   "icon": null
+  },
+  "900046": {
+   "name": "Poussière d'illusion",
+   "icon": null
+  },
+  "900047": {
+   "name": "Éclat brillant large",
+   "icon": null
+  },
+  "900048": {
+   "name": "Résidu lumineux",
+   "icon": null
+  },
+  "900049": {
+   "name": "Mojo puissant",
+   "icon": null
+  },
+  "900050": {
+   "name": "Essence de terre",
+   "icon": null
+  },
+  "900051": {
+   "name": "Cœur de feu",
+   "icon": null
+  },
+  "900052": {
+   "name": "Bâtonnet en argent",
+   "icon": null
   }
- ],
+ },
  "notes": [
   "DONNÉES FICTIVES : générées par simulation, aucun prix ne vient du jeu.",
-  "« Les plus échangés » est une estimation : annonces disparues entre deux passages, hors expirations probables. Les annulations y sont comptées."
+  "Volumes et « plus échangés » sont des estimations : annonces disparues entre deux relevés, hors expirations probables. Les annulations y sont comptées.",
+  "52 objets en vente attendent encore leur nom et leur icône (récupérés par lots à chaque relevé)."
  ]
 }

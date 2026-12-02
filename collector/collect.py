@@ -17,7 +17,7 @@ import argparse
 import os
 import sys
 import time
-from collections import defaultdict
+from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor
 
 sys.path.insert(0, os.path.dirname(__file__))
@@ -87,17 +87,28 @@ def aggregate(listings):
 
 
 def estimate_gone(prev: dict[int, tuple], current: dict[int, tuple]):
-    """Quantités disparues depuis le passage précédent, par objet.
+    """Quantités probablement vendues depuis le passage précédent, par objet.
 
     Une annonce absente du nouveau passage a été vendue, annulée ou a expiré.
-    On écarte celles qui étaient en SHORT (moins de 30 min) car elles ont
-    probablement expiré. Les annulations restent comptées : borne haute.
+    - On écarte celles qui étaient en SHORT ou MEDIUM (moins de 2 h) : elles ont
+      pu expirer entre deux relevés horaires.
+    - On écarte celles remplacées par une nouvelle annonce du même objet et de
+      même quantité : c'est presque toujours une annonce retirée puis reposée
+      moins cher (guerre de prix), pas une vente.
+    Le résultat reste une estimation, sans doute encore un peu haute.
     """
+    reposts: Counter = Counter()
+    for aid, (item_id, qty, _u, _tl) in current.items():
+        if aid not in prev:
+            reposts[(item_id, qty)] += 1
     gone: dict[int, list[int]] = defaultdict(lambda: [0, 0])
     for aid, (item_id, qty, unit, time_left) in prev.items():
         now = current.get(aid)
         if now is None:
-            if time_left == "SHORT":
+            if time_left in ("SHORT", "MEDIUM"):
+                continue
+            if reposts[(item_id, qty)] > 0:
+                reposts[(item_id, qty)] -= 1
                 continue
             lost = qty
         else:
@@ -189,6 +200,14 @@ def main() -> None:
     listings += listings_from(client.house_commodities(ruleset_id, house_id))
     if not listings:
         sys.exit("Aucune annonce reçue : l'API a peut-être changé. Rien n'est enregistré.")
+
+    prev_ids = {r[0] for r in db.execute("SELECT auction_id FROM last_listings WHERE house_id = ?", (house_id,))}
+    cur_ids = {l[0] for l in listings}
+    if prev_ids and prev_ids == cur_ids:
+        print("Données de Blizzard inchangées depuis le dernier relevé : rien d'enregistré.")
+        return
+    if prev_ids:
+        print(f"Annonces encore présentes depuis le dernier relevé : {len(prev_ids & cur_ids) / len(prev_ids):.1%}")
 
     with db:
         cur = db.execute("INSERT INTO snapshots (house_id, taken_at, n_auctions) VALUES (?,?,?)",

@@ -47,14 +47,47 @@ li .v{font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
 .notes{color:var(--mute);font-size:13px;border-top:1px solid var(--line);padding-top:14px}
 .notes p{margin:0 0 6px}
 .empty{color:var(--mute);padding:10px 0}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 18px}
+.tabs button,.per button{font:600 13px Inter,sans-serif;color:var(--mute);background:transparent;border:1px solid var(--line);border-radius:4px;padding:8px 12px;cursor:pointer;min-height:36px}
+.tabs button[aria-pressed=true],.per button[aria-pressed=true]{color:var(--bg);background:var(--gold);border-color:var(--gold)}
+.tabs button:disabled,.per button:disabled{opacity:.45;cursor:not-allowed}
+.tabs button small{font-weight:400;margin-left:4px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:14px;margin:22px 0 14px;border-top:1px solid var(--line);padding-top:14px}
+.kpis div span{display:block;font-size:13px;color:var(--mute)}
+.kpis div b{font:700 clamp(26px,3vw,34px)/1.1 "EB Garamond",Georgia,serif;font-variant-numeric:tabular-nums}
+.per{display:flex;gap:6px;flex-wrap:wrap}
+.blocks{display:flex;height:34px;margin-top:12px;border:1px solid var(--line);border-radius:3px;overflow:hidden}
+.blocks i{display:block;height:100%;min-width:1px;border-right:1px solid var(--bg)}
+.cap{font-size:13px;color:var(--mute);margin:6px 0 0}
+h2.sec{margin-top:30px}
+
 @media(max-width:820px){.cols{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.row,.axis{grid-template-columns:minmax(0,1fr) 70px;row-gap:6px}.row .track,.axis .t{grid-column:1/-1;grid-row:2}.row .split{grid-column:1/-1}.axis .a,.axis .b{display:none}.pct{font-size:18px}}
 </style>
 
 <div class="band"><div class="wrap">
   <div id="demo" class="demo" hidden>Données fictives : ces chiffres sont simulés pour montrer l'interface. Aucun ne vient de l'hôtel des ventes.</div>
-  <h1 id="title">Hôtel des ventes, 24 h</h1>
+  <div class="tabs" role="tablist">
+    <button aria-pressed="true">Marché</button>
+    <button disabled>Conseils <small>bientôt</small></button>
+    <button disabled>Expert <small>bientôt</small></button>
+    <button disabled>Terminal <small>bientôt</small></button>
+  </div>
+  <h1 id="title">Hôtel des ventes</h1>
   <p class="meta" id="meta">Chargement…</p>
+  <div class="kpis">
+    <div><span id="kVolL">Volume estimé</span><b class="gold" id="kVol">–</b></div>
+    <div><span>En hausse</span><b class="up" id="kUp">–</b></div>
+    <div><span>Stables</span><b id="kFlat">–</b></div>
+    <div><span>En baisse</span><b class="down" id="kDown">–</b></div>
+  </div>
+  <div class="per" id="per"></div>
+
+  <h2 class="sec">Le marché en blocs <small data-win="@">24 h</small></h2>
+  <div class="blocks" id="blocks"></div>
+  <p class="cap">Un bloc par objet échangé : sa largeur suit l'or estimé échangé, sa couleur sa variation de prix. Survole un bloc pour le détail.</p>
+
+  <h2 class="sec">Par catégorie <small data-win="@">24 h</small></h2>
   <div class="ledger" id="ledger"></div>
   <div class="axis"><span class="a"></span><span class="t"><b id="axL"></b><b>0</b><b id="axR"></b></span><span class="b"></span><span class="b"></span></div>
 </div></div>
@@ -73,37 +106,62 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt
 const pct = x => x == null ? "–" : Math.abs(x) < 0.005 ? "=" : (x > 0 ? "+" : "−") + Math.abs(Math.round(x * 100)).toLocaleString("fr-FR") + " %";
 const cls = x => x == null || Math.abs(x) < 0.005 ? "flat" : x > 0 ? "up" : "down";
 const po = g => Math.round(g).toLocaleString("fr-FR") + " po";
+const n = x => Number(x).toLocaleString("fr-FR");
 const when = t => new Date(t * 1000).toLocaleString("fr-FR", {weekday:"long", hour:"2-digit", minute:"2-digit"});
 const hues = ["#c9a14a","#8fb3d9","#d98f8f","#9fd0a0","#d6b27a","#b59bd6","#9aa6b2"];
+const LABELS = {"6h":"6 h","12h":"12 h","24h":"24 h","3j":"3 j","7j":"7 j"};
+let D = null, cur = null;
+
+const NOMINAL = {"6h":6,"12h":12,"24h":24,"3j":72,"7j":168};
+const winLabel = (key, p) => Math.abs(p.hours - NOMINAL[key]) <= NOMINAL[key] * 0.2 ? LABELS[key]
+  : p.hours < 1 ? Math.round(p.hours * 60) + " min" : Math.round(p.hours) + " h";
 
 function icon(it) {
   const bg = hues[it.id % hues.length];
   const img = it.icon ? `<img src="${esc(it.icon)}" alt="" onerror="this.remove()">` : "";
   return `<span class="ico" style="background:${bg}">${img || esc(it.name.charAt(0))}</span>`;
 }
+const item = r => ({...r, ...(D.items[r.id] || {name: "Objet n° " + r.id})});
 
 function list(id, items, val, empty) {
   const el = document.getElementById(id);
-  el.innerHTML = items.length ? items.map(it =>
+  el.innerHTML = items.length ? items.map(item).map(it =>
     `<li>${icon(it)}<a class="nm" href="https://www.wowhead.com/classic/fr/item=${Number(it.id)}" target="_blank" rel="noopener" title="${esc(it.name)}">${esc(it.name)}</a>${val(it)}</li>`).join("")
     : `<div class="empty">${esc(empty)}</div>`;
 }
 
-function render(d) {
-  document.getElementById("demo").hidden = !d.demo;
-  const win = d.window_hours == null || d.window_hours >= 23 ? "24 h" : d.window_hours < 1 ? Math.round(d.window_hours * 60) + " min" : Math.round(d.window_hours) + " h";
+function blockColor(c) {
+  const t = Math.min(1, Math.abs(c) / 0.3);
+  const base = getComputedStyle(document.documentElement).getPropertyValue(c >= 0 ? "--up" : "--down").trim();
+  return `color-mix(in srgb, ${base} ${Math.round(25 + t * 75)}%, var(--panel))`;
+}
+
+function show(key) {
+  cur = key;
+  const p = D.periods[key];
+  const win = winLabel(key, p);
+  document.querySelectorAll("#per button").forEach(b => b.setAttribute("aria-pressed", b.dataset.k === key));
   document.querySelectorAll("[data-win]").forEach(e => e.textContent = e.dataset.win.replace("@", win));
-  const cats = d.categories;
+  document.getElementById("kVolL").textContent = "Volume estimé sur " + win;
+  document.getElementById("kVol").textContent = po(p.volume_gold);
+  document.getElementById("kUp").textContent = n(p.up);
+  document.getElementById("kFlat").textContent = n(p.flat);
+  document.getElementById("kDown").textContent = n(p.down);
+
+  const cats = p.categories;
   const known = cats.filter(c => c.change != null);
   const up = known.filter(c => c.change > 0.005).length, down = known.filter(c => c.change < -0.005).length;
   const best = [...known].sort((a, b) => b.change - a.change)[0];
   const worst = [...known].sort((a, b) => a.change - b.change)[0];
-  document.getElementById("title").textContent = known.length
-    ? `${up} catégories en hausse, ${down} en baisse`
-    : "Hôtel des ventes, 24 h";
+  document.getElementById("title").textContent = known.length ? `${up} catégories en hausse, ${down} en baisse` : "Hôtel des ventes";
   document.getElementById("meta").textContent = known.length
-    ? `Sur ${win}. Plus forte hausse : ${best.label} (${pct(best.change)}). Plus forte baisse : ${worst.label} (${pct(worst.change)}). Dernier relevé ${when(d.snapshot_at)}, comparé au relevé de ${when(d.reference_at)}.`
-    : `Dernier relevé ${when(d.snapshot_at)}. Les variations s'afficheront au prochain relevé.`;
+    ? `Sur ${win}. Plus forte hausse : ${best.label} (${pct(best.change)}). Plus forte baisse : ${worst.label} (${pct(worst.change)}). Dernier relevé ${when(D.snapshot_at)}.`
+    : `Dernier relevé ${when(D.snapshot_at)}.`;
+
+  const total = p.blocks.reduce((a, b) => a + b[1], 0) || 1;
+  document.getElementById("blocks").innerHTML = p.blocks.map(([id, gold, ch]) =>
+    `<i style="flex:${gold / total} 1 0;background:${blockColor(ch)}" title="${esc((D.items[id] || {}).name || "Objet n° " + id)} : ${po(gold)}, ${pct(ch)}"></i>`).join("")
+    || `<span class="cap" style="padding:8px">Pas encore assez de relevés.</span>`;
 
   const max = Math.max(0.1, ...known.map(c => Math.abs(c.change)));
   const scale = Math.ceil(max * 10) / 10;
@@ -112,21 +170,36 @@ function render(d) {
   document.getElementById("ledger").innerHTML = cats.map(c => {
     const w = c.change == null ? 0 : Math.min(50, Math.abs(c.change) / scale * 50);
     const left = c.change != null && c.change < 0 ? 50 - w : 50;
-    const n = c.up + c.down || 1;
+    const t = c.up + c.down || 1;
     return `<div class="row">
       <span class="lab">${esc(c.label)}</span>
       <span class="track"><span class="bar" style="left:${left}%;width:${w}%;background:var(--${cls(c.change)})"></span></span>
       <span class="pct ${cls(c.change)}">${pct(c.change)}</span>
       <span class="split"><span>${c.down} en baisse, ${c.up} en hausse</span>
-        <span class="mini"><i style="width:${c.down / n * 100}%;background:var(--down)"></i><i style="width:${c.up / n * 100}%;background:var(--up)"></i></span></span>
+        <span class="mini"><i style="width:${c.down / t * 100}%;background:var(--down)"></i><i style="width:${c.up / t * 100}%;background:var(--up)"></i></span></span>
     </div>`;
   }).join("");
 
-  list("traded", d.most_traded, it => `<span class="v gold">${po(it.gold)}</span>`, "Pas encore assez de relevés.");
-  list("risers", d.risers, it => `<span class="v up">${pct(it.change)}</span>`, "Aucune hausse mesurable.");
-  list("fallers", d.fallers, it => `<span class="v down">${pct(it.change)}</span>`, "Aucune baisse mesurable.");
-  document.getElementById("notes").innerHTML = d.notes.map(n => `<p>${esc(n)}</p>`).join("") +
+  list("traded", p.most_traded, it => `<span class="v gold">${po(it.gold)}</span>`, "Pas encore assez de relevés.");
+  list("risers", p.risers, it => `<span class="v up">${pct(it.change)}</span>`, "Aucune hausse mesurable.");
+  list("fallers", p.fallers, it => `<span class="v down">${pct(it.change)}</span>`, "Aucune baisse mesurable.");
+}
+
+function render(d) {
+  D = d;
+  document.getElementById("demo").hidden = !d.demo;
+  const keys = Object.keys(LABELS);
+  const avail = keys.filter(k => d.periods[k] && d.periods[k].available);
+  document.getElementById("per").innerHTML = keys.map(k =>
+    `<button data-k="${k}" ${d.periods[k] && d.periods[k].available ? "" : "disabled title=\"Pas encore assez d'historique\""}>${LABELS[k]}</button>`).join("");
+  document.querySelectorAll("#per button").forEach(b => b.addEventListener("click", () => show(b.dataset.k)));
+  document.getElementById("notes").innerHTML = d.notes.map(t => `<p>${esc(t)}</p>`).join("") +
     "<p>Pourcentage d'une catégorie : variation médiane du prix de marché de ses objets, comptés seulement s'ils ont au moins 5 annonces et 10 unités en vente aux deux relevés. Un objet est en hausse ou en baisse au-delà de 1 %.</p>";
+  if (!avail.length) {
+    document.getElementById("meta").textContent = `Dernier relevé ${when(d.snapshot_at)}. Les variations s'afficheront au prochain relevé.`;
+    return;
+  }
+  show(avail.includes("24h") ? "24h" : avail[avail.length - 1]);
 }
 
 fetch("dashboard.json", {cache: "no-store"})
