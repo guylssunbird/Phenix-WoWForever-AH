@@ -25,7 +25,8 @@ from blizzard import Client  # noqa: E402
 import store  # noqa: E402
 
 KEEP_SECONDS = 8 * 24 * 3600          # 8 jours d'historique
-MAX_NEW_ITEMS_PER_RUN = 3000          # fiches objets à récupérer par passage
+MAX_NEW_ITEMS_PER_RUN = 1500          # fiches objets à récupérer par passage
+ITEM_FETCH_BUDGET = 8 * 60            # secondes maximum passées sur les fiches par passage
 REFETCH_MISSING_AFTER = 7 * 24 * 3600
 FLAVORS = ("forever", "classic1x")     # bases d'objets essayées dans l'ordre
 
@@ -133,7 +134,11 @@ def refresh_items(db, client: Client, item_ids, now: int) -> int:
             or (known[i][0] == 2 and now - known[i][1] > REFETCH_MISSING_AFTER)]
     todo = todo[:MAX_NEW_ITEMS_PER_RUN]
 
+    deadline = time.time() + ITEM_FETCH_BUDGET
+
     def fetch(item_id: int):
+        if time.time() > deadline:
+            return item_id, "skip", None             # réessayé au prochain passage
         data = flavor = None
         for flavor in FLAVORS:
             data = client.item(item_id, flavor)
@@ -154,6 +159,8 @@ def refresh_items(db, client: Client, item_ids, now: int) -> int:
     client._auth()                                   # un seul jeton pour tous les fils
     with ThreadPoolExecutor(max_workers=8) as pool:
         for item_id, data, icon in pool.map(fetch, todo):
+            if data == "skip":
+                continue
             if data is None:
                 db.execute("INSERT OR REPLACE INTO items VALUES (?,?,?,?,?,?,2,?)",
                            (item_id, None, None, None, None, None, now))

@@ -69,6 +69,8 @@ class Client:
             except urllib.error.HTTPError as e:
                 if e.code == 404:
                     return None
+                if e.code == 429:
+                    print("API Blizzard : limite de requêtes atteinte, pause.", flush=True)
                 if e.code in (429, 500, 502, 503, 504) and attempt < retries - 1:
                     time.sleep(delay)
                     delay *= 2
