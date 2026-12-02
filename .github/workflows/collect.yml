@@ -1,0 +1,66 @@
+name: Relevé horaire de l'hôtel des ventes
+
+on:
+  schedule:
+    - cron: "7 * * * *"        # toutes les heures, à la 7e minute
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: collect
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+    env:
+      BNET_CLIENT_ID: ${{ secrets.BNET_CLIENT_ID }}
+      BNET_CLIENT_SECRET: ${{ secrets.BNET_CLIENT_SECRET }}
+      WOW_REGION: ${{ vars.WOW_REGION || 'eu' }}
+      WOW_RULESET_ID: ${{ vars.WOW_RULESET_ID || '1' }}
+      WOW_HOUSE_ID: ${{ vars.WOW_HOUSE_ID }}
+      WOW_DB: data/ah.sqlite
+    steps:
+      - uses: actions/checkout@v4
+
+      # La base SQLite vit sur la branche « data », réécrite à chaque passage
+      # (un seul commit) pour que l'historique git ne grossisse pas.
+      - name: Récupérer la base
+        run: |
+          if git fetch --depth 1 origin data 2>/dev/null; then
+            git show FETCH_HEAD:ah.sqlite > data/ah.sqlite || true
+          fi
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Relevé
+        run: python collector/collect.py
+
+      - name: Tableau de bord
+        run: python collector/build.py --out site/dashboard.json
+
+      - name: Sauvegarder la base
+        run: |
+          tmp=$(mktemp -d)
+          cp data/ah.sqlite "$tmp/"
+          cd "$tmp"
+          git init -q -b data
+          git config user.name "releve-hv"
+          git config user.email "releve-hv@users.noreply.github.com"
+          git add ah.sqlite
+          git commit -qm "Relevé $(date -u +%FT%TZ)"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" data
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - uses: actions/deploy-pages@v4

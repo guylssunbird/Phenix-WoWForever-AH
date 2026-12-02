@@ -1,0 +1,134 @@
+<meta charset="utf-8">
+<title>Cours HV Forever</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a trader's morning ledger, dense and ordered
+   IDEA a goblin broker's ledger page: ruled columns, gold figures, red and green ink
+   PICTURE diverging bar per category, 24 h change, counts of items down and up beside it
+   COLOUR warm near-black ground, parchment ink, gold accent, muted green up, brick red down
+   TYPE Cormorant Garamond display + Inter text
+   LAYOUT finding title over the full-width category ledger; three ranked lists below in columns, stacking on phone */
+:root{color-scheme:dark;--bg:#12100c;--panel:#1b1712;--line:#3a3127;--ink:#ece3d2;--mute:#a99c86;--gold:#e3b75e;--up:#86c98f;--down:#e3806b;--flat:#8f8574}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2{font-family:"Cormorant Garamond",Georgia,serif;font-weight:700;letter-spacing:-.01em;line-height:1.05;margin:0}
+h1{font-size:clamp(32px,4.6vw,50px)}
+h2{font-size:clamp(26px,2.8vw,34px)}
+h2 small,h1 small{white-space:nowrap;font:500 13px Inter,sans-serif;color:var(--mute);margin-left:8px;letter-spacing:0}
+.demo{background:#5a2a1c;color:#ffe4d6;border:1px solid #a4513a;border-radius:6px;padding:10px 14px;margin-bottom:18px;font-weight:500}
+.meta{color:var(--mute);margin:10px 0 0;font-size:14px}
+.ledger{margin-top:22px;border-top:1px solid var(--line)}
+.row{display:grid;grid-template-columns:minmax(120px,190px) minmax(0,1fr) 78px minmax(150px,185px);align-items:center;gap:14px;padding:9px 0;border-bottom:1px solid var(--line)}
+.row .lab{font-weight:600}
+.track{position:relative;height:22px}
+.track::before{content:"";position:absolute;left:50%;top:-6px;bottom:-6px;border-left:1px solid var(--line)}
+.bar{position:absolute;top:3px;height:16px;border-radius:2px}
+.pct{font-size:20px;font-weight:600;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.split{display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--mute)}
+.mini{display:flex;height:6px;border-radius:3px;overflow:hidden;background:var(--line)}
+.mini i{display:block;height:100%}
+.up{color:var(--up)}.down{color:var(--down)}.flat{color:var(--flat)}
+.axis{display:grid;grid-template-columns:minmax(120px,190px) minmax(0,1fr) 78px minmax(150px,185px);gap:14px;font-size:13px;color:var(--mute);padding-top:6px}
+.axis span{display:flex;justify-content:space-between}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,3vw,44px)}
+ol{list-style:none;margin:14px 0 0;padding:0}
+li{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:center;padding:7px 0;border-bottom:1px dashed var(--line)}
+li .ico{width:28px;height:28px;border-radius:4px;border:1px solid var(--line);display:grid;place-items:center;font:700 13px "Cormorant Garamond",serif;color:var(--bg);overflow:hidden}
+li .ico img{width:100%;height:100%;display:block}
+li .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+li .v{font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.gold{color:var(--gold)}
+.notes{color:var(--mute);font-size:13px;border-top:1px solid var(--line);padding-top:14px}
+.notes p{margin:0 0 6px}
+.empty{color:var(--mute);padding:10px 0}
+@media(max-width:820px){.cols{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.row,.axis{grid-template-columns:minmax(0,1fr) 70px;row-gap:6px}.row .track,.axis .t{grid-column:1/-1;grid-row:2}.row .split{grid-column:1/-1}.axis .a,.axis .b{display:none}.pct{font-size:18px}}
+</style>
+
+<div class="band"><div class="wrap">
+  <div id="demo" class="demo" hidden>Données fictives : ces chiffres sont simulés pour montrer l'interface. Aucun ne vient de l'hôtel des ventes.</div>
+  <h1 id="title">Hôtel des ventes, 24 h</h1>
+  <p class="meta" id="meta">Chargement…</p>
+  <div class="ledger" id="ledger"></div>
+  <div class="axis"><span class="a"></span><span class="t"><b id="axL"></b><b>0</b><b id="axR"></b></span><span class="b"></span><span class="b"></span></div>
+</div></div>
+
+<div class="band"><div class="wrap cols">
+  <section><h2>Les plus échangés <small>24 h, estimé</small></h2><ol id="traded"></ol></section>
+  <section><h2>Plus fortes hausses <small>24 h</small></h2><ol id="risers"></ol></section>
+  <section><h2>Plus fortes baisses <small>24 h</small></h2><ol id="fallers"></ol></section>
+</div></div>
+
+<div class="band"><div class="wrap notes" id="notes"></div></div>
+
+<script>
+{
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pct = x => x == null ? "–" : Math.abs(x) < 0.005 ? "=" : (x > 0 ? "+" : "−") + Math.abs(Math.round(x * 100)).toLocaleString("fr-FR") + " %";
+const cls = x => x == null || Math.abs(x) < 0.005 ? "flat" : x > 0 ? "up" : "down";
+const po = g => Math.round(g).toLocaleString("fr-FR") + " po";
+const when = t => new Date(t * 1000).toLocaleString("fr-FR", {weekday:"long", hour:"2-digit", minute:"2-digit"});
+const hues = ["#c9a14a","#8fb3d9","#d98f8f","#9fd0a0","#d6b27a","#b59bd6","#9aa6b2"];
+
+function icon(it) {
+  const bg = hues[it.id % hues.length];
+  const img = it.icon ? `<img src="${esc(it.icon)}" alt="" onerror="this.remove()">` : "";
+  return `<span class="ico" style="background:${bg}">${img || esc(it.name.charAt(0))}</span>`;
+}
+
+function list(id, items, val, empty) {
+  const el = document.getElementById(id);
+  el.innerHTML = items.length ? items.map(it =>
+    `<li>${icon(it)}<span class="nm" title="${esc(it.name)}">${esc(it.name)}</span>${val(it)}</li>`).join("")
+    : `<div class="empty">${esc(empty)}</div>`;
+}
+
+function render(d) {
+  document.getElementById("demo").hidden = !d.demo;
+  const cats = d.categories;
+  const known = cats.filter(c => c.change != null);
+  const up = known.filter(c => c.change > 0.005).length, down = known.filter(c => c.change < -0.005).length;
+  const best = [...known].sort((a, b) => b.change - a.change)[0];
+  const worst = [...known].sort((a, b) => a.change - b.change)[0];
+  document.getElementById("title").textContent = known.length
+    ? `${up} catégories en hausse, ${down} en baisse`
+    : "Hôtel des ventes, 24 h";
+  document.getElementById("meta").textContent = known.length
+    ? `Plus forte hausse : ${best.label} (${pct(best.change)}). Plus forte baisse : ${worst.label} (${pct(worst.change)}). Dernier relevé ${when(d.snapshot_at)}, comparé au relevé de ${when(d.reference_at)}.`
+    : `Dernier relevé ${when(d.snapshot_at)}. Les variations s'afficheront après 24 h de collecte.`;
+
+  const max = Math.max(0.1, ...known.map(c => Math.abs(c.change)));
+  const scale = Math.ceil(max * 10) / 10;
+  document.getElementById("axL").textContent = "−" + Math.round(scale * 100) + " %";
+  document.getElementById("axR").textContent = "+" + Math.round(scale * 100) + " %";
+  document.getElementById("ledger").innerHTML = cats.map(c => {
+    const w = c.change == null ? 0 : Math.min(50, Math.abs(c.change) / scale * 50);
+    const left = c.change != null && c.change < 0 ? 50 - w : 50;
+    const n = c.up + c.down || 1;
+    return `<div class="row">
+      <span class="lab">${esc(c.label)}</span>
+      <span class="track"><span class="bar" style="left:${left}%;width:${w}%;background:var(--${cls(c.change)})"></span></span>
+      <span class="pct ${cls(c.change)}">${pct(c.change)}</span>
+      <span class="split"><span>${c.down} en baisse, ${c.up} en hausse</span>
+        <span class="mini"><i style="width:${c.down / n * 100}%;background:var(--down)"></i><i style="width:${c.up / n * 100}%;background:var(--up)"></i></span></span>
+    </div>`;
+  }).join("");
+
+  list("traded", d.most_traded, it => `<span class="v gold">${po(it.gold)}</span>`, "Pas encore assez de relevés.");
+  list("risers", d.risers, it => `<span class="v up">${pct(it.change)}</span>`, "Aucune hausse mesurable.");
+  list("fallers", d.fallers, it => `<span class="v down">${pct(it.change)}</span>`, "Aucune baisse mesurable.");
+  document.getElementById("notes").innerHTML = d.notes.map(n => `<p>${esc(n)}</p>`).join("") +
+    "<p>Pourcentage d'une catégorie : variation médiane du prix de marché de ses objets, comptés seulement s'ils ont au moins 3 annonces aux deux relevés. Un objet est en hausse ou en baisse au-delà de 1 %.</p>";
+}
+
+fetch("dashboard.json", {cache: "no-store"})
+  .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+  .then(render)
+  .catch(e => { document.getElementById("meta").textContent = "Impossible de charger les données (" + e.message + ")."; });
+}
+</script>

@@ -1,0 +1,313 @@
+{
+ "demo": true,
+ "house_id": 0,
+ "generated_at": 1796235115,
+ "snapshot_at": 1796235115,
+ "reference_at": 1796148715,
+ "categories": [
+  {
+   "key": "flacons",
+   "label": "Flacons",
+   "change": 0.007484264711151434,
+   "down": 2,
+   "up": 2,
+   "items": 4
+  },
+  {
+   "key": "elixirs",
+   "label": "Élixirs",
+   "change": 0.24496308227025432,
+   "down": 2,
+   "up": 2,
+   "items": 4
+  },
+  {
+   "key": "potions",
+   "label": "Potions",
+   "change": -0.21312824435237038,
+   "down": 4,
+   "up": 0,
+   "items": 4
+  },
+  {
+   "key": "huiles",
+   "label": "Huiles et pierres",
+   "change": 0.0090969656985741,
+   "down": 2,
+   "up": 2,
+   "items": 4
+  },
+  {
+   "key": "nourriture",
+   "label": "Nourriture",
+   "change": -0.43023580544545476,
+   "down": 3,
+   "up": 1,
+   "items": 4
+  },
+  {
+   "key": "parchemins",
+   "label": "Parchemins",
+   "change": -0.09569223232167046,
+   "down": 3,
+   "up": 1,
+   "items": 4
+  },
+  {
+   "key": "divers",
+   "label": "Divers",
+   "change": -0.2668806809989187,
+   "down": 4,
+   "up": 0,
+   "items": 4
+  },
+  {
+   "key": "tissu",
+   "label": "Tissu",
+   "change": -0.18229809551010184,
+   "down": 3,
+   "up": 1,
+   "items": 4
+  },
+  {
+   "key": "metaux",
+   "label": "Métaux et pierres",
+   "change": -0.28915386379270813,
+   "down": 3,
+   "up": 0,
+   "items": 3
+  },
+  {
+   "key": "cuir",
+   "label": "Cuir",
+   "change": 0.046983453533058994,
+   "down": 1,
+   "up": 2,
+   "items": 4
+  },
+  {
+   "key": "herbes",
+   "label": "Herbes",
+   "change": -0.006167364943510667,
+   "down": 2,
+   "up": 2,
+   "items": 4
+  },
+  {
+   "key": "enchantement",
+   "label": "Enchantement",
+   "change": 0.39734413389194523,
+   "down": 1,
+   "up": 2,
+   "items": 3
+  },
+  {
+   "key": "autres",
+   "label": "Autres composants",
+   "change": 0.1907060514873986,
+   "down": 1,
+   "up": 3,
+   "items": 4
+  }
+ ],
+ "most_traded": [
+  {
+   "id": 900049,
+   "name": "Mojo puissant",
+   "icon": null,
+   "gold": 33581.0697,
+   "quantity": 407
+  },
+  {
+   "id": 900032,
+   "name": "Étoffe lunaire",
+   "icon": null,
+   "gold": 24205.0654,
+   "quantity": 519
+  },
+  {
+   "id": 900046,
+   "name": "Poussière d'illusion",
+   "icon": null,
+   "gold": 21179.3198,
+   "quantity": 408
+  },
+  {
+   "id": 900027,
+   "name": "Flacon de grand mojo",
+   "icon": null,
+   "gold": 19821.0381,
+   "quantity": 462
+  },
+  {
+   "id": 900019,
+   "name": "Soupe de rhinocéros",
+   "icon": null,
+   "gold": 14996.3213,
+   "quantity": 242
+  },
+  {
+   "id": 900033,
+   "name": "Barre d'arcanite",
+   "icon": null,
+   "gold": 12566.8525,
+   "quantity": 768
+  },
+  {
+   "id": 900048,
+   "name": "Résidu lumineux",
+   "icon": null,
+   "gold": 10158.5324,
+   "quantity": 529
+  },
+  {
+   "id": 900034,
+   "name": "Barre de thorium",
+   "icon": null,
+   "gold": 8679.7911,
+   "quantity": 312
+  },
+  {
+   "id": 900052,
+   "name": "Bâtonnet en argent",
+   "icon": null,
+   "gold": 7175.3269,
+   "quantity": 300
+  },
+  {
+   "id": 900018,
+   "name": "Poisson-chat de nuit grillé",
+   "icon": null,
+   "gold": 5251.6356,
+   "quantity": 427
+  }
+ ],
+ "risers": [
+  {
+   "id": 900007,
+   "name": "Élixir de puissance du feu",
+   "icon": null,
+   "change": 0.949438202247191
+  },
+  {
+   "id": 900021,
+   "name": "Parchemin d'Esprit IV",
+   "icon": null,
+   "change": 0.651931401931402
+  },
+  {
+   "id": 900008,
+   "name": "Élixir de puissance de l'ombre",
+   "icon": null,
+   "change": 0.6159649457039436
+  },
+  {
+   "id": 900051,
+   "name": "Cœur de feu",
+   "icon": null,
+   "change": 0.6025652240470618
+  },
+  {
+   "id": 900048,
+   "name": "Résidu lumineux",
+   "icon": null,
+   "change": 0.5795480130586514
+  },
+  {
+   "id": 900046,
+   "name": "Poussière d'illusion",
+   "icon": null,
+   "change": 0.39734413389194523
+  },
+  {
+   "id": 900004,
+   "name": "Flacon de résistance chromatique",
+   "icon": null,
+   "change": 0.32938221998995476
+  },
+  {
+   "id": 900019,
+   "name": "Soupe de rhinocéros",
+   "icon": null,
+   "change": 0.3064965586010149
+  },
+  {
+   "id": 900052,
+   "name": "Bâtonnet en argent",
+   "icon": null,
+   "change": 0.2809852582204566
+  },
+  {
+   "id": 900016,
+   "name": "Pierre de lest dense",
+   "icon": null,
+   "change": 0.23596185863478136
+  }
+ ],
+ "fallers": [
+  {
+   "id": 900028,
+   "name": "Pierre de foyer de poche",
+   "icon": null,
+   "change": -0.6696341293115486
+  },
+  {
+   "id": 900011,
+   "name": "Potion de rage puissante",
+   "icon": null,
+   "change": -0.6665247018739353
+  },
+  {
+   "id": 900020,
+   "name": "Calmar grillé",
+   "icon": null,
+   "change": -0.628056801052298
+  },
+  {
+   "id": 900033,
+   "name": "Barre d'arcanite",
+   "icon": null,
+   "change": -0.6087800446022962
+  },
+  {
+   "id": 900050,
+   "name": "Essence de terre",
+   "icon": null,
+   "change": -0.562363238512035
+  },
+  {
+   "id": 900017,
+   "name": "Steak de loup grillé",
+   "icon": null,
+   "change": -0.5144312393887946
+  },
+  {
+   "id": 900041,
+   "name": "Lotus noir",
+   "icon": null,
+   "change": -0.45651162069072515
+  },
+  {
+   "id": 900027,
+   "name": "Flacon de grand mojo",
+   "icon": null,
+   "change": -0.37527461745011415
+  },
+  {
+   "id": 900001,
+   "name": "Flacon de pouvoir suprême",
+   "icon": null,
+   "change": -0.3736124057283281
+  },
+  {
+   "id": 900015,
+   "name": "Pierre à aiguiser dense",
+   "icon": null,
+   "change": -0.3731343283582089
+  }
+ ],
+ "notes": [
+  "DONNÉES FICTIVES : générées par simulation, aucun prix ne vient du jeu.",
+  "« Les plus échangés » est une estimation : annonces disparues entre deux passages, hors expirations probables. Les annulations y sont comptées."
+ ]
+}

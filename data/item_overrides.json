@@ -1,0 +1,3 @@
+{
+  "_comment": "Objets sans fiche dans l'API Blizzard : nom français et catégorie (flacons, elixirs, potions, huiles, nourriture, parchemins, divers, tissu, metaux, cuir, herbes, enchantement, autres). Exemple : \"13127\": {\"name\": \"Couronne de Frostreaver\", \"category\": null}"
+}

@@ -1,0 +1,189 @@
+"""Collecteur horaire : prend un instantané d'une maison de vente de WoW: Forever.
+
+Usage :
+  python collector/collect.py --list-houses           # affiche les jeux de règles et maisons
+  python collector/collect.py                         # prend un instantané
+
+Variables d'environnement :
+  BNET_CLIENT_ID, BNET_CLIENT_SECRET   identifiants API Battle.net (obligatoires)
+  WOW_REGION      eu par défaut
+  WOW_RULESET_ID  1 par défaut (JcJ en EU d'après les relevés de la communauté)
+  WOW_HOUSE_ID    maison à suivre (voir --list-houses)
+  WOW_DB          data/ah.sqlite par défaut
+"""
+from __future__ import annotations
+
+import argparse
+import os
+import sys
+import time
+from collections import defaultdict
+
+sys.path.insert(0, os.path.dirname(__file__))
+from blizzard import Client  # noqa: E402
+import store  # noqa: E402
+
+KEEP_SECONDS = 8 * 24 * 3600          # 8 jours d'historique
+MAX_NEW_ITEMS_PER_RUN = 400           # fiches objets à récupérer par passage
+REFETCH_MISSING_AFTER = 7 * 24 * 3600
+
+
+def env(name: str, default: str | None = None) -> str:
+    val = os.environ.get(name, default)
+    if val is None:
+        sys.exit(f"Variable d'environnement manquante : {name}")
+    return val
+
+
+def listings_from(payload) -> list[tuple[int, int, int, int, str | None]]:
+    """(auction_id, item_id, quantity, unit_price, time_left) ; ignore les enchères sans rachat."""
+    out = []
+    for a in (payload or {}).get("auctions") or []:
+        qty = int(a.get("quantity") or 1)
+        if "unit_price" in a:
+            unit = int(a["unit_price"])
+        elif a.get("buyout"):
+            unit = int(a["buyout"]) // max(qty, 1)
+        else:
+            continue
+        if unit <= 0:
+            continue
+        out.append((int(a["id"]), int(a["item"]["id"]), qty, unit, a.get("time_left")))
+    return out
+
+
+def aggregate(listings):
+    """Agrège par objet : min, prix de marché, médiane, quantité, annonces."""
+    by_item: dict[int, list[tuple[int, int]]] = defaultdict(list)
+    for _aid, item_id, qty, unit, _tl in listings:
+        by_item[item_id].append((unit, qty))
+    rows = []
+    for item_id, lots in by_item.items():
+        lots.sort()
+        total = sum(q for _, q in lots)
+        # Prix de marché : moyenne pondérée des 15 % d'unités les moins chères
+        # (au moins une unité). Résiste mieux aux annonces isolées que le minimum.
+        target = max(1, int(total * 0.15))
+        acc = cost = 0
+        for unit, q in lots:
+            take = min(q, target - acc)
+            acc += take
+            cost += take * unit
+            if acc >= target:
+                break
+        market = cost // acc
+        half = total / 2
+        run = 0
+        median = lots[-1][0]
+        for unit, q in lots:
+            run += q
+            if run >= half:
+                median = unit
+                break
+        rows.append((item_id, lots[0][0], market, median, total, len(lots)))
+    return rows
+
+
+def estimate_gone(prev: dict[int, tuple], current: dict[int, tuple]):
+    """Quantités disparues depuis le passage précédent, par objet.
+
+    Une annonce absente du nouveau passage a été vendue, annulée ou a expiré.
+    On écarte celles qui étaient en SHORT (moins de 30 min) car elles ont
+    probablement expiré. Les annulations restent comptées : borne haute.
+    """
+    gone: dict[int, list[int]] = defaultdict(lambda: [0, 0])
+    for aid, (item_id, qty, unit, time_left) in prev.items():
+        now = current.get(aid)
+        if now is None:
+            if time_left == "SHORT":
+                continue
+            lost = qty
+        else:
+            lost = qty - now[1]          # vente partielle d'une marchandise
+            if lost <= 0:
+                continue
+        g = gone[item_id]
+        g[0] += lost
+        g[1] += lost * unit
+    return [(item_id, q, c) for item_id, (q, c) in gone.items()]
+
+
+def refresh_items(db, client: Client, item_ids, now: int) -> int:
+    known = {row[0]: (row[1], row[2]) for row in db.execute("SELECT item_id, found, fetched_at FROM items")}
+    todo = [i for i in item_ids
+            if i not in known or (known[i][0] == 0 and now - known[i][1] > REFETCH_MISSING_AFTER)]
+    todo = todo[:MAX_NEW_ITEMS_PER_RUN]
+    for item_id in todo:
+        data = client.item(item_id)
+        if data is None:
+            db.execute("INSERT OR REPLACE INTO items VALUES (?,?,?,?,?,?,0,?)",
+                       (item_id, None, None, None, None, None, now))
+            continue
+        icon = None
+        media = client.item_media(item_id)
+        for asset in (media or {}).get("assets") or []:
+            if asset.get("key") == "icon":
+                icon = asset.get("value")
+        name = data.get("name")
+        if isinstance(name, dict):                    # si locale non respectée
+            name = name.get("fr_FR") or next(iter(name.values()), None)
+        db.execute("INSERT OR REPLACE INTO items VALUES (?,?,?,?,?,?,1,?)", (
+            item_id, name,
+            (data.get("item_class") or {}).get("id"),
+            (data.get("item_subclass") or {}).get("id"),
+            (data.get("quality") or {}).get("type"),
+            icon, now))
+    return len(todo)
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--list-houses", action="store_true")
+    args = ap.parse_args()
+
+    client = Client(env("BNET_CLIENT_ID"), env("BNET_CLIENT_SECRET"), env("WOW_REGION", "eu"))
+    ruleset_id = int(env("WOW_RULESET_ID", "1"))
+
+    if args.list_houses:
+        for r in (client.rulesets() or {}).get("rulesets", []):
+            print(f"jeu de règles {r.get('id')}: {r.get('name')}")
+        for h in (client.houses(ruleset_id) or {}).get("auctions", []):
+            print(f"  maison {h.get('id')}: {h.get('name')}")
+        return
+
+    house_id = int(env("WOW_HOUSE_ID"))
+    db = store.connect(env("WOW_DB", "data/ah.sqlite"))
+    now = int(time.time())
+
+    listings = listings_from(client.house_auctions(ruleset_id, house_id))
+    listings += listings_from(client.house_commodities(ruleset_id, house_id))
+    if not listings:
+        sys.exit("Aucune annonce reçue : l'API a peut-être changé. Rien n'est enregistré.")
+
+    with db:
+        cur = db.execute("INSERT INTO snapshots (house_id, taken_at, n_auctions) VALUES (?,?,?)",
+                         (house_id, now, len(listings)))
+        snap = cur.lastrowid
+        db.executemany("INSERT INTO item_stats VALUES (?,?,?,?,?,?,?)",
+                       [(snap, *row) for row in aggregate(listings)])
+
+        prev = {aid: (item, qty, unit, tl) for aid, item, qty, unit, tl in db.execute(
+            "SELECT auction_id, item_id, quantity, unit_price, time_left FROM last_listings WHERE house_id = ?",
+            (house_id,))}
+        current = {aid: (item, qty, unit, tl) for aid, item, qty, unit, tl in listings}
+        if prev:
+            db.executemany("INSERT INTO item_gone VALUES (?,?,?,?)",
+                           [(snap, *row) for row in estimate_gone(prev, current)])
+        db.execute("DELETE FROM last_listings WHERE house_id = ?", (house_id,))
+        db.executemany("INSERT INTO last_listings VALUES (?,?,?,?,?,?)",
+                       [(house_id, *row) for row in listings])
+
+        fetched = refresh_items(db, client, sorted({l[1] for l in listings}), now)
+        store.prune(db, KEEP_SECONDS, now)
+
+    db.execute("VACUUM")
+    print(f"Instantané {snap} : {len(listings)} annonces, {len({l[1] for l in listings})} objets distincts, {fetched} fiches objets récupérées.")
+
+
+if __name__ == "__main__":
+    main()
