@@ -101,7 +101,11 @@ def main() -> None:
         data = build.build(dbp, HOUSE, ov)
     data["demo"] = True
     data["notes"].insert(0, "DONNÉES FICTIVES : générées par simulation, aucun prix ne vient du jeu.")
+    expert = data.pop("_expert")
+    expert["demo"] = True
     os.makedirs(os.path.dirname(a.out) or ".", exist_ok=True)
+    with open(os.path.join(os.path.dirname(a.out) or ".", "expert.json"), "w", encoding="utf-8") as f:
+        json.dump(expert, f, ensure_ascii=False, separators=(",", ":"))
     with open(a.out, "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, indent=1)
     print(f"{a.out} écrit (fictif).")

@@ -117,6 +117,85 @@ def build_advice(db, house: int, snap_now: int, ref_item) -> dict:
     }
 
 
+EXPERT_REFS = (("1h", 3600, 1800), ("24h", 24 * 3600, 3 * 3600), ("7j", 7 * 24 * 3600, 24 * 3600))
+SPARK_POINTS = 28
+ICON_BASE = "https://render.worldofwarcraft.com/"
+
+
+def build_expert(db, house: int, snap_now: int, t_now: int, meta: dict, eligible) -> dict:
+    """Table complète de l'onglet Expert : un objet par ligne, colonnes compactes."""
+    def stats(snap_id):
+        return {r[0]: r[1:] for r in db.execute(
+            "SELECT item_id, min_unit, market_unit, quantity, listings FROM item_stats WHERE snapshot_id = ?",
+            (snap_id,))}
+
+    now = {i: v for i, v in stats(snap_now).items() if eligible(i)}
+    refs = {}
+    for key, ago, tol in EXPERT_REFS:
+        target = t_now - ago
+        r = db.execute("SELECT id, taken_at FROM snapshots WHERE house_id = ? AND taken_at BETWEEN ? AND ? "
+                       "ORDER BY ABS(taken_at - ?) LIMIT 1", (house, target - tol, target + tol, target)).fetchone()
+        refs[key] = (stats(r[0]), r[1]) if r else (None, None)
+
+    # Courbe : jusqu'à SPARK_POINTS relevés répartis sur les 7 derniers jours.
+    snaps = db.execute("SELECT id, taken_at FROM snapshots WHERE house_id = ? AND taken_at >= ? ORDER BY taken_at",
+                       (house, t_now - 7 * 24 * 3600)).fetchall()
+    if len(snaps) > SPARK_POINTS:
+        step = (len(snaps) - 1) / (SPARK_POINTS - 1)
+        snaps = [snaps[round(k * step)] for k in range(SPARK_POINTS)]
+    spark_ids = [s[0] for s in snaps]
+    spark: dict[int, list] = {i: [None] * len(spark_ids) for i in now}
+    pos = {sid: k for k, sid in enumerate(spark_ids)}
+    if spark_ids:
+        q = ",".join("?" * len(spark_ids))
+        for sid, item_id, price in db.execute(
+                f"SELECT snapshot_id, item_id, market_unit FROM item_stats WHERE snapshot_id IN ({q})", spark_ids):
+            if item_id in spark:
+                spark[item_id][pos[sid]] = price
+
+    gone = dict(((i, (c, q)) for i, c, q in db.execute(
+        "SELECT g.item_id, SUM(g.copper_gone), SUM(g.qty_gone) FROM item_gone g JOIN snapshots s ON s.id = g.snapshot_id "
+        "WHERE s.house_id = ? AND s.taken_at > ? GROUP BY g.item_id", (house, t_now - 24 * 3600))))
+    try:
+        tsm = {r[0]: r[1] for r in db.execute("SELECT item_id, market FROM tsm_realm")}
+        spd = {r[0]: r[1] for r in db.execute("SELECT item_id, sold_per_day FROM tsm_region")}
+    except Exception:
+        tsm, spd = {}, {}
+
+    def change(item_id, key):
+        ref = refs[key][0]
+        if ref is None:
+            return None
+        r = ref.get(item_id)
+        cur = now[item_id]
+        if not r or r[1] <= 0 or r[3] < 2 or cur[3] < 2:
+            return None
+        return round(cur[1] / r[1] - 1, 4)
+
+    rows = []
+    for item_id, (min_unit, market, qty, listings) in now.items():
+        m = meta.get(item_id, {})
+        icon = m.get("icon") or ""
+        g = gone.get(item_id, (0, 0))
+        rows.append([item_id, m.get("name") or f"Objet n° {item_id}",
+                     icon[len(ICON_BASE):] if icon.startswith(ICON_BASE) else icon,
+                     m.get("category"), min_unit, market, qty, listings,
+                     change(item_id, "1h"), change(item_id, "24h"), change(item_id, "7j"),
+                     g[0] or 0, g[1] or 0, tsm.get(item_id), round(spd[item_id], 1) if spd.get(item_id) else None,
+                     spark[item_id]])
+    rows.sort(key=lambda r: -(r[11] or 0))
+    return {
+        "snapshot_at": t_now,
+        "icon_base": ICON_BASE,
+        "refs": {k: v[1] for k, v in refs.items()},
+        "spark_at": [s[1] for s in snaps],
+        "columns": ["id", "name", "icon", "category", "min", "market", "quantity", "listings",
+                    "ch1h", "ch24h", "ch7j", "gone_copper_24h", "gone_qty_24h", "tsm_market", "tsm_sold_per_day", "spark"],
+        "categories": [[k, label] for k, label in CATEGORIES],
+        "rows": rows,
+    }
+
+
 def build(db_path: str, house_id: int | None, overrides_path: str) -> dict:
     db = store.connect(db_path)
     q = "SELECT id, house_id, taken_at FROM snapshots"
@@ -267,6 +346,7 @@ def build(db_path: str, house_id: int | None, overrides_path: str) -> dict:
         }
 
     advice = build_advice(db, house, snap_now, ref_item)
+    expert = build_expert(db, house, snap_now, t_now, meta, eligible)
 
     notes = ["Volumes et « plus échangés » sont des estimations : annonces disparues entre deux relevés, "
              "hors expirations probables. Les annulations y sont comptées."]
@@ -288,6 +368,7 @@ def build(db_path: str, house_id: int | None, overrides_path: str) -> dict:
         "items": {str(i): {"name": meta.get(i, {}).get("name") or f"Objet n° {i}",
                            "icon": meta.get(i, {}).get("icon")} for i in sorted(used)},
         "notes": notes,
+        "_expert": expert,
     }
 
 
@@ -299,7 +380,10 @@ def main() -> None:
     ap.add_argument("--out", default="site/dashboard.json")
     a = ap.parse_args()
     data = build(a.db, a.house, a.overrides)
+    expert = data.pop("_expert")
     os.makedirs(os.path.dirname(a.out) or ".", exist_ok=True)
+    with open(os.path.join(os.path.dirname(a.out) or ".", "expert.json"), "w", encoding="utf-8") as f:
+        json.dump(expert, f, ensure_ascii=False, separators=(",", ":"))
     with open(a.out, "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, indent=1)
     print(f"{a.out} écrit.")
