@@ -5,6 +5,7 @@ Usage : python collector/build.py [--db data/ah.sqlite] [--out site/dashboard.js
 from __future__ import annotations
 
 import argparse
+import datetime
 import re
 import json
 import os
@@ -115,6 +116,83 @@ def build_advice(db, house: int, snap_now: int, ref_item) -> dict:
         "buy": [ref_item(i, quantity=q, max_price=l, resale=r, cost=c, margin=m)
                 for m, i, q, l, r, c in buy[:30]],
     }
+
+
+BUY_MAX = 1.10          # on achète jusqu'à 10 % au-dessus du prix habituel
+ALREADY_HIGH = 1.35     # au-delà, la hausse est déjà faite
+SELL_FLOOR = 1.20       # pendant la fenêtre de vente, plancher = habituel + 20 %
+
+
+def build_events(db, snap_now: int, t_now: int, ref_item, path: str) -> list:
+    """Plans « acheter / garder / vendre » autour des événements du calendrier (data/events.json)."""
+    try:
+        with open(path, encoding="utf-8") as f:
+            cal = json.load(f).get("events", [])
+    except (OSError, ValueError):
+        return []
+    try:
+        tsm = {r[0]: r[1:] for r in db.execute("SELECT item_id, market, historical FROM tsm_realm")}
+        reg = {r[0]: r[1:] for r in db.execute("SELECT item_id, sold_per_day, sale_rate FROM tsm_region")}
+    except Exception:
+        tsm, reg = {}, {}
+    now = {r[0]: r[1:] for r in db.execute(
+        "SELECT item_id, market_unit, min_unit, quantity FROM item_stats WHERE snapshot_id = ?", (snap_now,))}
+    out = []
+    for ev in cal:
+        at = int(datetime.datetime.fromisoformat(ev["at"].replace("Z", "+00:00")).timestamp())
+        buy_end = at - int(ev.get("buy_until_days", 1) * 86400)
+        sell_end = at + int(ev.get("sell_for_days", 12) * 86400)
+        if t_now > sell_end + 7 * 86400:
+            continue
+        phase = ("acheter" if t_now < buy_end else "garder" if t_now < at
+                 else "vendre" if t_now < sell_end else "après")
+        groups = []
+        for g in ev.get("groups", []):
+            rows = []
+            for item_id in g["items"]:
+                cur = now.get(item_id)
+                t = tsm.get(item_id)
+                habit = (t[0] or t[1]) if t else None   # valeur de marché TSM (~14 j) : le jeu est jeune, 60 j serait trompeur
+                if not cur or not habit:
+                    continue
+                price = cur[0] or cur[1]
+                gap = price / habit - 1
+                spd, rate = reg.get(item_id, (None, None))
+                conf = g.get("confidence", "guessing")
+                liquid = (spd or 0) >= 10
+                if not liquid:
+                    conf = "guessing"
+                if phase == "acheter":
+                    if gap <= BUY_MAX - 1:
+                        action, limit = "acheter", habit * BUY_MAX
+                        why = "Au prix habituel : achète sous la limite et garde jusqu'à l'ouverture."
+                    elif price <= habit * ALREADY_HIGH:
+                        action, limit = "attendre", habit * BUY_MAX
+                        why = "Déjà au-dessus de l'habitude : n'achète que si une annonce passe sous la limite."
+                    else:
+                        action, limit = "vendre", habit * ALREADY_HIGH
+                        why = "La hausse est déjà faite avant l'ouverture : vends ton stock au-dessus de la limite, n'en achète pas."
+                elif phase == "garder":
+                    action, limit = "garder", habit * 1.5
+                    why = "Dernier jour avant l'ouverture : garde ton stock, sauf si quelqu'un paie au-dessus de la limite."
+                elif phase == "vendre":
+                    action, limit = "vendre", habit * SELL_FLOOR
+                    why = "Fenêtre de vente : poste en soirée de raid, par petits lots, jamais sous la limite."
+                else:
+                    action, limit = "vendre", habit
+                    why = "Fin de l'effet d'ouverture : écoule le reste, pas sous le prix habituel."
+                if not liquid:
+                    why += " Peu de ventes par jour : risque de rester avec le stock."
+                rows.append(ref_item(item_id, price=round(price), habit=round(habit), gap=round(gap, 3),
+                                     action=action, limit=round(limit), confidence=conf,
+                                     sold_per_day=round(spd, 1) if spd else None, why=why))
+            if rows:
+                groups.append({"label": g["label"], "why": g.get("why", ""),
+                               "confidence": g.get("confidence", "guessing"), "items": rows})
+        out.append({"key": ev.get("key"), "title": ev["title"], "at": at, "buy_end": buy_end,
+                    "sell_end": sell_end, "phase": phase, "source": ev.get("source"),
+                    "source_label": ev.get("source_label"), "groups": groups})
+    return out
 
 
 EXPERT_REFS = (("1h", 3600, 1800), ("24h", 24 * 3600, 3 * 3600), ("7j", 7 * 24 * 3600, 24 * 3600))
@@ -347,6 +425,7 @@ def build(db_path: str, house_id: int | None, overrides_path: str) -> dict:
 
     advice = build_advice(db, house, snap_now, ref_item)
     expert = build_expert(db, house, snap_now, t_now, meta, eligible)
+    events = build_events(db, snap_now, t_now, ref_item, os.path.join(os.path.dirname(overrides_path) or ".", "events.json"))
 
     notes = ["Volumes et « plus échangés » sont des estimations : annonces disparues entre deux relevés, "
              "hors expirations probables. Les annulations y sont comptées."]
@@ -365,6 +444,7 @@ def build(db_path: str, house_id: int | None, overrides_path: str) -> dict:
         "history_hours": round((t_now - oldest[1]) / 3600, 1),
         "periods": periods,
         "advice": advice,
+        "events": events,
         "items": {str(i): {"name": meta.get(i, {}).get("name") or f"Objet n° {i}",
                            "icon": meta.get(i, {}).get("icon")} for i in sorted(used)},
         "notes": notes,

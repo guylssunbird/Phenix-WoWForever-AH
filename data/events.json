@@ -1,0 +1,37 @@
+{
+  "_comment": "Calendrier tenu à la main. Dates en UTC. confidence : likely (forte présomption) ou guessing (pari). Ajoute un événement en copiant un bloc.",
+  "events": [
+    {
+      "key": "raids-1",
+      "title": "Ouverture des premiers raids : Barrow Deeps (10), Hyjal (20) et Onyxia (40)",
+      "at": "2026-12-09T23:00:00Z",
+      "buy_until_days": 1,
+      "sell_for_days": 12,
+      "source": "https://eu.forums.blizzard.com/en/wow/t/world-of-warcraft-forever-raids-go-live-9-december/647961",
+      "source_label": "Annonce Blizzard du 3 décembre",
+      "groups": [
+        {"label": "Protection contre le feu", "confidence": "likely",
+         "why": "Onyxia crache du feu : les raids de 40 en consomment beaucoup, surtout les premières semaines.",
+         "items": [13457]},
+        {"label": "Flacons", "confidence": "likely",
+         "why": "Réservés aux raids. La demande monte avec les premiers essais sur les boss.",
+         "items": [13510, 13511, 13512, 13513]},
+        {"label": "Potions de raid", "confidence": "likely",
+         "why": "Soins, mana et libre action partent par dizaines à chaque soirée de raid.",
+         "items": [13446, 13444, 5634, 3387]},
+        {"label": "Élixirs", "confidence": "likely",
+         "why": "Les guildes demandent des élixirs à chaque raideur pour les premiers boss.",
+         "items": [13452, 9206, 9187, 13454, 9264, 21546, 13445, 13453]},
+        {"label": "Pierres et nourriture", "confidence": "likely",
+         "why": "Petits prix mais gros volumes : chaque raideur en prend pour chaque soirée.",
+         "items": [12404, 12643, 13928, 13931, 18254, 20452]},
+        {"label": "Herbes d'alchimie", "confidence": "likely",
+         "why": "Les alchimistes achètent les herbes avant l'ouverture pour fabriquer flacons et élixirs.",
+         "items": [13468, 13463, 13465, 13464, 13466, 8846, 13467]},
+        {"label": "Composants d'enchantement", "confidence": "guessing",
+         "why": "Le butin de raid se fait enchanter : la demande suit avec quelques jours de retard.",
+         "items": [14344, 16204, 16203]}
+      ]
+    }
+  ]
+}
