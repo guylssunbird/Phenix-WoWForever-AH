@@ -55,6 +55,40 @@ def listings_from(payload) -> list[tuple[int, int, int, int, str | None]]:
     return out
 
 
+def merge_listings(auctions, commodities):
+    """Réunit objets et marchandises sans doublon.
+
+    Depuis le 3 décembre, une même annonce peut revenir dans les deux réponses
+    (même numéro, même objet) : on ne la garde qu'une fois. Si un numéro sert à
+    deux objets différents, la marchandise reçoit un numéro négatif.
+    """
+    seen: dict[int, int] = {}
+    out = []
+    dups = clashes = 0
+    for row in auctions:
+        if row[0] in seen:
+            dups += 1
+            continue
+        seen[row[0]] = row[1]
+        out.append(row)
+    for row in commodities:
+        aid = row[0]
+        if aid in seen:
+            if seen[aid] == row[1]:
+                dups += 1
+                continue
+            clashes += 1
+            aid = -aid
+            if aid in seen:
+                continue
+            row = (aid, *row[1:])
+        seen[aid] = row[1]
+        out.append(row)
+    if dups or clashes:
+        print(f"Annonces en double ignorées : {dups}, numéros partagés entre objets : {clashes}", flush=True)
+    return out
+
+
 def aggregate(listings):
     """Agrège par objet : min, prix de marché, médiane, quantité, annonces."""
     by_item: dict[int, list[tuple[int, int]]] = defaultdict(list)
@@ -210,8 +244,8 @@ def main() -> None:
     db = store.connect(env("WOW_DB", "data/ah.sqlite"))
     now = int(time.time())
 
-    listings = listings_from(client.house_auctions(ruleset_id, house_id))
-    listings += listings_from(client.house_commodities(ruleset_id, house_id))
+    listings = merge_listings(listings_from(client.house_auctions(ruleset_id, house_id)),
+                              listings_from(client.house_commodities(ruleset_id, house_id)))
     if not listings:
         sys.exit("Aucune annonce reçue : l'API a peut-être changé. Rien n'est enregistré.")
 
