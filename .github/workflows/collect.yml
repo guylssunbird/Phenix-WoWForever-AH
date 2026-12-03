@@ -2,7 +2,7 @@ name: Relevé horaire de l'hôtel des ventes
 
 on:
   schedule:
-    - cron: "5 * * * *"        # toutes les heures, à la 5e minute
+    - cron: "23 * * * *"        # toutes les heures, à la 5e minute
   workflow_dispatch:
   push:
     branches: [main]
