@@ -1,25 +1,27 @@
 <meta charset="utf-8">
 <title>Cours HV Forever</title>
+<link rel="icon" type="image/png" href="favicon.png">
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@500;600&display=swap" rel="stylesheet">
 <style>
-/* DA « pupitre de courtier » : sobre, carré, dense.
+/* DA « pupitre de courtier », aux couleurs du phénix (logo de Greg) : braise sur fond brun-noir.
+   Sobre, carré, dense. Le seul élément appuyé : le filet de feu sous l'en-tête.
    Tout est rangé dans une grille de panneaux à angles droits qui partagent leurs bords.
    La couleur ne remplit jamais de grandes surfaces : elle passe par les chiffres, les traits fins
    et les bordures (hausse vert, baisse rouge, or réservé aux montants et à l'élément actif).
    Typo : Barlow Semi Condensed pour titres et en-têtes de panneau, Barlow pour le texte et les chiffres. */
 :root{color-scheme:dark;
-  --bg:#13171d;--surf:#191e26;--head:#1e242d;--hover:#222935;--line:#2b323d;--line2:#3a4350;
-  --ink:#e4e8ee;--mute:#8c96a5;--gold:#d8b04a;--up:#45c08a;--down:#e5564c;--flat:#7d8796;
-  --q0:#9d9d9d;--q1:#e4e8ee;--q2:#3fd96a;--q3:#4f9fff;--q4:#b46cf2;--q5:#ff8a2a;
-  --coin-g:#e3be55;--coin-s:#c3c9d2;--coin-c:#cf8a58;
+  --bg:#130d0a;--surf:#1a1310;--head:#211814;--hover:#2a1f19;--line:#33261f;--line2:#47362b;
+  --ink:#f2e9e1;--mute:#a69485;--gold:#f0b545;--ember:#ff7a1c;--flame:#ffb02e;--up:#45c08a;--down:#e8434f;--flat:#8d7f74;
+  --q0:#9d9d9d;--q1:#f2e9e1;--q2:#3fd96a;--q3:#4f9fff;--q4:#b46cf2;--q5:#ff8a2a;
+  --coin-g:#f0b545;--coin-s:#c9c6c2;--coin-c:#d0875a;
   --cond:"Barlow Semi Condensed","Arial Narrow",sans-serif;--text:Barlow,system-ui,sans-serif}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 var(--text);font-variant-numeric:tabular-nums;overflow-x:clip}
-:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
+:focus-visible{outline:2px solid var(--ember);outline-offset:1px}
 a{color:inherit}
 .band{padding-block:20px;padding-left:max(3vw,14px,env(safe-area-inset-left,0px));padding-right:max(3vw,14px,env(safe-area-inset-right,0px))}
 .band+.band{padding-top:0}
@@ -37,17 +39,19 @@ h2 small{margin-left:6px}
 .cap{font-size:13px;color:var(--mute);margin:8px 0 0;max-width:95ch}
 
 /* En-tête */
-.top{background:var(--surf);border-bottom:1px solid var(--line);padding-block:0}
+.top{position:relative;background:var(--surf);border-bottom:1px solid var(--line);padding-block:0}
+.top::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:linear-gradient(90deg,#a3210f,var(--ember) 30%,var(--flame) 55%,var(--ember) 80%,#a3210f);opacity:.9}
 .top .wrap{display:flex;align-items:stretch;gap:28px;min-height:52px}
 .brand{display:flex;align-items:center;gap:10px;font-family:var(--cond)}
+.brand img{display:block;width:32px;height:32px}
 .brand b{font-size:19px;font-weight:600;letter-spacing:.01em}
 .brand span{font-size:14px;color:var(--mute);border-left:1px solid var(--line2);padding-left:10px}
 .tabs{display:flex}
 .tabs button{font:500 15px var(--cond);color:var(--mute);background:none;border:0;border-bottom:2px solid transparent;padding:0 16px;cursor:pointer}
 .tabs button:hover{color:var(--ink);background:var(--hover)}
-.tabs button[aria-pressed=true]{color:var(--ink);border-bottom-color:var(--gold)}
+.tabs button[aria-pressed=true]{color:var(--ink);border-bottom-color:var(--ember)}
 .snap{margin-left:auto;display:flex;align-items:center;font-size:13px;color:var(--mute);white-space:nowrap}
-.snap::before{content:"";width:7px;height:7px;background:var(--up);margin-right:8px}
+.snap::before{content:"";width:7px;height:7px;background:var(--ember);margin-right:8px}
 .demo{border:1px solid var(--line);border-left:3px solid var(--down);background:var(--surf);color:var(--ink);padding:8px 12px;margin-bottom:16px;font-size:14px}
 
 /* Panneaux */
@@ -66,8 +70,8 @@ h2 small{margin-left:6px}
 .per button{font:500 14px var(--cond);color:var(--mute);background:none;border:0;border-right:1px solid var(--line);border-bottom:2px solid transparent;padding:6px 12px;cursor:pointer;min-height:34px}
 .per button:last-child{border-right:0}
 .per button:hover:not(:disabled){color:var(--ink);background:var(--hover)}
-.per button[aria-pressed=true]{color:var(--ink);background:var(--head);border-bottom-color:var(--gold)}
-.per button:disabled{color:#555e6b;cursor:not-allowed}
+.per button[aria-pressed=true]{color:var(--ink);background:var(--head);border-bottom-color:var(--ember)}
+.per button:disabled{color:#5e4f45;cursor:not-allowed}
 
 /* Chiffres clés : une rangée de cellules */
 .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--line);background:var(--surf);margin-top:16px}
@@ -116,13 +120,13 @@ li .v{font-weight:500;white-space:nowrap}
 
 /* Formulaires */
 input,select{font:15px var(--text);padding:6px 9px;border:1px solid var(--line2);border-radius:0;background:var(--bg);color:var(--ink)}
-input:focus,select:focus{border-color:var(--gold);outline:0}
+input:focus,select:focus{border-color:var(--ember);outline:0}
 .budget{display:inline-flex;align-items:center;gap:8px;margin:0 0 6px;font-size:14px;color:var(--mute)}
 .budget input[type=number]{width:7em}
-input[type=checkbox]{accent-color:var(--gold);width:16px;height:16px}
-.credit a{color:var(--gold)}
+input[type=checkbox]{accent-color:var(--ember);width:16px;height:16px}
+.credit a{color:var(--ember)}
 .more{margin:12px 0 0;font:500 14px var(--cond);color:var(--ink);background:var(--head);border:1px solid var(--line2);padding:7px 14px;cursor:pointer}
-.more:hover{border-color:var(--gold)}
+.more:hover{border-color:var(--ember)}
 
 /* Conseils */
 .adv,.evrow{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:10px;align-items:start;padding:9px 0}
@@ -131,12 +135,12 @@ input[type=checkbox]{accent-color:var(--gold);width:16px;height:16px}
 .evrow .r{text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:3px}
 .adv .nm,.evrow .nm{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ev .when{margin:0;font-size:14px}
-.ev .when a{color:var(--gold)}
+.ev .when a{color:var(--ember)}
 .phases{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--line);margin:0 0 4px}
 .phases div{padding:7px 10px;font-size:13px;color:var(--mute);border-right:1px solid var(--line);border-top:2px solid transparent}
 .phases div:last-child{border-right:0}
 .phases div b{display:block;color:var(--ink);font-weight:500;font-size:14px}
-.phases div[aria-current=true]{border-top-color:var(--gold);background:var(--head)}
+.phases div[aria-current=true]{border-top-color:var(--ember);background:var(--head)}
 .how{font-size:13px;color:var(--mute);margin:10px 0 0;padding-left:16px;max-width:95ch}
 .how li{display:list-item;border:0;padding:1px 0}
 .grp{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
@@ -161,11 +165,11 @@ details.more-crafts summary{cursor:pointer;color:var(--mute);font-size:14px;marg
 table.x{width:100%;border-collapse:collapse;font-size:14px}
 table.x th{font:500 13px var(--cond);color:var(--mute);text-align:right;padding:7px 10px;white-space:nowrap;border-bottom:1px solid var(--line2);position:sticky;top:0;background:var(--head)}
 table.x th button{all:unset;cursor:pointer;padding:2px 0}
-table.x th button:focus-visible{outline:2px solid var(--gold)}
-table.x th[aria-sort] button{color:var(--ink);box-shadow:inset 0 -2px 0 var(--gold)}
+table.x th button:focus-visible{outline:2px solid var(--ember)}
+table.x th[aria-sort] button{color:var(--ink);box-shadow:inset 0 -2px 0 var(--ember)}
 table.x th:first-child,table.x td:first-child{text-align:left}
 table.x td{padding:5px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
-table.x tbody tr:nth-child(even){background:#1b2029}
+table.x tbody tr:nth-child(even){background:#1d1512}
 table.x .obj{display:flex;align-items:center;gap:8px;max-width:22em}
 table.x .obj .nm{overflow:hidden;text-overflow:ellipsis}
 table.x .sub{display:block;font-size:12px;color:var(--mute)}
@@ -198,7 +202,7 @@ table.x tbody tr:hover{background:var(--hover)}
 </style>
 
 <header class="band top"><div class="wrap">
-  <div class="brand"><b>Phenix</b><span>Hôtel des ventes WoW Forever, Horde EU</span></div>
+  <div class="brand"><img src="phenix.png" alt="" width="30" height="30"><b>Phenix</b><span>Hôtel des ventes WoW Forever, Horde EU</span></div>
   <nav class="tabs" aria-label="Onglets">
     <button data-tab="marche" aria-pressed="true">Marché</button>
     <button data-tab="conseils" aria-pressed="false">Conseils</button>
@@ -275,7 +279,7 @@ table.x tbody tr:hover{background:var(--hover)}
   <div class="tgrid">
     <section class="panel"><div class="ph"><h2>Cours <small>bougies de 4 h</small></h2></div>
       <div class="pb"><svg class="chart" id="tChart" viewBox="0 0 800 360" role="img" aria-label="Bougies de prix"></svg>
-      <div class="legend"><span><i style="background:var(--gold)"></i>Moyenne 7 bougies</span><span><i style="background:#7fa7d6"></i>Moyenne 25 bougies</span><span><i style="background:var(--line2)"></i>Ventes estimées (barres)</span></div>
+      <div class="legend"><span><i style="background:var(--ember)"></i>Moyenne 7 bougies</span><span><i style="background:#d9c6b4"></i>Moyenne 25 bougies</span><span><i style="background:var(--line2)"></i>Ventes estimées (barres)</span></div>
       <p class="cap">Une bougie : prix de marché au début, plus haut, plus bas et à la fin de la tranche de 4 h. Verte si le prix finit plus haut qu'il n'a commencé. L'historique ne remonte qu'au premier relevé (2 décembre).</p></div></section>
     <section class="panel"><div class="ph"><h2>Profondeur <small>annonces en cours</small></h2></div>
       <div class="pb"><svg class="chart" id="tDepth" viewBox="0 0 400 360" role="img" aria-label="Quantité cumulée par prix"></svg>
@@ -590,7 +594,7 @@ function drawCandles(T) {
     out += `<rect x="${x(i) - bw * 0.35}" y="${vTop + vh - vhgt}" width="${Math.max(1.5, bw * 0.7)}" height="${vhgt}" fill="var(--line)"/>`;
   });
   const closes = cs.map(c => c[4]);
-  [[7, "var(--gold)"], [25, "#7fa7d6"]].forEach(([n, col]) => {
+  [[7, "var(--ember)"], [25, "#d9c6b4"]].forEach(([n, col]) => {
     const m = ma(closes, n), pts = m.map((v, i) => v == null ? null : `${x(i)},${y(v)}`).filter(Boolean);
     if (pts.length > 1) out += `<polyline fill="none" stroke="${col}" stroke-width="1.8" points="${pts.join(" ")}"/>`;
   });
@@ -608,7 +612,7 @@ function drawDepth(T) {
   const x = p => L + (p - p0) / Math.max(1, p1 - p0) * (W - L - R), y = q => top + (1 - q / qm) * (H - top - B);
   let d = `M${x(p0)},${y(0)}`;
   pts.forEach(([p, q], i) => { d += ` L${x(p)},${y(i ? pts[i - 1][1] : 0)} L${x(p)},${y(q)}`; });
-  let out = `<path d="${d} L${x(p1)},${y(0)} Z" fill="color-mix(in srgb, var(--gold) 10%, transparent)" stroke="var(--gold)" stroke-width="1.5"/>`;
+  let out = `<path d="${d} L${x(p1)},${y(0)} Z" fill="color-mix(in srgb, var(--ember) 10%, transparent)" stroke="var(--ember)" stroke-width="1.5"/>`;
   out += `<text x="4" y="${top + 10}">${n(qm)} u.</text><text x="${L}" y="${H - 8}">${shortGold(p0)}</text><text x="${W - R}" y="${H - 8}" text-anchor="end">${shortGold(p1)}</text>`;
   svg.innerHTML = out;
 }
