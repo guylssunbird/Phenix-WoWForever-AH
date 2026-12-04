@@ -258,6 +258,33 @@ table.x th{background:linear-gradient(180deg,#3a2a1d,#241912);border-bottom-colo
 .demo{border-color:var(--frame);border-left-color:var(--down);box-shadow:0 0 0 1px #000,0 6px 18px rgba(0,0,0,.35)}
 .notes{border-top-color:rgba(201,161,74,.25)}
 
+/* Liserés à la WoW : cadre doré biseauté de 4 px (clair en haut, sombre au milieu, reflet en bas),
+   filet noir de part et d'autre, coins à gemme de braise ; liserés plus fins sur les barres de titre,
+   le sélecteur, les champs et l'en-tête. */
+:root{--bevel:linear-gradient(180deg,#fbe7a6 0%,#c9a14a 22%,#6e4f1d 50%,#a7802f 78%,#f0d27e 100%);
+  --bevel-h:linear-gradient(90deg,#6e4f1d,#e9c86e 15%,#a7802f 50%,#e9c86e 85%,#6e4f1d)}
+.panel,.kpis,.tstats{border:4px solid transparent;border-image:var(--bevel) 1;
+  box-shadow:0 0 0 1px #000,inset 0 0 0 1px #000,inset 0 0 0 2px rgba(201,161,74,.22),0 14px 30px rgba(0,0,0,.55)}
+.panel::before,.panel::after,.kpis::before,.kpis::after,.tstats::before,.tstats::after{
+  top:-10px;width:14px;height:14px;
+  background:radial-gradient(circle at 40% 35%,#ffd27a 0 12%,#ff7a1c 28%,#8f1b0c 62%,#3a0905 100%);
+  border:2px solid #e9c86e;box-shadow:0 0 0 1px #000,0 0 8px rgba(255,122,28,.55)}
+.panel::before,.kpis::before,.tstats::before{left:-10px}
+.panel::after,.kpis::after,.tstats::after{right:-10px}
+.ph{border-bottom:2px solid transparent;border-image:var(--bevel-h) 1;box-shadow:inset 0 1px 0 rgba(246,220,140,.16),0 1px 0 #000}
+.top{border-bottom:0}
+.top::after{height:3px;bottom:-3px;background:var(--bevel-h);opacity:1;box-shadow:0 1px 0 #000,0 0 12px rgba(255,122,28,.35)}
+.per{border:2px solid transparent;border-image:var(--bevel) 1}
+input,select{border:2px solid transparent;border-image:linear-gradient(180deg,#6e4f1d,#c9a14a) 1}
+input:focus,select:focus{border-image:linear-gradient(180deg,#a7802f,#fbe7a6) 1}
+.more{border:2px solid transparent;border-image:var(--bevel) 1}
+.brand img{border:2px solid transparent;border-image:var(--bevel) 1}
+.demo{border:2px solid transparent;border-image:var(--bevel) 1;border-left:3px solid var(--down)}
+.phases{border:2px solid transparent;border-image:var(--bevel) 1}
+.chart{border:2px solid #120c09;outline:1px solid rgba(201,161,74,.35);outline-offset:0}
+.grp{border-top:0;background:linear-gradient(90deg,transparent,#a7802f 20%,#e9c86e 50%,#a7802f 80%,transparent) top/100% 1px no-repeat}
+.notes{border-top:0;background:linear-gradient(90deg,transparent,#a7802f 20%,#e9c86e 50%,#a7802f 80%,transparent) top/100% 1px no-repeat}
+
 @media(max-width:900px){.grid3,.grid2,.tgrid{grid-template-columns:minmax(0,1fr)}.brand span{display:none}}
 @media(max-width:700px){
   .top .wrap{flex-wrap:wrap;gap:0}.brand{width:100%;padding:10px 0 4px}.snap{display:none}
