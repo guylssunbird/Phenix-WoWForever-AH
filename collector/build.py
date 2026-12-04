@@ -195,6 +195,41 @@ def build_events(db, snap_now: int, t_now: int, ref_item, path: str) -> list:
     return out
 
 
+def build_crafts(db, snap_now: int, ref_item, path: str) -> list:
+    """Rentabilité des recettes (data/recipes.json) au prix de l'HV du dernier relevé."""
+    try:
+        with open(path, encoding="utf-8") as f:
+            recipes = json.load(f).get("alchimie", [])
+    except (OSError, ValueError):
+        return []
+    price = {r[0]: r[1] for r in db.execute(
+        "SELECT item_id, market_unit FROM item_stats WHERE snapshot_id = ?", (snap_now,))}
+    qty_on = {r[0]: r[1] for r in db.execute(
+        "SELECT item_id, quantity FROM item_stats WHERE snapshot_id = ?", (snap_now,))}
+    try:
+        spd = {r[0]: r[1] for r in db.execute("SELECT item_id, sold_per_day FROM tsm_region")}
+    except Exception:
+        spd = {}
+    out = []
+    for r in recipes:
+        prod = r["product"]
+        if prod not in price:
+            continue
+        missing = [i for i, _ in r["reagents"] if i not in price]
+        if missing:
+            continue
+        cost = sum(price[i] * q for i, q in r["reagents"])
+        sell = price[prod] * r.get("yield", 1)
+        net = sell * (1 - AH_CUT)
+        out.append(ref_item(prod, recipe=r.get("name"), cost=round(cost), sell=round(sell),
+                            profit=round(net - cost), margin=round((net - cost) / cost, 3) if cost else None,
+                            sold_per_day=round(spd[prod], 1) if spd.get(prod) else None,
+                            on_sale=qty_on.get(prod, 0), cooldown_h=r.get("cooldown_h"),
+                            reagents=[[ref_item(i)["id"], q, price[i]] for i, q in r["reagents"]]))
+    out.sort(key=lambda c: -c["profit"])
+    return out
+
+
 CANDLE_HOURS = 4
 DEPTH_LEVELS = 40
 
@@ -472,6 +507,7 @@ def build(db_path: str, house_id: int | None, overrides_path: str) -> dict:
 
     advice = build_advice(db, house, snap_now, ref_item)
     expert = build_expert(db, house, snap_now, t_now, meta, eligible)
+    crafts = build_crafts(db, snap_now, ref_item, os.path.join(os.path.dirname(overrides_path) or ".", "recipes.json"))
     events = build_events(db, snap_now, t_now, ref_item, os.path.join(os.path.dirname(overrides_path) or ".", "events.json"))
 
     notes = ["Volumes et « plus échangés » sont des estimations : annonces disparues entre deux relevés, "
@@ -492,6 +528,7 @@ def build(db_path: str, house_id: int | None, overrides_path: str) -> dict:
         "periods": periods,
         "advice": advice,
         "events": events,
+        "crafts": crafts,
         "items": {str(i): {"name": meta.get(i, {}).get("name") or f"Objet n° {i}",
                            "icon": meta.get(i, {}).get("icon")} for i in sorted(used)},
         "notes": notes,

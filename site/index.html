@@ -127,6 +127,8 @@ table.x .nm{color:var(--ink);text-decoration:underline;text-decoration-color:var
 @media(max-width:820px){.tgrid{grid-template-columns:minmax(0,1fr)}}
 table.x tbody tr{cursor:pointer}
 table.x tbody tr:hover{background:var(--panel)}
+details.more-crafts summary{cursor:pointer;color:var(--mute);font-size:14px;margin-top:12px}
+.craft .comp{display:block;font-size:12px;color:var(--mute);margin-top:2px}
 .more{margin:14px 0 0;font:600 13px Inter,sans-serif;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:4px;padding:8px 14px;cursor:pointer;min-height:36px}
 @media(max-width:820px){.cols2{grid-template-columns:minmax(0,1fr)}}
 
@@ -168,6 +170,7 @@ table.x tbody tr:hover{background:var(--panel)}
     <h1>Que vendre, qu'acheter</h1>
     <p class="meta" id="advMeta"></p>
     <div id="events"></div>
+    <section id="crafts"></section>
     <div class="cols2">
       <section>
         <h2 class="sec">Que vendre</h2>
@@ -350,6 +353,25 @@ function renderEvents() {
           <span class="r"><span class="act ${esc(it.action)}">${esc(it.action)}</span>${it.action === "garder" ? "" : `<span class="why">${it.action === "vendre" ? "pas sous" : "au plus"}</span>`}${money(it.limit)}</span></li>`).join("")}</ol></div>`).join("")}
     </section>`;
   }).join("");
+}
+
+// ----- Crafts rentables -----
+function craftRow(c) {
+  const it = item(c);
+  const comp = c.reagents.map(([id, q]) => `${q} × ${esc((D.items[id] || {}).name || "Objet n° " + id)}`).join(", ");
+  const label = c.recipe ? {...it, name: c.recipe} : it;
+  return `<li class="evrow craft">${icon(it)}<span>${link(label)}<span class="why">Coût ${money(c.cost)}, vente ${money(c.sell)}${c.sold_per_day != null ? `, ${n(c.sold_per_day)} ventes/j en EU` : ""}${c.cooldown_h ? `, recharge ${c.cooldown_h} h` : ""}.</span><span class="comp">${comp}</span></span>
+    <span class="r" style="text-align:right"><span class="money ${c.profit >= 0 ? "up" : "down"}">${c.profit >= 0 ? "+" : "−"}${money(Math.abs(c.profit))}</span><span class="why">${pct(c.margin)}</span></span></li>`;
+}
+function renderCrafts() {
+  const cs = D.crafts || [];
+  const el = document.getElementById("crafts");
+  if (!cs.length) { el.innerHTML = ""; return; }
+  const good = cs.filter(c => c.profit > 0 && c.margin >= 0.05), rest = cs.filter(c => !good.includes(c));
+  el.innerHTML = `<h2 class="sec">Crafts d'alchimie rentables</h2>
+    <p class="cap">Composants achetés au prix de l'HV, produit revendu au prix de l'HV, commission de 5 % déduite. Recalculé à chaque relevé. Recettes reprises de Classic : vérifie en jeu que tu as la recette et qu'elle n'a pas changé. Les transmutations ont un temps de recharge, et elles le partagent peut-être entre elles (non vérifié sur Forever).</p>
+    <ol>${good.map(craftRow).join("") || `<div class="empty">Aucun craft ne rapporte au moins 5 % en ce moment.</div>`}</ol>
+    ${rest.length ? `<details class="more-crafts"><summary>${rest.length} crafts peu ou pas rentables en ce moment</summary><ol>${rest.map(craftRow).join("")}</ol></details>` : ""}`;
 }
 
 function renderAdvice() {
@@ -555,6 +577,7 @@ function render(d) {
   document.getElementById("demo").hidden = !d.demo;
   renderAdvice();
   renderEvents();
+  renderCrafts();
   const tm = location.hash.match(/^#terminal(?:-(\d+))?$/);
   if (tm) initTerminal(tm[1] ? Number(tm[1]) : null);
   else tab(["#conseils", "#expert"].includes(location.hash) ? location.hash.slice(1) : "marche");
