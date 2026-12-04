@@ -190,6 +190,38 @@ table.x tbody tr:hover{background:var(--hover)}
 .tgrid{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:16px;align-items:start}
 .tgrid .panel{margin-top:16px}
 
+/* Relief : lumière venant d'en haut, comme sur un pupitre éclairé par la braise du logo.
+   Panneaux bombés (reflet en haut, ombre portée), cellules et boutons biseautés, creux pour les zones de données. */
+body{background:radial-gradient(ellipse 90% 420px at 50% -120px,rgba(255,122,28,.16),transparent 70%),linear-gradient(180deg,#170f0b 0,var(--bg) 480px) no-repeat,var(--bg)}
+.top{background:linear-gradient(180deg,#261b15,#1a120e);box-shadow:0 1px 0 rgba(0,0,0,.6),0 10px 28px rgba(0,0,0,.45)}
+.brand img{filter:drop-shadow(0 0 8px rgba(255,122,28,.55))}
+.brand b{text-shadow:0 1px 0 #000}
+.tabs button[aria-pressed=true]{background:linear-gradient(180deg,transparent 30%,rgba(255,122,28,.14));text-shadow:0 0 12px rgba(255,150,60,.45)}
+h1{text-shadow:0 2px 0 rgba(0,0,0,.55)}
+.panel,.kpis,.tstats{background:linear-gradient(180deg,#201712,var(--surf) 120px);border-color:#3a2b22;box-shadow:inset 0 1px 0 rgba(255,220,190,.07),0 2px 0 rgba(0,0,0,.35),0 12px 26px rgba(0,0,0,.4)}
+.ph{background:linear-gradient(180deg,#2c2019,#211814);border-bottom-color:#120c09;box-shadow:inset 0 1px 0 rgba(255,220,190,.09),0 1px 0 rgba(255,220,190,.04)}
+.ph h2{text-shadow:0 1px 0 #000}
+.kpis div,.tstats div{box-shadow:inset 1px 0 0 rgba(255,220,190,.04)}
+.kpis div b{text-shadow:0 0 18px currentColor,0 1px 0 #000}
+.kpis div b:not([class]){text-shadow:0 1px 0 #000}
+.per{background:linear-gradient(180deg,#241a15,#1a1310);box-shadow:inset 0 1px 0 rgba(255,220,190,.06),0 2px 6px rgba(0,0,0,.4)}
+.per button[aria-pressed=true]{background:linear-gradient(180deg,#140e0b,#1e1611);box-shadow:inset 0 2px 4px rgba(0,0,0,.6)}
+.more{background:linear-gradient(180deg,#2e221b,#201813);box-shadow:inset 0 1px 0 rgba(255,220,190,.1),0 2px 4px rgba(0,0,0,.45)}
+.more:active{box-shadow:inset 0 2px 4px rgba(0,0,0,.6)}
+input,select{box-shadow:inset 0 2px 4px rgba(0,0,0,.55);background:#0f0a08}
+.blocks{box-shadow:inset 0 2px 6px rgba(0,0,0,.7);border-color:#120c09}
+.blocks i{box-shadow:inset 0 1px 0 rgba(255,255,255,.18),inset 0 -6px 10px rgba(0,0,0,.25)}
+.bar{border-radius:1px;box-shadow:0 0 10px -1px currentColor,inset 0 1px 0 rgba(255,255,255,.25)}
+.bar[style*="--up"]{color:var(--up)}.bar[style*="--down"]{color:var(--down)}
+.ico{box-shadow:inset 0 0 6px rgba(0,0,0,.8),0 0 6px -2px var(--q,transparent)}
+.chart{box-shadow:inset 0 2px 8px rgba(0,0,0,.65);border-color:#120c09}
+.xscroll{box-shadow:inset 0 2px 6px rgba(0,0,0,.4)}
+table.x th{background:linear-gradient(180deg,#2c2019,#211814);box-shadow:inset 0 1px 0 rgba(255,220,190,.08),0 1px 0 #120c09}
+.phases{box-shadow:inset 0 2px 5px rgba(0,0,0,.5)}
+.phases div[aria-current=true]{background:linear-gradient(180deg,rgba(255,122,28,.14),transparent)}
+.act,.conf{box-shadow:0 0 8px -3px currentColor}
+.demo{box-shadow:0 6px 18px rgba(0,0,0,.35)}
+
 @media(max-width:900px){.grid3,.grid2,.tgrid{grid-template-columns:minmax(0,1fr)}.brand span{display:none}}
 @media(max-width:700px){
   .top .wrap{flex-wrap:wrap;gap:0}.brand{width:100%;padding:10px 0 4px}.snap{display:none}
