@@ -10,27 +10,112 @@
       "source": "https://eu.forums.blizzard.com/en/wow/t/world-of-warcraft-forever-raids-go-live-9-december/647961",
       "source_label": "Annonce Blizzard du 3 décembre",
       "groups": [
-        {"label": "Protection contre le feu", "confidence": "likely",
-         "why": "Onyxia crache du feu : les raids de 40 en consomment beaucoup, surtout les premières semaines.",
-         "items": [13457]},
-        {"label": "Flacons", "confidence": "likely",
-         "why": "Réservés aux raids. La demande monte avec les premiers essais sur les boss.",
-         "items": [13510, 13511, 13512, 13513]},
-        {"label": "Potions de raid", "confidence": "likely",
-         "why": "Soins, mana et libre action partent par dizaines à chaque soirée de raid.",
-         "items": [13446, 13444, 5634, 3387]},
-        {"label": "Élixirs", "confidence": "likely",
-         "why": "Les guildes demandent des élixirs à chaque raideur pour les premiers boss.",
-         "items": [13452, 9206, 9187, 13454, 9264, 21546, 13445, 13453]},
-        {"label": "Pierres et nourriture", "confidence": "likely",
-         "why": "Petits prix mais gros volumes : chaque raideur en prend pour chaque soirée.",
-         "items": [12404, 12643, 13928, 13931, 18254, 20452]},
-        {"label": "Herbes d'alchimie", "confidence": "likely",
-         "why": "Les alchimistes achètent les herbes avant l'ouverture pour fabriquer flacons et élixirs.",
-         "items": [13468, 13463, 13465, 13464, 13466, 8846, 13467]},
-        {"label": "Composants d'enchantement", "confidence": "guessing",
-         "why": "Le butin de raid se fait enchanter : la demande suit avec quelques jours de retard.",
-         "items": [14344, 16204, 16203]}
+        {
+          "label": "Protection contre le feu",
+          "confidence": "likely",
+          "why": "Onyxia crache du feu : les raids de 40 en consomment beaucoup, surtout les premières semaines.",
+          "items": [
+            13457
+          ]
+        },
+        {
+          "label": "Flacons",
+          "confidence": "likely",
+          "why": "Réservés aux raids. Les flacons « naturels » de Forever ne sont pas encore vendus à l'HV : les flacons classiques restent la seule offre, et ce sont eux qui servent à Onyxia.",
+          "items": [
+            13510,
+            13511,
+            13512,
+            13513
+          ]
+        },
+        {
+          "label": "Potions de raid",
+          "confidence": "likely",
+          "why": "Soins, mana, libre action et les nouvelles potions de combat de Forever (explosion de sorts, frénésie) partent à chaque soirée de raid.",
+          "items": [
+            13446,
+            13444,
+            250937,
+            250943,
+            5634,
+            3387,
+            13455,
+            18253
+          ]
+        },
+        {
+          "label": "Élixirs",
+          "confidence": "likely",
+          "why": "Sur Forever, flacon et élixirs se cumulent : chaque raideur en prend plusieurs. Les élixirs exclusifs à Forever (grizzly, chouette, ruse, magesang et clercs supérieurs, phalange) sont ceux des guides de raid.",
+          "items": [
+            13452,
+            250351,
+            250337,
+            250328,
+            250341,
+            250333,
+            250329,
+            250335,
+            13454,
+            9264,
+            21546
+          ]
+        },
+        {
+          "label": "Nourriture",
+          "confidence": "likely",
+          "why": "Les viandes de Forever (+20 à une caractéristique) remplacent les anciens plats. Petits prix, gros volumes : une par heure et par raideur.",
+          "items": [
+            250072,
+            250071,
+            250068,
+            249870,
+            13935,
+            13933,
+            13932,
+            13934,
+            12217,
+            21151
+          ]
+        },
+        {
+          "label": "Pierres et huiles",
+          "confidence": "likely",
+          "why": "Chaque arme est enduite avant chaque soirée de raid.",
+          "items": [
+            12404,
+            12643,
+            20750,
+            3824
+          ]
+        },
+        {
+          "label": "Herbes d'alchimie",
+          "confidence": "likely",
+          "why": "Les alchimistes achètent les herbes avant l'ouverture, dont le Lotus mortifère et la Sauge démoniaque de Forever, qui servent aux flacons naturels.",
+          "items": [
+            248822,
+            248821,
+            13468,
+            13463,
+            13465,
+            13464,
+            13466,
+            8846,
+            13467
+          ]
+        },
+        {
+          "label": "Composants d'enchantement",
+          "confidence": "guessing",
+          "why": "Le butin de raid se fait enchanter : la demande suit avec quelques jours de retard.",
+          "items": [
+            14344,
+            16204,
+            16203
+          ]
+        }
       ]
     }
   ]

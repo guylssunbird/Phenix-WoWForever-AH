@@ -195,6 +195,46 @@ def build_events(db, snap_now: int, t_now: int, ref_item, path: str) -> list:
     return out
 
 
+def build_consumables(db, snap_now: int, path: str) -> dict:
+    """Consommables de raid par spé (data/consumables.json), avec prix du dernier relevé et repères TSM."""
+    try:
+        with open(path, encoding="utf-8") as f:
+            data = json.load(f)
+    except (OSError, ValueError):
+        return {}
+    ids = [int(k) for k in data.get("items", {})]
+    if not ids:
+        return {}
+    marks = ",".join("?" * len(ids))
+    now = {r[0]: r[1:] for r in db.execute(
+        f"SELECT item_id, market_unit, min_unit, quantity FROM item_stats WHERE snapshot_id = ? AND item_id IN ({marks})",
+        (snap_now, *ids))}
+    meta = {r[0]: r[1:] for r in db.execute(
+        f"SELECT item_id, name, icon, quality FROM items WHERE item_id IN ({marks}) AND found = 1", ids)}
+    try:
+        tsm = {r[0]: r[1] for r in db.execute(f"SELECT item_id, market FROM tsm_realm WHERE item_id IN ({marks})", ids)}
+        reg = {r[0]: r[1] for r in db.execute(f"SELECT item_id, sold_per_day FROM tsm_region WHERE item_id IN ({marks})", ids)}
+    except Exception:
+        tsm, reg = {}, {}
+    items = {}
+    for k, it in data["items"].items():
+        i = int(k)
+        cur, m = now.get(i), meta.get(i)
+        items[k] = {
+            **it,
+            "name": (m[0] if m and m[0] else it["name"]),
+            "icon": (m[1] if m and m[1] else f"https://wow.zamimg.com/images/wow/icons/medium/{it['icon']}.jpg"),
+            "q": (m[2] if m and m[2] else it.get("q")),
+            "price": (cur[0] or cur[1]) if cur else None,
+            "qty": cur[2] if cur else 0,
+            "habit": tsm.get(i),
+            "spd": round(reg[i], 1) if reg.get(i) else None,
+            "forever": i >= 230000,          # numéros créés pour Forever (les objets d'origine sont sous 25 000)
+        }
+    return {"notes": data.get("notes", []), "categories": data.get("categories", []),
+            "items": items, "specs": data.get("specs", []), "everyone": data.get("everyone", [])}
+
+
 GREG_PROFESSIONS = ("alchimie", "ingénierie")
 
 
@@ -567,6 +607,7 @@ def build(db_path: str, house_id: int | None, overrides_path: str) -> dict:
     expert = build_expert(db, house, snap_now, t_now, meta, eligible)
     crafts = build_crafts(db, snap_now, os.path.join(os.path.dirname(overrides_path) or ".", "recipes.json"))
     events = build_events(db, snap_now, t_now, ref_item, os.path.join(os.path.dirname(overrides_path) or ".", "events.json"))
+    consumables = build_consumables(db, snap_now, os.path.join(os.path.dirname(overrides_path) or ".", "consumables.json"))
 
     notes = ["Volumes et « plus échangés » sont des estimations : annonces disparues entre deux relevés, "
              "hors expirations probables. Les annulations y sont comptées."]
@@ -587,6 +628,7 @@ def build(db_path: str, house_id: int | None, overrides_path: str) -> dict:
         "advice": advice,
         "events": events,
         "_crafts": crafts,
+        "_consumables": consumables,
         "items": {str(i): {"name": meta.get(i, {}).get("name") or f"Objet n° {i}",
                            "icon": meta.get(i, {}).get("icon"),
                            "q": meta.get(i, {}).get("quality")} for i in sorted(used)},
@@ -605,6 +647,9 @@ def main() -> None:
     data = build(a.db, a.house, a.overrides)
     expert = data.pop("_expert")
     crafts = data.pop("_crafts")
+    consumables = data.pop("_consumables")
+    with open(os.path.join(os.path.dirname(a.out) or ".", "consos.json"), "w", encoding="utf-8") as f:
+        json.dump(consumables, f, ensure_ascii=False, separators=(",", ":"))
     os.makedirs(os.path.dirname(a.out) or ".", exist_ok=True)
     with open(os.path.join(os.path.dirname(a.out) or ".", "expert.json"), "w", encoding="utf-8") as f:
         json.dump(expert, f, ensure_ascii=False, separators=(",", ":"))

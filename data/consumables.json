@@ -1,0 +1,2945 @@
+{
+ "_comment": "Consommables de raid de WoW Forever, par spé. Noms et effets : Wowhead Forever (patch 1.60.1). Choix par spé : guides Method et Wowhead Forever de novembre 2026. picks = [id, 0 principal | 1 alternative | 2 situationnel, note]. confidence guessing = spé sans guide de raid, liste adaptée d'une spé proche.",
+ "notes": [
+  "Sur Forever, flacon et élixirs se cumulent.",
+  "Les flacons « naturels » (exclusifs à Forever) ne donnent leur bonus qu'au mont Hyjal, au sommet d'Hyjal et aux Profondeurs des Saisons : pour Onyxia, reprends un flacon classique.",
+  "La nourriture de Forever donne +20 à une caractéristique (viandes exclusives) au lieu des anciens bonus de 10 ; le calmar grillé donne désormais +1 % critique."
+ ],
+ "categories": [
+  [
+   "flacon",
+   "Flacons"
+  ],
+  [
+   "elixir",
+   "Élixirs"
+  ],
+  [
+   "potion",
+   "Potions"
+  ],
+  [
+   "nourriture",
+   "Nourriture et boissons"
+  ],
+  [
+   "arme",
+   "Armes : huiles, pierres, poisons"
+  ],
+  [
+   "autre",
+   "Autres : runes, parchemins, munitions, explosifs"
+  ]
+ ],
+ "items": {
+  "274273": {
+   "cat": "flacon",
+   "name": "Flacon de justesse naturelle",
+   "q": "UNCOMMON",
+   "icon": "inv_potionc_5",
+   "effect": "+30 Endurance ; +2 % toucher à Hyjal et aux Profondeurs des Saisons. 2 h."
+  },
+  "274275": {
+   "cat": "flacon",
+   "name": "Flacon de précision naturelle",
+   "q": "UNCOMMON",
+   "icon": "inv_potionc_3",
+   "effect": "+30 Endurance ; −2 % d'esquive/parade adverses à Hyjal et aux Profondeurs des Saisons. 2 h."
+  },
+  "274274": {
+   "cat": "flacon",
+   "name": "Flacon d’agression naturelle",
+   "q": "UNCOMMON",
+   "icon": "inv_potionc_1",
+   "effect": "+30 Endurance ; +2 % critique à Hyjal et aux Profondeurs des Saisons. 2 h."
+  },
+  "274276": {
+   "cat": "flacon",
+   "name": "Flacon de rapidité naturelle",
+   "q": "UNCOMMON",
+   "icon": "inv_potionc_4",
+   "effect": "+30 Endurance ; +2 % hâte à Hyjal et aux Profondeurs des Saisons. 2 h."
+  },
+  "13512": {
+   "cat": "flacon",
+   "name": "Flacon de pouvoir suprême",
+   "q": "COMMON",
+   "icon": "inv_potion_41",
+   "effect": "+150 dégâts des sorts. 2 h, persiste après la mort."
+  },
+  "13510": {
+   "cat": "flacon",
+   "name": "Flacon des Titans",
+   "q": "COMMON",
+   "icon": "inv_potion_62",
+   "effect": "+1200 points de vie max. 2 h."
+  },
+  "13511": {
+   "cat": "flacon",
+   "name": "Flacon de sagesse distillée",
+   "q": "COMMON",
+   "icon": "inv_potion_97",
+   "effect": "+2000 mana max. 2 h."
+  },
+  "13513": {
+   "cat": "flacon",
+   "name": "Flacon de résistance chromatique",
+   "q": "COMMON",
+   "icon": "inv_potion_48",
+   "effect": "+25 à toutes les résistances. 2 h."
+  },
+  "250328": {
+   "cat": "elixir",
+   "name": "Élixir de ruse",
+   "q": "COMMON",
+   "icon": "inv_potion_166",
+   "effect": "+25 Agilité et +25 Intelligence. 30 min."
+  },
+  "250350": {
+   "cat": "elixir",
+   "name": "Élixir de férocité",
+   "q": "COMMON",
+   "icon": "inv_potion_161",
+   "effect": "+18 Force et +18 Agilité. 30 min."
+  },
+  "250351": {
+   "cat": "elixir",
+   "name": "Élixir du grizzly",
+   "q": "COMMON",
+   "icon": "inv_potion_160",
+   "effect": "+25 Force, +2 % critique. 30 min."
+  },
+  "13452": {
+   "cat": "elixir",
+   "name": "Elixir de la Mangouste",
+   "q": "COMMON",
+   "icon": "inv_potion_32",
+   "effect": "+25 Agilité, +2 % critique. 30 min."
+  },
+  "250337": {
+   "cat": "elixir",
+   "name": "Élixir de la chouette",
+   "q": "COMMON",
+   "icon": "inv_potion_164",
+   "effect": "+25 Intelligence, +2 % critique. 30 min."
+  },
+  "250338": {
+   "cat": "elixir",
+   "name": "Élixir des sages",
+   "q": "COMMON",
+   "icon": "inv_potion_165",
+   "effect": "+25 Esprit, +2 % critique. 30 min."
+  },
+  "250348": {
+   "cat": "elixir",
+   "name": "Élixir de la baleine",
+   "q": "COMMON",
+   "icon": "inv_potion_163",
+   "effect": "+25 Esprit, +2 % critique. 30 min."
+  },
+  "9187": {
+   "cat": "elixir",
+   "name": "Elixir d'Agilité supérieure",
+   "q": "COMMON",
+   "icon": "inv_potion_94",
+   "effect": "+25 Agilité. 1 h."
+  },
+  "9206": {
+   "cat": "elixir",
+   "name": "Élixir de Force supérieure",
+   "q": "COMMON",
+   "icon": "inv_potion_59",
+   "effect": "+25 Force. 1 h."
+  },
+  "13454": {
+   "cat": "elixir",
+   "name": "Elixir des arcanes supérieur",
+   "q": "COMMON",
+   "icon": "inv_potion_109",
+   "effect": "+35 dégâts des sorts. 1 h."
+  },
+  "9264": {
+   "cat": "elixir",
+   "name": "Elixir de Puissance de l'ombre",
+   "q": "COMMON",
+   "icon": "inv_potion_48",
+   "effect": "+40 dégâts d'ombre. 30 min."
+  },
+  "250343": {
+   "cat": "elixir",
+   "name": "Élixir de puissance de la nature",
+   "q": "COMMON",
+   "icon": "inv_potion_97",
+   "effect": "+40 dégâts de nature. 30 min."
+  },
+  "21546": {
+   "cat": "elixir",
+   "name": "Élixir de puissance sacrée",
+   "q": "COMMON",
+   "icon": "inv_potion_62",
+   "effect": "+40 dégâts du sacré. 30 min."
+  },
+  "6373": {
+   "cat": "elixir",
+   "name": "Élixir de puissance du feu",
+   "q": "COMMON",
+   "icon": "inv_potion_55",
+   "effect": "+10 dégâts de feu. 30 min."
+  },
+  "250341": {
+   "cat": "elixir",
+   "name": "Élixir magesang supérieur",
+   "q": "COMMON",
+   "icon": "inv_potion_168",
+   "effect": "20 mana toutes les 5 s. 30 min."
+  },
+  "250333": {
+   "cat": "elixir",
+   "name": "Élixir des clercs supérieur",
+   "q": "COMMON",
+   "icon": "inv_potion_150",
+   "effect": "+40 aux soins. 30 min."
+  },
+  "13447": {
+   "cat": "elixir",
+   "name": "Elixir des Sages",
+   "q": "COMMON",
+   "icon": "inv_potion_29",
+   "effect": "+18 Intelligence et Esprit. 1 h."
+  },
+  "9179": {
+   "cat": "elixir",
+   "name": "Elixir d'Intelligence supérieure",
+   "q": "COMMON",
+   "icon": "inv_potion_10",
+   "effect": "+25 Intelligence. 1 h."
+  },
+  "250335": {
+   "cat": "elixir",
+   "name": "Élixir de robustesse supérieure",
+   "q": "COMMON",
+   "icon": "inv_potion_45",
+   "effect": "+400 points de vie max. 30 min."
+  },
+  "250329": {
+   "cat": "elixir",
+   "name": "Élixir de la phalange",
+   "q": "COMMON",
+   "icon": "trade_alchemy_dpotion_a25",
+   "effect": "+400 points de vie max et +500 Armure. 30 min."
+  },
+  "13445": {
+   "cat": "elixir",
+   "name": "Élixir de défense supérieure",
+   "q": "COMMON",
+   "icon": "inv_potion_66",
+   "effect": "+450 Armure. 1 h."
+  },
+  "20004": {
+   "cat": "elixir",
+   "name": "Élixir de sang de Troll majeur",
+   "q": "COMMON",
+   "icon": "inv_potion_82",
+   "effect": "20 vie toutes les 5 s. 1 h."
+  },
+  "12820": {
+   "cat": "elixir",
+   "name": "Eau de feu des Tombe-hiver",
+   "q": "COMMON",
+   "icon": "inv_potion_92",
+   "effect": "+35 puissance d'attaque en mêlée. 20 min."
+  },
+  "246948": {
+   "cat": "elixir",
+   "name": "Eau-de-feu distillée",
+   "q": "COMMON",
+   "icon": "inv_potion_92",
+   "effect": "+35 puissance d'attaque en mêlée. 20 min."
+  },
+  "250943": {
+   "cat": "potion",
+   "name": "Potion de frénésie majeure",
+   "q": "COMMON",
+   "icon": "inv_potione_6",
+   "effect": "+80 puissance d'attaque pendant 30 s."
+  },
+  "250937": {
+   "cat": "potion",
+   "name": "Potion d’explosion de sorts majeure",
+   "q": "COMMON",
+   "icon": "inv_potione_4",
+   "effect": "+47 dégâts des sorts pendant 30 s."
+  },
+  "250949": {
+   "cat": "potion",
+   "name": "Potion de soigneur majeure",
+   "q": "COMMON",
+   "icon": "inv_potione_2",
+   "effect": "+88 aux soins pendant 30 s."
+  },
+  "250955": {
+   "cat": "potion",
+   "name": "Potion de tueur de bêtes",
+   "q": "COMMON",
+   "icon": "inv_alchemy_80_potion02yellow",
+   "effect": "+180 puissance d'attaque contre les bêtes. 5 min."
+  },
+  "250954": {
+   "cat": "potion",
+   "name": "Potion de purge d’élémentaires",
+   "q": "COMMON",
+   "icon": "inv_alchemy_80_potion02blue",
+   "effect": "+105 dégâts des sorts contre les élémentaires. 5 min."
+  },
+  "250953": {
+   "cat": "potion",
+   "name": "Potion de feu draconique",
+   "q": "COMMON",
+   "icon": "inv_potion_33",
+   "effect": "280 dégâts de feu en cône, puis 35 toutes les 2 s."
+  },
+  "13442": {
+   "cat": "potion",
+   "name": "Potion de rage puissante",
+   "q": "COMMON",
+   "icon": "inv_potion_41",
+   "effect": "45 à 75 rage et +60 Force pendant 20 s."
+  },
+  "13444": {
+   "cat": "potion",
+   "name": "Potion de mana majeure",
+   "q": "COMMON",
+   "icon": "inv_potion_76",
+   "effect": "Rend 1350 à 2250 mana."
+  },
+  "13446": {
+   "cat": "potion",
+   "name": "Potion de soins majeure",
+   "q": "COMMON",
+   "icon": "inv_potion_54",
+   "effect": "Rend 1050 à 1750 vie."
+  },
+  "18253": {
+   "cat": "potion",
+   "name": "Potion de régénération majeure",
+   "q": "COMMON",
+   "icon": "inv_potion_47",
+   "effect": "Rend 1440 à 1760 vie et mana."
+  },
+  "13455": {
+   "cat": "potion",
+   "name": "Potion de Bouclier de pierre supérieure",
+   "q": "COMMON",
+   "icon": "inv_potion_69",
+   "effect": "+2000 Armure pendant 2 min."
+  },
+  "13457": {
+   "cat": "potion",
+   "name": "Potion de protection contre le Feu supérieure",
+   "q": "COMMON",
+   "icon": "inv_potion_24",
+   "effect": "Absorbe 1950 à 3250 dégâts de feu."
+  },
+  "13456": {
+   "cat": "potion",
+   "name": "Potion de protection contre le Givre supérieure",
+   "q": "COMMON",
+   "icon": "inv_potion_20",
+   "effect": "Absorbe 1950 à 3250 dégâts de givre."
+  },
+  "13458": {
+   "cat": "potion",
+   "name": "Potion de protection contre la Nature supérieure",
+   "q": "COMMON",
+   "icon": "inv_potion_22",
+   "effect": "Absorbe 1950 à 3250 dégâts de nature."
+  },
+  "13459": {
+   "cat": "potion",
+   "name": "Potion de protection contre l'Ombre supérieure",
+   "q": "COMMON",
+   "icon": "inv_potion_23",
+   "effect": "Absorbe 1950 à 3250 dégâts d'ombre."
+  },
+  "13461": {
+   "cat": "potion",
+   "name": "Potion de protection contre les Arcanes supérieure",
+   "q": "COMMON",
+   "icon": "inv_potion_83",
+   "effect": "Absorbe 1950 à 3250 dégâts des arcanes."
+  },
+  "5634": {
+   "cat": "potion",
+   "name": "Potion de libre action",
+   "q": "COMMON",
+   "icon": "inv_potion_04",
+   "effect": "Immunité aux étourdissements et ralentissements, 30 s."
+  },
+  "20008": {
+   "cat": "potion",
+   "name": "Potion de vive action",
+   "q": "COMMON",
+   "icon": "inv_potion_07",
+   "effect": "Immunité aux étourdissements et ralentissements, 5 s, et les retire."
+  },
+  "3387": {
+   "cat": "potion",
+   "name": "Potion d'invulnérabilité limitée",
+   "q": "COMMON",
+   "icon": "inv_potion_62",
+   "effect": "Insensible aux attaques physiques pendant 6 s."
+  },
+  "250072": {
+   "cat": "nourriture",
+   "name": "Steak de frappe rapide",
+   "q": "COMMON",
+   "icon": "inv_misc_food_49",
+   "effect": "Bien nourri : +20 Agilité, 15 min."
+  },
+  "250071": {
+   "cat": "nourriture",
+   "name": "Steak de cerf fumant",
+   "q": "COMMON",
+   "icon": "inv_misc_food_meat_cooked_01",
+   "effect": "Bien nourri : +20 Force, 15 min."
+  },
+  "250075": {
+   "cat": "nourriture",
+   "name": "Effiloché de raptor préhistorique",
+   "q": "COMMON",
+   "icon": "inv_misc_food_124_skewer",
+   "effect": "Bien nourri : +20 Intelligence, 15 min."
+  },
+  "250068": {
+   "cat": "nourriture",
+   "name": "Ragoût de tortue savoureux",
+   "q": "COMMON",
+   "icon": "inv_misc_food_cooked_braisedturtle",
+   "effect": "Bien nourri : +20 Endurance, 15 min."
+  },
+  "250067": {
+   "cat": "nourriture",
+   "name": "Hachis de chauve-souris",
+   "q": "COMMON",
+   "icon": "inv_misc_food_115_condorsoup",
+   "effect": "Bien nourri : +20 Intelligence, 15 min."
+  },
+  "13932": {
+   "cat": "nourriture",
+   "name": "Saumon solécaille poché",
+   "q": "COMMON",
+   "icon": "inv_misc_fish_19",
+   "effect": "Bien nourri : +40 puissance d'attaque, 15 min."
+  },
+  "13934": {
+   "cat": "nourriture",
+   "name": "Steak de barracuda",
+   "q": "COMMON",
+   "icon": "inv_misc_food_47",
+   "effect": "Bien nourri : +40 puissance d'attaque, 15 min."
+  },
+  "13935": {
+   "cat": "nourriture",
+   "name": "Pain de saumon",
+   "q": "COMMON",
+   "icon": "inv_misc_fish_20",
+   "effect": "Bien nourri : +28 dégâts des sorts, 15 min."
+  },
+  "13933": {
+   "cat": "nourriture",
+   "name": "Ragoût de homard",
+   "q": "COMMON",
+   "icon": "inv_drink_17",
+   "effect": "Bien nourri : +28 dégâts des sorts, 15 min."
+  },
+  "13928": {
+   "cat": "nourriture",
+   "name": "Calmar grillé",
+   "q": "COMMON",
+   "icon": "inv_misc_fish_13",
+   "effect": "Bien nourri : +1 % critique, 15 min."
+  },
+  "249870": {
+   "cat": "nourriture",
+   "name": "Thé des sages",
+   "q": "COMMON",
+   "icon": "inv_drink_15",
+   "effect": "Boisson. Bien nourri : +44 aux soins, 15 min."
+  },
+  "238639": {
+   "cat": "nourriture",
+   "name": "Omelette du Lever de soleil",
+   "q": "COMMON",
+   "icon": "inv_misc_food_35",
+   "effect": "Bien nourri : +25 dégâts des sorts, +55 aux soins (et plus)."
+  },
+  "12217": {
+   "cat": "nourriture",
+   "name": "Chili de souffle de dragon",
+   "q": "COMMON",
+   "icon": "inv_drink_17",
+   "effect": "Enflamme parfois les ennemis frappés en mêlée. Se cumule avec Bien nourri."
+  },
+  "21151": {
+   "cat": "nourriture",
+   "name": "Rhum de Rumsey label noir",
+   "q": "COMMON",
+   "icon": "inv_drink_04",
+   "effect": "+15 Endurance, 15 min. Se cumule avec Bien nourri."
+  },
+  "20749": {
+   "cat": "arme",
+   "name": "Huile de sorcier brillante",
+   "q": "COMMON",
+   "icon": "inv_potion_105",
+   "effect": "+36 dégâts et soins des sorts, +1 % critique des sorts. 30 min."
+  },
+  "20750": {
+   "cat": "arme",
+   "name": "Huile de sorcier",
+   "q": "COMMON",
+   "icon": "inv_potion_104",
+   "effect": "+24 dégâts et soins des sorts. 30 min."
+  },
+  "20748": {
+   "cat": "arme",
+   "name": "Huile de mana brillante",
+   "q": "COMMON",
+   "icon": "inv_potion_100",
+   "effect": "15 mana toutes les 5 s, +30 aux soins. 30 min."
+  },
+  "12404": {
+   "cat": "arme",
+   "name": "Pierre à aiguiser dense",
+   "q": "COMMON",
+   "icon": "inv_stone_sharpeningstone_05",
+   "effect": "+8 dégâts, armes tranchantes. 30 min."
+  },
+  "12643": {
+   "cat": "arme",
+   "name": "Caillou dense",
+   "q": "COMMON",
+   "icon": "inv_stone_weightstone_05",
+   "effect": "+8 dégâts, armes contondantes. 30 min."
+  },
+  "18262": {
+   "cat": "arme",
+   "name": "Pierre à aiguiser élémentaire",
+   "q": "UNCOMMON",
+   "icon": "inv_stone_02",
+   "effect": "+2 % critique en mêlée. 30 min."
+  },
+  "3824": {
+   "cat": "arme",
+   "name": "Huile des ténèbres",
+   "q": "COMMON",
+   "icon": "inv_potion_23",
+   "effect": "15 % de chances de lancer Trait de l'ombre en mêlée. 30 min."
+  },
+  "3829": {
+   "cat": "arme",
+   "name": "Huile glaciale",
+   "q": "COMMON",
+   "icon": "inv_potion_20",
+   "effect": "10 % de chances de lancer Éclair de givre en mêlée. 30 min."
+  },
+  "2892": {
+   "cat": "arme",
+   "name": "Poison mortel",
+   "q": "COMMON",
+   "icon": "ability_rogue_dualweild",
+   "effect": "Poison de voleur (lié, fabriqué par le voleur)."
+  },
+  "6947": {
+   "cat": "arme",
+   "name": "Poison instantané",
+   "q": "COMMON",
+   "icon": "ability_poisons",
+   "effect": "Poison de voleur (lié, fabriqué par le voleur)."
+  },
+  "274387": {
+   "cat": "autre",
+   "name": "Flèche plumevive",
+   "q": "EPIC",
+   "icon": "inv_ammo_arrow_06",
+   "effect": "Flèches, +24,5 dégâts par seconde."
+  },
+  "274388": {
+   "cat": "autre",
+   "name": "Munitions de frappe rapide",
+   "q": "EPIC",
+   "icon": "inv_ammo_bullet_06",
+   "effect": "Balles, +24,5 dégâts par seconde."
+  },
+  "18283": {
+   "cat": "autre",
+   "name": "Hyperviseur Biznicks 247 x 128",
+   "q": "RARE",
+   "icon": "inv_misc_spyglass_02",
+   "effect": "Lunette permanente : +3 % toucher (arc, arme à feu)."
+  },
+  "279272": {
+   "cat": "autre",
+   "name": "Lunettes d’ultra-précision SUR-T",
+   "q": "RARE",
+   "icon": "inv_engineering_90_scope_blue",
+   "effect": "Lunette permanente : +2 % critique (arc, arme à feu, arbalète)."
+  },
+  "20520": {
+   "cat": "autre",
+   "name": "Rune ténébreuse",
+   "q": "UNCOMMON",
+   "icon": "spell_shadow_sealofkings",
+   "effect": "Rend 900 à 1500 mana, coûte 600 à 1000 vie."
+  },
+  "7676": {
+   "cat": "autre",
+   "name": "Thé de chardon",
+   "q": "COMMON",
+   "icon": "inv_drink_milk_05",
+   "effect": "Rend 100 énergie."
+  },
+  "14530": {
+   "cat": "autre",
+   "name": "Bandage épais en étoffe runique",
+   "q": "COMMON",
+   "icon": "inv_misc_bandage_12",
+   "effect": "Rend 2000 vie en 8 s."
+  },
+  "10646": {
+   "cat": "autre",
+   "name": "Charge de sapeur gobelin",
+   "q": "COMMON",
+   "icon": "spell_fire_selfdestruct",
+   "effect": "450 à 750 dégâts de feu autour de soi (ingénieur)."
+  },
+  "18588": {
+   "cat": "autre",
+   "name": "Dynamite Ev-Lan II",
+   "q": "COMMON",
+   "icon": "inv_misc_bomb_03",
+   "effect": "213 à 287 dégâts de feu en zone (ingénieur)."
+  },
+  "277500": {
+   "cat": "autre",
+   "name": "Parchemin d’imprégnation de flamme supérieure",
+   "q": "UNCOMMON",
+   "icon": "inv_10_inscription2_repcontracts_scroll_02_uprez_color2",
+   "effect": "+20 dégâts de feu, 1 h."
+  },
+  "277501": {
+   "cat": "autre",
+   "name": "Parchemin d’imprégnation de givre supérieur",
+   "q": "UNCOMMON",
+   "icon": "inv_10_inscription2_repcontracts_scroll_02_uprez",
+   "effect": "+20 dégâts de givre, 1 h."
+  },
+  "277502": {
+   "cat": "autre",
+   "name": "Parchemin d’imprégnation de précision",
+   "q": "UNCOMMON",
+   "icon": "inv_10_inscription2_repcontracts_scroll_02_uprez_color4",
+   "effect": "+1 % critique, 1 h."
+  },
+  "277493": {
+   "cat": "autre",
+   "name": "Parchemin de familier chat",
+   "q": "COMMON",
+   "icon": "inv_10_inscription2_repcontracts_scroll_02_uprez_color1",
+   "effect": "Familier chat, +12 Intelligence, 1 h."
+  },
+  "10305": {
+   "cat": "autre",
+   "name": "Parchemin de Protection IV",
+   "q": "COMMON",
+   "icon": "inv_scroll_07",
+   "effect": "+240 Armure, 30 min."
+  }
+ },
+ "specs": [
+  {
+   "class": "Guerrier",
+   "spec": "Armes",
+   "role": "DPS mêlée",
+   "source": "https://www.method.gg/wow-forever/class-guides/arms-warrior/enchants-and-consumables",
+   "confidence": "likely",
+   "picks": [
+    [
+     274275,
+     0,
+     "Bonus seulement à Hyjal et aux Profondeurs des Saisons ; ailleurs (Onyxia), prends l'alternative."
+    ],
+    [
+     13510,
+     1,
+     "Pour Onyxia"
+    ],
+    [
+     13452,
+     1,
+     "Ajout : agilité et critique. Les élixirs de critique ne se cumulent pas entre eux : un seul."
+    ],
+    [
+     250351,
+     1,
+     "Les élixirs de critique ne se cumulent pas entre eux : un seul."
+    ],
+    [
+     9206,
+     1,
+     ""
+    ],
+    [
+     12820,
+     1,
+     "Puissance d'attaque"
+    ],
+    [
+     13442,
+     0,
+     ""
+    ],
+    [
+     13446,
+     2,
+     ""
+    ],
+    [
+     13934,
+     0,
+     ""
+    ],
+    [
+     250071,
+     1,
+     ""
+    ],
+    [
+     12404,
+     0,
+     "Arme tranchante"
+    ],
+    [
+     12643,
+     0,
+     "Arme contondante"
+    ],
+    [
+     18262,
+     1,
+     "Pas encore vue à l'HV"
+    ]
+   ]
+  },
+  {
+   "class": "Guerrier",
+   "spec": "Fureur",
+   "role": "DPS mêlée",
+   "source": "https://www.method.gg/wow-forever/class-guides/fury-warrior/enchants-and-consumables",
+   "confidence": "likely",
+   "picks": [
+    [
+     274275,
+     0,
+     "Bonus seulement à Hyjal et aux Profondeurs des Saisons ; ailleurs (Onyxia), prends l'alternative."
+    ],
+    [
+     13510,
+     1,
+     "Pour Onyxia"
+    ],
+    [
+     13452,
+     1,
+     "Ajout : agilité et critique. Les élixirs de critique ne se cumulent pas entre eux : un seul."
+    ],
+    [
+     250351,
+     1,
+     "Les élixirs de critique ne se cumulent pas entre eux : un seul."
+    ],
+    [
+     9206,
+     1,
+     ""
+    ],
+    [
+     12820,
+     1,
+     "Puissance d'attaque"
+    ],
+    [
+     13442,
+     0,
+     ""
+    ],
+    [
+     13446,
+     2,
+     ""
+    ],
+    [
+     13934,
+     0,
+     ""
+    ],
+    [
+     250071,
+     1,
+     ""
+    ],
+    [
+     12404,
+     0,
+     "Arme tranchante"
+    ],
+    [
+     12643,
+     0,
+     "Arme contondante"
+    ],
+    [
+     18262,
+     1,
+     "Pas encore vue à l'HV"
+    ]
+   ]
+  },
+  {
+   "class": "Guerrier",
+   "spec": "Protection",
+   "role": "Tank",
+   "source": "https://www.method.gg/wow-forever/class-guides/protection-warrior/enchants-and-consumables",
+   "confidence": "likely",
+   "picks": [
+    [
+     274275,
+     0,
+     "Bonus seulement à Hyjal et aux Profondeurs des Saisons ; ailleurs (Onyxia), prends l'alternative."
+    ],
+    [
+     13510,
+     1,
+     "Pour Onyxia"
+    ],
+    [
+     250329,
+     0,
+     ""
+    ],
+    [
+     13445,
+     1,
+     ""
+    ],
+    [
+     250335,
+     1,
+     ""
+    ],
+    [
+     13455,
+     0,
+     ""
+    ],
+    [
+     13446,
+     0,
+     ""
+    ],
+    [
+     5634,
+     2,
+     ""
+    ],
+    [
+     250068,
+     0,
+     ""
+    ],
+    [
+     21151,
+     0,
+     ""
+    ],
+    [
+     12217,
+     1,
+     ""
+    ],
+    [
+     12404,
+     0,
+     "Arme tranchante"
+    ],
+    [
+     12643,
+     0,
+     "Arme contondante"
+    ],
+    [
+     18262,
+     1,
+     "Pas encore vue à l'HV"
+    ]
+   ]
+  },
+  {
+   "class": "Voleur",
+   "spec": "Assassinat",
+   "role": "DPS mêlée",
+   "source": "https://www.method.gg/wow-forever/class-guides/assassination-rogue/enchants-and-consumables",
+   "confidence": "likely",
+   "picks": [
+    [
+     274273,
+     0,
+     "Bonus seulement à Hyjal et aux Profondeurs des Saisons ; ailleurs (Onyxia), prends l'alternative."
+    ],
+    [
+     13510,
+     1,
+     "Pour Onyxia"
+    ],
+    [
+     13452,
+     0,
+     "Les élixirs de critique ne se cumulent pas entre eux : un seul."
+    ],
+    [
+     9187,
+     1,
+     ""
+    ],
+    [
+     250943,
+     0,
+     ""
+    ],
+    [
+     13446,
+     0,
+     ""
+    ],
+    [
+     250072,
+     0,
+     "Viande exclusive à Forever"
+    ],
+    [
+     13928,
+     1,
+     "+1 % critique (choix de Method)"
+    ],
+    [
+     2892,
+     0,
+     "Fabriqué par le voleur lui-même"
+    ],
+    [
+     6947,
+     0,
+     "Fabriqué par le voleur lui-même"
+    ],
+    [
+     18262,
+     1,
+     "Pas encore vue à l'HV"
+    ],
+    [
+     7676,
+     0,
+     ""
+    ],
+    [
+     14530,
+     0,
+     ""
+    ],
+    [
+     10646,
+     2,
+     "Ingénieur"
+    ]
+   ]
+  },
+  {
+   "class": "Voleur",
+   "spec": "Combat",
+   "role": "DPS mêlée",
+   "source": "https://www.method.gg/wow-forever/class-guides/combat-rogue/enchants-and-consumables",
+   "confidence": "likely",
+   "picks": [
+    [
+     274273,
+     0,
+     "Bonus seulement à Hyjal et aux Profondeurs des Saisons ; ailleurs (Onyxia), prends l'alternative."
+    ],
+    [
+     13510,
+     1,
+     "Pour Onyxia"
+    ],
+    [
+     13452,
+     0,
+     "Les élixirs de critique ne se cumulent pas entre eux : un seul."
+    ],
+    [
+     9187,
+     1,
+     ""
+    ],
+    [
+     250943,
+     0,
+     ""
+    ],
+    [
+     13446,
+     0,
+     ""
+    ],
+    [
+     250072,
+     0,
+     "Viande exclusive à Forever"
+    ],
+    [
+     13928,
+     1,
+     "+1 % critique (choix de Method)"
+    ],
+    [
+     2892,
+     0,
+     "Fabriqué par le voleur lui-même"
+    ],
+    [
+     6947,
+     0,
+     "Fabriqué par le voleur lui-même"
+    ],
+    [
+     18262,
+     1,
+     "Pas encore vue à l'HV"
+    ],
+    [
+     7676,
+     0,
+     ""
+    ],
+    [
+     14530,
+     0,
+     ""
+    ],
+    [
+     10646,
+     2,
+     "Ingénieur"
+    ]
+   ]
+  },
+  {
+   "class": "Voleur",
+   "spec": "Finesse",
+   "role": "DPS mêlée",
+   "source": "https://www.method.gg/wow-forever/class-guides/subtlety-rogue/enchants-and-consumables",
+   "confidence": "likely",
+   "picks": [
+    [
+     274273,
+     0,
+     "Bonus seulement à Hyjal et aux Profondeurs des Saisons ; ailleurs (Onyxia), prends l'alternative."
+    ],
+    [
+     13510,
+     1,
+     "Pour Onyxia"
+    ],
+    [
+     13452,
+     0,
+     "Les élixirs de critique ne se cumulent pas entre eux : un seul."
+    ],
+    [
+     9187,
+     1,
+     ""
+    ],
+    [
+     250943,
+     0,
+     ""
+    ],
+    [
+     13446,
+     0,
+     ""
+    ],
+    [
+     250072,
+     0,
+     "Viande exclusive à Forever"
+    ],
+    [
+     13928,
+     1,
+     "+1 % critique (choix de Method)"
+    ],
+    [
+     2892,
+     0,
+     "Fabriqué par le voleur lui-même"
+    ],
+    [
+     6947,
+     0,
+     "Fabriqué par le voleur lui-même"
+    ],
+    [
+     18262,
+     1,
+     "Pas encore vue à l'HV"
+    ],
+    [
+     7676,
+     0,
+     ""
+    ],
+    [
+     14530,
+     0,
+     ""
+    ],
+    [
+     10646,
+     2,
+     "Ingénieur"
+    ]
+   ]
+  },
+  {
+   "class": "Chasseur",
+   "spec": "Maîtrise des bêtes",
+   "role": "DPS distance",
+   "source": "https://www.method.gg/wow-forever/class-guides/beast-mastery-hunter/enchants-and-consumables",
+   "confidence": "likely",
+   "picks": [
+    [
+     274274,
+     0,
+     "Bonus seulement à Hyjal et aux Profondeurs des Saisons. Aucun flacon classique n'aide vraiment le chasseur à Onyxia."
+    ],
+    [
+     274273,
+     1,
+     "Même zone que le flacon d'agression."
+    ],
+    [
+     250328,
+     0,
+     "Agilité et intelligence"
+    ],
+    [
+     13452,
+     1,
+     "Les élixirs de critique ne se cumulent pas entre eux : un seul."
+    ],
+    [
+     250341,
+     1,
+     ""
+    ],
+    [
+     250943,
+     0,
+     ""
+    ],
+    [
+     250955,
+     2,
+     "Contre les bêtes"
+    ],
+    [
+     13444,
+     0,
+     ""
+    ],
+    [
+     250072,
+     0,
+     "Viande exclusive à Forever"
+    ],
+    [
+     13932,
+     1,
+     ""
+    ],
+    [
+     12217,
+     1,
+     ""
+    ],
+    [
+     274388,
+     0,
+     "Arme à feu"
+    ],
+    [
+     274387,
+     0,
+     "Arc"
+    ],
+    [
+     279272,
+     2,
+     "Permanent, ingénieur"
+    ],
+    [
+     18283,
+     2,
+     "Permanent, ingénieur"
+    ],
+    [
+     18588,
+     2,
+     "Ingénieur"
+    ],
+    [
+     20520,
+     1,
+     ""
+    ]
+   ]
+  },
+  {
+   "class": "Chasseur",
+   "spec": "Précision",
+   "role": "DPS distance",
+   "source": "https://www.wowhead.com/forever/guide/classes/hunter/marksmanship/enchants-consumables-pve-dps",
+   "confidence": "likely",
+   "picks": [
+    [
+     274274,
+     0,
+     "Bonus seulement à Hyjal et aux Profondeurs des Saisons. Aucun flacon classique n'aide vraiment le chasseur à Onyxia."
+    ],
+    [
+     274273,
+     1,
+     "Même zone que le flacon d'agression."
+    ],
+    [
+     250328,
+     0,
+     "Agilité et intelligence"
+    ],
+    [
+     13452,
+     1,
+     "Les élixirs de critique ne se cumulent pas entre eux : un seul."
+    ],
+    [
+     250341,
+     1,
+     ""
+    ],
+    [
+     250943,
+     0,
+     ""
+    ],
+    [
+     250955,
+     2,
+     "Contre les bêtes"
+    ],
+    [
+     13444,
+     0,
+     ""
+    ],
+    [
+     250072,
+     0,
+     "Viande exclusive à Forever"
+    ],
+    [
+     13932,
+     1,
+     ""
+    ],
+    [
+     12217,
+     1,
+     ""
+    ],
+    [
+     274388,
+     0,
+     "Arme à feu"
+    ],
+    [
+     274387,
+     0,
+     "Arc"
+    ],
+    [
+     279272,
+     2,
+     "Permanent, ingénieur"
+    ],
+    [
+     18283,
+     2,
+     "Permanent, ingénieur"
+    ],
+    [
+     18588,
+     2,
+     "Ingénieur"
+    ],
+    [
+     20520,
+     1,
+     ""
+    ]
+   ]
+  },
+  {
+   "class": "Chasseur",
+   "spec": "Survie",
+   "role": "DPS distance",
+   "source": "https://www.method.gg/wow-forever/class-guides/survival-hunter/enchants-and-consumables",
+   "confidence": "likely",
+   "picks": [
+    [
+     274274,
+     0,
+     "Bonus seulement à Hyjal et aux Profondeurs des Saisons. Aucun flacon classique n'aide vraiment le chasseur à Onyxia."
+    ],
+    [
+     274273,
+     1,
+     "Même zone que le flacon d'agression."
+    ],
+    [
+     250328,
+     0,
+     "Agilité et intelligence"
+    ],
+    [
+     13452,
+     1,
+     "Les élixirs de critique ne se cumulent pas entre eux : un seul."
+    ],
+    [
+     250341,
+     1,
+     ""
+    ],
+    [
+     250943,
+     0,
+     ""
+    ],
+    [
+     250955,
+     2,
+     "Contre les bêtes"
+    ],
+    [
+     13444,
+     0,
+     ""
+    ],
+    [
+     250072,
+     0,
+     "Viande exclusive à Forever"
+    ],
+    [
+     13932,
+     1,
+     ""
+    ],
+    [
+     12217,
+     1,
+     ""
+    ],
+    [
+     274388,
+     0,
+     "Arme à feu"
+    ],
+    [
+     274387,
+     0,
+     "Arc"
+    ],
+    [
+     279272,
+     2,
+     "Permanent, ingénieur"
+    ],
+    [
+     18283,
+     2,
+     "Permanent, ingénieur"
+    ],
+    [
+     18588,
+     2,
+     "Ingénieur"
+    ],
+    [
+     20520,
+     1,
+     ""
+    ]
+   ]
+  },
+  {
+   "class": "Mage",
+   "spec": "Arcanes",
+   "role": "Lanceur",
+   "source": "https://www.method.gg/wow-forever/class-guides/arcane-mage/enchants-and-consumables",
+   "confidence": "likely",
+   "picks": [
+    [
+     13512,
+     0,
+     ""
+    ],
+    [
+     13454,
+     0,
+     ""
+    ],
+    [
+     250341,
+     0,
+     ""
+    ],
+    [
+     250335,
+     0,
+     ""
+    ],
+    [
+     250338,
+     1,
+     "Les élixirs de critique ne se cumulent pas entre eux : un seul."
+    ],
+    [
+     250937,
+     0,
+     ""
+    ],
+    [
+     13444,
+     0,
+     ""
+    ],
+    [
+     13446,
+     2,
+     ""
+    ],
+    [
+     13935,
+     0,
+     ""
+    ],
+    [
+     13933,
+     1,
+     ""
+    ],
+    [
+     20749,
+     0,
+     "Pas encore vue à l'HV"
+    ],
+    [
+     20750,
+     1,
+     "En attendant l'huile brillante"
+    ],
+    [
+     277502,
+     0,
+     ""
+    ],
+    [
+     277493,
+     0,
+     ""
+    ],
+    [
+     10305,
+     1,
+     ""
+    ],
+    [
+     20520,
+     1,
+     ""
+    ]
+   ]
+  },
+  {
+   "class": "Mage",
+   "spec": "Feu",
+   "role": "Lanceur",
+   "source": "https://www.method.gg/wow-forever/class-guides/fire-mage/enchants-and-consumables",
+   "confidence": "likely",
+   "picks": [
+    [
+     13512,
+     0,
+     ""
+    ],
+    [
+     13454,
+     0,
+     ""
+    ],
+    [
+     250341,
+     0,
+     ""
+    ],
+    [
+     250335,
+     0,
+     ""
+    ],
+    [
+     250338,
+     1,
+     "Les élixirs de critique ne se cumulent pas entre eux : un seul."
+    ],
+    [
+     250937,
+     0,
+     ""
+    ],
+    [
+     13444,
+     0,
+     ""
+    ],
+    [
+     13446,
+     2,
+     ""
+    ],
+    [
+     13935,
+     0,
+     ""
+    ],
+    [
+     13933,
+     1,
+     ""
+    ],
+    [
+     20749,
+     0,
+     "Pas encore vue à l'HV"
+    ],
+    [
+     20750,
+     1,
+     "En attendant l'huile brillante"
+    ],
+    [
+     277500,
+     0,
+     ""
+    ],
+    [
+     277493,
+     0,
+     ""
+    ],
+    [
+     10305,
+     1,
+     ""
+    ],
+    [
+     20520,
+     1,
+     ""
+    ],
+    [
+     6373,
+     0,
+     ""
+    ]
+   ]
+  },
+  {
+   "class": "Mage",
+   "spec": "Givre",
+   "role": "Lanceur",
+   "source": "https://www.method.gg/wow-forever/class-guides/frost-mage/enchants-and-consumables",
+   "confidence": "likely",
+   "picks": [
+    [
+     13512,
+     0,
+     ""
+    ],
+    [
+     13454,
+     0,
+     ""
+    ],
+    [
+     250341,
+     0,
+     ""
+    ],
+    [
+     250335,
+     0,
+     ""
+    ],
+    [
+     250338,
+     1,
+     "Les élixirs de critique ne se cumulent pas entre eux : un seul."
+    ],
+    [
+     250937,
+     0,
+     ""
+    ],
+    [
+     13444,
+     0,
+     ""
+    ],
+    [
+     13446,
+     2,
+     ""
+    ],
+    [
+     13935,
+     0,
+     ""
+    ],
+    [
+     13933,
+     1,
+     ""
+    ],
+    [
+     20749,
+     0,
+     "Pas encore vue à l'HV"
+    ],
+    [
+     20750,
+     1,
+     "En attendant l'huile brillante"
+    ],
+    [
+     277501,
+     0,
+     ""
+    ],
+    [
+     277493,
+     0,
+     ""
+    ],
+    [
+     10305,
+     1,
+     ""
+    ],
+    [
+     20520,
+     1,
+     ""
+    ]
+   ]
+  },
+  {
+   "class": "Démoniste",
+   "spec": "Affliction",
+   "role": "Lanceur",
+   "source": "https://www.method.gg/wow-forever/class-guides/affliction-warlock/enchants-and-consumables",
+   "confidence": "likely",
+   "picks": [
+    [
+     274274,
+     0,
+     "Bonus seulement à Hyjal et aux Profondeurs des Saisons ; ailleurs (Onyxia), prends l'alternative."
+    ],
+    [
+     13512,
+     1,
+     "Pour Onyxia"
+    ],
+    [
+     9264,
+     0,
+     ""
+    ],
+    [
+     13454,
+     0,
+     ""
+    ],
+    [
+     250937,
+     0,
+     ""
+    ],
+    [
+     18253,
+     0,
+     ""
+    ],
+    [
+     20008,
+     2,
+     "Pas encore vue à l'HV"
+    ],
+    [
+     13935,
+     0,
+     ""
+    ],
+    [
+     13933,
+     1,
+     ""
+    ],
+    [
+     20749,
+     0,
+     "Pas encore vue à l'HV"
+    ],
+    [
+     20750,
+     1,
+     ""
+    ],
+    [
+     20520,
+     0,
+     ""
+    ]
+   ]
+  },
+  {
+   "class": "Démoniste",
+   "spec": "Démonologie",
+   "role": "Lanceur",
+   "source": "https://www.method.gg/wow-forever/class-guides/demonology-warlock/enchants-and-consumables",
+   "confidence": "likely",
+   "picks": [
+    [
+     274274,
+     0,
+     "Bonus seulement à Hyjal et aux Profondeurs des Saisons ; ailleurs (Onyxia), prends l'alternative."
+    ],
+    [
+     13512,
+     1,
+     "Pour Onyxia"
+    ],
+    [
+     9264,
+     0,
+     ""
+    ],
+    [
+     13454,
+     0,
+     ""
+    ],
+    [
+     250937,
+     0,
+     ""
+    ],
+    [
+     18253,
+     0,
+     ""
+    ],
+    [
+     20008,
+     2,
+     "Pas encore vue à l'HV"
+    ],
+    [
+     13935,
+     0,
+     ""
+    ],
+    [
+     13933,
+     1,
+     ""
+    ],
+    [
+     20749,
+     0,
+     "Pas encore vue à l'HV"
+    ],
+    [
+     20750,
+     1,
+     ""
+    ],
+    [
+     20520,
+     0,
+     ""
+    ]
+   ]
+  },
+  {
+   "class": "Démoniste",
+   "spec": "Destruction",
+   "role": "Lanceur",
+   "source": "https://www.method.gg/wow-forever/class-guides/destruction-warlock/enchants-and-consumables",
+   "confidence": "likely",
+   "picks": [
+    [
+     274274,
+     0,
+     "Bonus seulement à Hyjal et aux Profondeurs des Saisons ; ailleurs (Onyxia), prends l'alternative."
+    ],
+    [
+     13512,
+     1,
+     "Pour Onyxia"
+    ],
+    [
+     9264,
+     0,
+     ""
+    ],
+    [
+     13454,
+     0,
+     ""
+    ],
+    [
+     250937,
+     0,
+     ""
+    ],
+    [
+     18253,
+     0,
+     ""
+    ],
+    [
+     20008,
+     2,
+     "Pas encore vue à l'HV"
+    ],
+    [
+     13935,
+     0,
+     ""
+    ],
+    [
+     13933,
+     1,
+     ""
+    ],
+    [
+     20749,
+     0,
+     "Pas encore vue à l'HV"
+    ],
+    [
+     20750,
+     1,
+     ""
+    ],
+    [
+     20520,
+     0,
+     ""
+    ]
+   ]
+  },
+  {
+   "class": "Prêtre",
+   "spec": "Discipline",
+   "role": "Soigneur",
+   "source": null,
+   "confidence": "guessing",
+   "picks": [
+    [
+     13511,
+     0,
+     ""
+    ],
+    [
+     274276,
+     1,
+     "Bonus seulement à Hyjal et aux Profondeurs des Saisons ; ailleurs (Onyxia), prends l'alternative."
+    ],
+    [
+     250333,
+     0,
+     ""
+    ],
+    [
+     250341,
+     0,
+     ""
+    ],
+    [
+     13447,
+     1,
+     ""
+    ],
+    [
+     13444,
+     0,
+     ""
+    ],
+    [
+     18253,
+     0,
+     ""
+    ],
+    [
+     250949,
+     1,
+     ""
+    ],
+    [
+     249870,
+     0,
+     ""
+    ],
+    [
+     238639,
+     1,
+     "Pas encore vue à l'HV"
+    ],
+    [
+     20748,
+     0,
+     "Pas encore vue à l'HV"
+    ],
+    [
+     20749,
+     1,
+     "Pas encore vue à l'HV"
+    ],
+    [
+     20520,
+     0,
+     ""
+    ]
+   ]
+  },
+  {
+   "class": "Prêtre",
+   "spec": "Sacré",
+   "role": "Soigneur",
+   "source": null,
+   "confidence": "guessing",
+   "picks": [
+    [
+     13511,
+     0,
+     ""
+    ],
+    [
+     274276,
+     1,
+     "Bonus seulement à Hyjal et aux Profondeurs des Saisons ; ailleurs (Onyxia), prends l'alternative."
+    ],
+    [
+     250333,
+     0,
+     ""
+    ],
+    [
+     250341,
+     0,
+     ""
+    ],
+    [
+     13447,
+     1,
+     ""
+    ],
+    [
+     13444,
+     0,
+     ""
+    ],
+    [
+     18253,
+     0,
+     ""
+    ],
+    [
+     250949,
+     1,
+     ""
+    ],
+    [
+     249870,
+     0,
+     ""
+    ],
+    [
+     238639,
+     1,
+     "Pas encore vue à l'HV"
+    ],
+    [
+     20748,
+     0,
+     "Pas encore vue à l'HV"
+    ],
+    [
+     20749,
+     1,
+     "Pas encore vue à l'HV"
+    ],
+    [
+     20520,
+     0,
+     ""
+    ]
+   ]
+  },
+  {
+   "class": "Prêtre",
+   "spec": "Ombre",
+   "role": "Lanceur",
+   "source": "https://www.method.gg/wow-forever/class-guides/shadow-priest/enchants-and-consumables",
+   "confidence": "likely",
+   "picks": [
+    [
+     13512,
+     0,
+     ""
+    ],
+    [
+     250337,
+     0,
+     "Les élixirs de critique ne se cumulent pas entre eux : un seul."
+    ],
+    [
+     13454,
+     0,
+     ""
+    ],
+    [
+     9264,
+     0,
+     ""
+    ],
+    [
+     250341,
+     0,
+     ""
+    ],
+    [
+     250335,
+     1,
+     ""
+    ],
+    [
+     250937,
+     0,
+     ""
+    ],
+    [
+     13444,
+     0,
+     ""
+    ],
+    [
+     3387,
+     2,
+     "Perd la menace"
+    ],
+    [
+     5634,
+     2,
+     ""
+    ],
+    [
+     13935,
+     0,
+     ""
+    ],
+    [
+     20749,
+     0,
+     "Pas encore vue à l'HV"
+    ],
+    [
+     20750,
+     1,
+     ""
+    ],
+    [
+     20520,
+     1,
+     ""
+    ]
+   ]
+  },
+  {
+   "class": "Druide",
+   "spec": "Équilibre",
+   "role": "Lanceur",
+   "source": "https://www.method.gg/wow-forever/class-guides/balance-druid/enchants-and-consumables",
+   "confidence": "likely",
+   "picks": [
+    [
+     13512,
+     0,
+     ""
+    ],
+    [
+     250337,
+     0,
+     "Les élixirs de critique ne se cumulent pas entre eux : un seul."
+    ],
+    [
+     13454,
+     0,
+     ""
+    ],
+    [
+     250343,
+     0,
+     ""
+    ],
+    [
+     250341,
+     0,
+     ""
+    ],
+    [
+     250335,
+     1,
+     ""
+    ],
+    [
+     250937,
+     0,
+     ""
+    ],
+    [
+     250954,
+     2,
+     "Contre les élémentaires"
+    ],
+    [
+     13444,
+     0,
+     ""
+    ],
+    [
+     250953,
+     2,
+     "Zone, en mêlée"
+    ],
+    [
+     13935,
+     0,
+     ""
+    ],
+    [
+     20749,
+     0,
+     "Pas encore vue à l'HV"
+    ],
+    [
+     20750,
+     1,
+     ""
+    ],
+    [
+     20520,
+     0,
+     ""
+    ]
+   ]
+  },
+  {
+   "class": "Druide",
+   "spec": "Farouche (DPS)",
+   "role": "DPS mêlée",
+   "source": "https://www.method.gg/wow-forever/class-guides/feral-dps-druid/enchants-and-consumables",
+   "confidence": "likely",
+   "picks": [
+    [
+     274274,
+     0,
+     "Bonus seulement à Hyjal et aux Profondeurs des Saisons ; ailleurs (Onyxia), prends l'alternative."
+    ],
+    [
+     13510,
+     1,
+     "Pour Onyxia"
+    ],
+    [
+     13452,
+     0,
+     "Les élixirs de critique ne se cumulent pas entre eux : un seul."
+    ],
+    [
+     250351,
+     1,
+     "Les élixirs de critique ne se cumulent pas entre eux : un seul."
+    ],
+    [
+     12820,
+     0,
+     ""
+    ],
+    [
+     246948,
+     1,
+     ""
+    ],
+    [
+     13442,
+     0,
+     ""
+    ],
+    [
+     250943,
+     1,
+     ""
+    ],
+    [
+     250072,
+     0,
+     "Viande exclusive à Forever"
+    ],
+    [
+     250071,
+     1,
+     ""
+    ],
+    [
+     13932,
+     1,
+     ""
+    ],
+    [
+     7676,
+     2,
+     ""
+    ],
+    [
+     10646,
+     2,
+     "Ingénieur"
+    ],
+    [
+     20520,
+     1,
+     ""
+    ]
+   ]
+  },
+  {
+   "class": "Druide",
+   "spec": "Farouche (tank)",
+   "role": "Tank",
+   "source": "https://www.method.gg/wow-forever/class-guides/feral-tank-druid/enchants-and-consumables",
+   "confidence": "likely",
+   "picks": [
+    [
+     13510,
+     0,
+     ""
+    ],
+    [
+     274275,
+     1,
+     "Bonus seulement à Hyjal et aux Profondeurs des Saisons ; ailleurs (Onyxia), prends l'alternative."
+    ],
+    [
+     250329,
+     0,
+     ""
+    ],
+    [
+     13452,
+     0,
+     "Les élixirs de critique ne se cumulent pas entre eux : un seul."
+    ],
+    [
+     13454,
+     1,
+     "Renforce le chili"
+    ],
+    [
+     13455,
+     0,
+     ""
+    ],
+    [
+     13446,
+     0,
+     ""
+    ],
+    [
+     250068,
+     0,
+     ""
+    ],
+    [
+     21151,
+     0,
+     ""
+    ],
+    [
+     12217,
+     0,
+     ""
+    ],
+    [
+     10646,
+     2,
+     "Ingénieur"
+    ]
+   ]
+  },
+  {
+   "class": "Druide",
+   "spec": "Restauration",
+   "role": "Soigneur",
+   "source": "https://www.method.gg/wow-forever/class-guides/restoration-druid/enchants-and-consumables",
+   "confidence": "likely",
+   "picks": [
+    [
+     13511,
+     0,
+     ""
+    ],
+    [
+     274276,
+     1,
+     "Bonus seulement à Hyjal et aux Profondeurs des Saisons ; ailleurs (Onyxia), prends l'alternative."
+    ],
+    [
+     250333,
+     0,
+     ""
+    ],
+    [
+     250341,
+     0,
+     ""
+    ],
+    [
+     13447,
+     1,
+     ""
+    ],
+    [
+     13444,
+     0,
+     ""
+    ],
+    [
+     18253,
+     0,
+     ""
+    ],
+    [
+     250949,
+     1,
+     ""
+    ],
+    [
+     249870,
+     0,
+     ""
+    ],
+    [
+     238639,
+     1,
+     "Pas encore vue à l'HV"
+    ],
+    [
+     20748,
+     0,
+     "Pas encore vue à l'HV"
+    ],
+    [
+     20749,
+     1,
+     "Pas encore vue à l'HV"
+    ],
+    [
+     20520,
+     0,
+     ""
+    ]
+   ]
+  },
+  {
+   "class": "Paladin",
+   "spec": "Sacré",
+   "role": "Soigneur",
+   "source": "https://www.method.gg/wow-forever/class-guides/holy-paladin/enchants-and-consumables",
+   "confidence": "likely",
+   "picks": [
+    [
+     13511,
+     0,
+     ""
+    ],
+    [
+     250333,
+     0,
+     ""
+    ],
+    [
+     250341,
+     0,
+     ""
+    ],
+    [
+     13447,
+     1,
+     ""
+    ],
+    [
+     13444,
+     0,
+     ""
+    ],
+    [
+     18253,
+     0,
+     ""
+    ],
+    [
+     250949,
+     1,
+     ""
+    ],
+    [
+     249870,
+     0,
+     ""
+    ],
+    [
+     238639,
+     1,
+     "Pas encore vue à l'HV"
+    ],
+    [
+     20748,
+     0,
+     "Pas encore vue à l'HV"
+    ],
+    [
+     20749,
+     1,
+     "Pas encore vue à l'HV"
+    ],
+    [
+     20520,
+     0,
+     ""
+    ]
+   ]
+  },
+  {
+   "class": "Paladin",
+   "spec": "Protection",
+   "role": "Tank",
+   "source": "https://www.method.gg/wow-forever/class-guides/protection-paladin/enchants-and-consumables",
+   "confidence": "likely",
+   "picks": [
+    [
+     13512,
+     0,
+     "Tank aux sorts"
+    ],
+    [
+     274275,
+     1,
+     "Bonus seulement à Hyjal et aux Profondeurs des Saisons ; ailleurs (Onyxia), prends l'alternative."
+    ],
+    [
+     13510,
+     1,
+     ""
+    ],
+    [
+     250329,
+     0,
+     ""
+    ],
+    [
+     13454,
+     0,
+     ""
+    ],
+    [
+     21546,
+     0,
+     ""
+    ],
+    [
+     13445,
+     1,
+     ""
+    ],
+    [
+     13455,
+     0,
+     ""
+    ],
+    [
+     13444,
+     0,
+     ""
+    ],
+    [
+     13446,
+     0,
+     ""
+    ],
+    [
+     5634,
+     2,
+     ""
+    ],
+    [
+     13935,
+     0,
+     ""
+    ],
+    [
+     250068,
+     1,
+     ""
+    ],
+    [
+     21151,
+     0,
+     ""
+    ],
+    [
+     12217,
+     0,
+     ""
+    ],
+    [
+     20750,
+     0,
+     ""
+    ],
+    [
+     10646,
+     2,
+     "Ingénieur"
+    ],
+    [
+     20520,
+     0,
+     ""
+    ]
+   ]
+  },
+  {
+   "class": "Paladin",
+   "spec": "Vindicte",
+   "role": "DPS mêlée",
+   "source": "https://www.wowhead.com/forever/guide/classes/paladin/retribution/enchants-consumables-pve-dps",
+   "confidence": "likely",
+   "picks": [
+    [
+     13512,
+     0,
+     ""
+    ],
+    [
+     21546,
+     0,
+     ""
+    ],
+    [
+     13454,
+     0,
+     ""
+    ],
+    [
+     250351,
+     0,
+     "Les élixirs de critique ne se cumulent pas entre eux : un seul."
+    ],
+    [
+     250329,
+     1,
+     ""
+    ],
+    [
+     250937,
+     0,
+     ""
+    ],
+    [
+     250943,
+     1,
+     ""
+    ],
+    [
+     13444,
+     0,
+     ""
+    ],
+    [
+     13446,
+     2,
+     ""
+    ],
+    [
+     13933,
+     0,
+     ""
+    ],
+    [
+     12217,
+     0,
+     ""
+    ],
+    [
+     21151,
+     1,
+     ""
+    ],
+    [
+     3824,
+     0,
+     ""
+    ],
+    [
+     20749,
+     1,
+     "Pas encore vue à l'HV"
+    ],
+    [
+     12404,
+     1,
+     ""
+    ],
+    [
+     12820,
+     1,
+     ""
+    ],
+    [
+     20520,
+     0,
+     ""
+    ]
+   ]
+  },
+  {
+   "class": "Chaman",
+   "spec": "Élémentaire",
+   "role": "Lanceur",
+   "source": "https://www.wowhead.com/forever/guide/classes/shaman/elemental/enchants-consumables-pve-dps",
+   "confidence": "guessing",
+   "picks": [
+    [
+     13512,
+     0,
+     ""
+    ],
+    [
+     13454,
+     0,
+     ""
+    ],
+    [
+     250343,
+     0,
+     ""
+    ],
+    [
+     250341,
+     0,
+     ""
+    ],
+    [
+     250337,
+     1,
+     "Les élixirs de critique ne se cumulent pas entre eux : un seul."
+    ],
+    [
+     250937,
+     0,
+     ""
+    ],
+    [
+     13444,
+     0,
+     ""
+    ],
+    [
+     13935,
+     0,
+     ""
+    ],
+    [
+     13933,
+     1,
+     ""
+    ],
+    [
+     20749,
+     0,
+     "Pas encore vue à l'HV"
+    ],
+    [
+     20750,
+     1,
+     ""
+    ],
+    [
+     20520,
+     0,
+     ""
+    ]
+   ]
+  },
+  {
+   "class": "Chaman",
+   "spec": "Amélioration",
+   "role": "DPS mêlée",
+   "source": "https://www.wowhead.com/forever/guide/classes/shaman/enhancement/enchants-consumables-pve-dps",
+   "confidence": "likely",
+   "picks": [
+    [
+     13512,
+     0,
+     "Choix de Wowhead"
+    ],
+    [
+     250351,
+     0,
+     "Les élixirs de critique ne se cumulent pas entre eux : un seul."
+    ],
+    [
+     9187,
+     1,
+     ""
+    ],
+    [
+     13454,
+     0,
+     ""
+    ],
+    [
+     250329,
+     1,
+     ""
+    ],
+    [
+     250341,
+     1,
+     ""
+    ],
+    [
+     12820,
+     0,
+     ""
+    ],
+    [
+     246948,
+     1,
+     ""
+    ],
+    [
+     13444,
+     0,
+     ""
+    ],
+    [
+     250943,
+     1,
+     ""
+    ],
+    [
+     13928,
+     0,
+     ""
+    ],
+    [
+     250072,
+     1,
+     "Viande exclusive à Forever"
+    ],
+    [
+     12217,
+     1,
+     ""
+    ],
+    [
+     3824,
+     0,
+     ""
+    ],
+    [
+     20520,
+     0,
+     ""
+    ]
+   ]
+  },
+  {
+   "class": "Chaman",
+   "spec": "Restauration",
+   "role": "Soigneur",
+   "source": null,
+   "confidence": "guessing",
+   "picks": [
+    [
+     13511,
+     0,
+     ""
+    ],
+    [
+     274276,
+     1,
+     "Bonus seulement à Hyjal et aux Profondeurs des Saisons ; ailleurs (Onyxia), prends l'alternative."
+    ],
+    [
+     250333,
+     0,
+     ""
+    ],
+    [
+     250341,
+     0,
+     ""
+    ],
+    [
+     13447,
+     1,
+     ""
+    ],
+    [
+     13444,
+     0,
+     ""
+    ],
+    [
+     18253,
+     0,
+     ""
+    ],
+    [
+     250949,
+     1,
+     ""
+    ],
+    [
+     249870,
+     0,
+     ""
+    ],
+    [
+     238639,
+     1,
+     "Pas encore vue à l'HV"
+    ],
+    [
+     20748,
+     0,
+     "Pas encore vue à l'HV"
+    ],
+    [
+     20749,
+     1,
+     "Pas encore vue à l'HV"
+    ],
+    [
+     20520,
+     0,
+     ""
+    ]
+   ]
+  }
+ ],
+ "everyone": [
+  [
+   13457,
+   0,
+   "Onyxia : souffle de feu. Probable à chaque raid de 40."
+  ],
+  [
+   13513,
+   2,
+   "Résistances, combats magiques"
+  ],
+  [
+   5634,
+   2,
+   "Contre les étourdissements"
+  ],
+  [
+   3387,
+   2,
+   "Contre les dégâts physiques"
+  ],
+  [
+   13456,
+   2,
+   ""
+  ],
+  [
+   13458,
+   2,
+   ""
+  ],
+  [
+   13459,
+   2,
+   ""
+  ],
+  [
+   13461,
+   2,
+   ""
+  ],
+  [
+   13446,
+   0,
+   "Tout le monde en garde quelques-unes"
+  ]
+ ]
+}
