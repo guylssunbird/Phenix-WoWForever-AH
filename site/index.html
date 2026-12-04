@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@500;600&family=Cinzel:wght@600;700&display=swap" rel="stylesheet">
 <style>
-/* DA « pupitre de courtier », aux couleurs du phénix (logo de Greg) : braise sur fond brun-noir.
+/* DA heroic fantasy façon interface WoW, structure de pupitre de courtier, aux couleurs du phénix (logo de Greg) : braise sur fond brun-noir.
    Sobre, carré, dense. Le seul élément appuyé : le filet de feu sous l'en-tête.
    Tout est rangé dans une grille de panneaux à angles droits qui partagent leurs bords.
    La couleur ne remplit jamais de grandes surfaces : elle passe par les chiffres, les traits fins
@@ -221,6 +221,42 @@ table.x th{background:linear-gradient(180deg,#2c2019,#211814);box-shadow:inset 0
 .phases div[aria-current=true]{background:linear-gradient(180deg,rgba(255,122,28,.14),transparent)}
 .act,.conf{box-shadow:0 0 8px -3px currentColor}
 .demo{box-shadow:0 6px 18px rgba(0,0,0,.35)}
+
+/* Habillage heroic fantasy, à la manière des fenêtres du jeu :
+   cadres en bronze doré à double liseré et rivets d'angle, titres gravés en Cinzel,
+   titre de page en or métallique (le seul élément appuyé), boutons rouges cerclés d'or.
+   Les données restent en Barlow, lisibles et tabulaires. */
+:root{--gold-hi:#f6dc8c;--gold-mid:#c9a14a;--gold-lo:#6e4f1d;--frame:#8a6a2e;--fant:Cinzel,"Trajan Pro",Georgia,serif}
+body{background:
+  radial-gradient(ellipse 80% 460px at 50% -140px,rgba(255,122,28,.20),transparent 70%),
+  repeating-linear-gradient(45deg,rgba(255,255,255,.012) 0 2px,transparent 2px 7px),
+  linear-gradient(180deg,#1a110c 0,var(--bg) 520px) no-repeat,var(--bg)}
+.top{border-bottom:1px solid var(--gold-lo)}
+.brand b{font:700 21px var(--fant);letter-spacing:.04em;background:linear-gradient(180deg,var(--gold-hi),var(--gold-mid) 55%,#8c6526);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 1px 0 #000)}
+.brand img{border:1px solid var(--frame);box-shadow:0 0 0 1px #000,0 0 10px rgba(255,122,28,.5)}
+.tabs button{font:600 15px var(--fant);letter-spacing:.02em}
+.tabs button[aria-pressed=true]{color:var(--gold-hi)}
+h1{font:700 clamp(24px,2.6vw,34px)/1.15 var(--fant);letter-spacing:.01em;background:linear-gradient(180deg,#fff1c4,var(--gold-hi) 35%,var(--gold-mid) 65%,#8c6526);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 2px 0 rgba(0,0,0,.8)) drop-shadow(0 0 14px rgba(255,140,40,.18))}
+.panel,.kpis,.tstats{position:relative;border:1px solid var(--frame);box-shadow:0 0 0 1px #000,inset 0 0 0 1px #000,inset 0 0 0 2px rgba(201,161,74,.28),inset 0 1px 0 3px rgba(255,220,190,.03),0 12px 28px rgba(0,0,0,.5)}
+.panel::before,.panel::after,.kpis::before,.kpis::after,.tstats::before,.tstats::after{content:"";position:absolute;top:-5px;width:9px;height:9px;transform:rotate(45deg);background:linear-gradient(135deg,var(--gold-hi),var(--gold-lo));box-shadow:0 0 0 1px #000;z-index:1}
+.panel::before,.kpis::before,.tstats::before{left:-5px}
+.panel::after,.kpis::after,.tstats::after{right:-5px}
+.ph{background:linear-gradient(180deg,#3a2a1d,#241912 60%,#1d140f);border-bottom:1px solid var(--gold-lo);box-shadow:inset 0 1px 0 rgba(246,220,140,.16),0 1px 0 #000}
+.ph h2{font:700 15px var(--fant);letter-spacing:.03em;color:var(--gold-hi);text-shadow:0 1px 0 #000,0 0 8px rgba(255,170,60,.2)}
+.ph h2 small{font-family:var(--text);letter-spacing:0;color:var(--mute);text-shadow:none}
+.grp h3{font:700 15px var(--fant);color:var(--gold-hi);letter-spacing:.02em}
+.kpis div span,.tstats div > span{color:#bfa67a}
+.kpis div{border-right-color:rgba(201,161,74,.25)}
+.per{border:1px solid var(--frame);box-shadow:0 0 0 1px #000,0 2px 6px rgba(0,0,0,.5)}
+.per button{border-right-color:rgba(201,161,74,.25)}
+.per button[aria-pressed=true]{color:#fff2cf;background:linear-gradient(180deg,#9b1c12,#5e0e08);border-bottom-color:var(--gold-hi);box-shadow:inset 0 1px 0 rgba(255,200,150,.35),inset 0 -2px 4px rgba(0,0,0,.5);text-shadow:0 1px 0 #000}
+.more{color:#fff2cf;background:linear-gradient(180deg,#a01e13,#5e0e08);border:1px solid var(--gold-mid);box-shadow:0 0 0 1px #000,inset 0 1px 0 rgba(255,200,150,.35),0 3px 6px rgba(0,0,0,.5);text-shadow:0 1px 0 #000;font-family:var(--fant);font-weight:600}
+.more:hover{border-color:var(--gold-hi);filter:brightness(1.12)}
+table.x th{background:linear-gradient(180deg,#3a2a1d,#241912);border-bottom-color:var(--gold-lo);color:#bfa67a}
+.phases{border-color:rgba(201,161,74,.35)}
+.phases div[aria-current=true] b{color:var(--gold-hi)}
+.demo{border-color:var(--frame);border-left-color:var(--down);box-shadow:0 0 0 1px #000,0 6px 18px rgba(0,0,0,.35)}
+.notes{border-top-color:rgba(201,161,74,.25)}
 
 @media(max-width:900px){.grid3,.grid2,.tgrid{grid-template-columns:minmax(0,1fr)}.brand span{display:none}}
 @media(max-width:700px){
