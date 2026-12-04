@@ -112,6 +112,21 @@ table.x .nm{color:var(--ink);text-decoration:underline;text-decoration-color:var
 .evrow .why{display:block;font-size:13px;color:var(--mute);margin-top:2px}
 .evrow .nm{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media(max-width:600px){.phases{grid-template-columns:repeat(2,minmax(0,1fr))}.evrow{grid-template-columns:28px minmax(0,1fr)}.evrow .r{grid-column:2;flex-direction:row;align-items:center;justify-content:flex-start;flex-wrap:wrap;gap:8px}}
+.term-top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:18px 0 6px}
+.term-top input{flex:1 1 16em;font:16px Inter,sans-serif;padding:7px 9px;border:1px solid var(--line);border-radius:4px;background:var(--panel);color:var(--ink)}
+.tstats{display:flex;flex-wrap:wrap;gap:8px 26px;margin:14px 0 4px}
+#tab-terminal{padding-top:0}
+.tstats div{white-space:nowrap}
+.tstats div > span{display:block;font-size:12px;color:var(--mute)}
+.tstats div b{font-weight:600;font-variant-numeric:tabular-nums}
+.chart{width:100%;height:auto;display:block;margin-top:10px;border:1px solid var(--line);border-radius:4px;background:var(--panel)}
+.chart text{font:11px Inter,sans-serif;fill:var(--mute)}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-top:6px}
+.legend i{display:inline-block;width:14px;height:3px;vertical-align:middle;margin-right:6px}
+.tgrid{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:clamp(16px,2vw,28px);align-items:start}
+@media(max-width:820px){.tgrid{grid-template-columns:minmax(0,1fr)}}
+table.x tbody tr{cursor:pointer}
+table.x tbody tr:hover{background:var(--panel)}
 .more{margin:14px 0 0;font:600 13px Inter,sans-serif;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:4px;padding:8px 14px;cursor:pointer;min-height:36px}
 @media(max-width:820px){.cols2{grid-template-columns:minmax(0,1fr)}}
 
@@ -126,7 +141,7 @@ table.x .nm{color:var(--ink);text-decoration:underline;text-decoration-color:var
     <button data-tab="marche" aria-pressed="true">Marché</button>
     <button data-tab="conseils" aria-pressed="false">Conseils</button>
     <button data-tab="expert" aria-pressed="false">Expert</button>
-    <button disabled>Terminal <small>bientôt</small></button>
+    <button data-tab="terminal" aria-pressed="false">Terminal</button>
   </div>
   <div id="tab-marche">
   <h1 id="title">Hôtel des ventes</h1>
@@ -180,6 +195,22 @@ table.x .nm{color:var(--ink);text-decoration:underline;text-decoration-color:var
     <button class="more" id="xmore" hidden>Afficher 100 de plus</button>
     <p class="cap">Prix de marché : moyenne des 15 % d'unités les moins chères. Variation calculée seulement si l'objet a au moins 2 annonces aux deux relevés. Volume : annonces disparues sur 24 h, estimation haute. Courbe : prix de marché sur les 7 derniers jours. Ventes par jour : toute la région EU, Pricing data from <a class="gold" href="https://tradeskillmaster.com" target="_blank" rel="noopener">TradeSkillMaster</a>.</p>
   </div>
+</div></div>
+
+<div class="band" id="tab-terminal" hidden><div class="wrap">
+  <h1 id="tName">Terminal</h1>
+  <p class="meta" id="tMeta">Choisis un objet, ou clique une ligne dans l'onglet Expert.</p>
+  <div class="term-top">
+    <input id="tq" list="tlist" placeholder="Nom de l'objet" aria-label="Objet à afficher"><datalist id="tlist"></datalist>
+  </div>
+  <div class="tstats" id="tStats"></div>
+  <div class="tgrid">
+    <section><h2 class="sec">Cours <small>bougies de 4 h</small></h2><svg class="chart" id="tChart" viewBox="0 0 800 360" role="img" aria-label="Bougies de prix"></svg>
+      <div class="legend"><span><i style="background:var(--gold)"></i>Moyenne 7 bougies</span><span><i style="background:#8fb3d9"></i>Moyenne 25 bougies</span><span><i style="background:var(--line)"></i>Ventes estimées (barres)</span></div></section>
+    <section><h2 class="sec">Profondeur <small>annonces en cours</small></h2><svg class="chart" id="tDepth" viewBox="0 0 400 360" role="img" aria-label="Quantité cumulée par prix"></svg>
+      <p class="cap">Quantité cumulée disponible jusqu'à chaque prix. Une marche raide : beaucoup d'unités à ce prix, difficile de le dépasser.</p></section>
+  </div>
+  <p class="cap">Une bougie : prix de marché au début, plus haut, plus bas et à la fin de la tranche de 4 h. Elle est verte si le prix finit plus haut qu'il n'a commencé. L'historique ne remonte qu'au premier relevé (2 décembre).</p>
 </div></div>
 
 <div class="band" id="marcheLists"><div class="wrap cols">
@@ -387,7 +418,7 @@ function xRender() {
   const chg = x => `<span class="${cls(x)}">${pct(x)}</span>`;
   document.getElementById("xbody").innerHTML = rows.slice(0, xShown).map(r => {
     const it = {id: r[0], name: r[1], icon: r[2] ? (r[2].startsWith("http") ? r[2] : X.icon_base + r[2]) : null};
-    return `<tr><td><div class="obj">${icon(it)}${link(it)}</div></td>
+    return `<tr data-id="${r[0]}"><td><div class="obj">${icon(it)}${link(it)}</div></td>
       <td>${money(r[4])}</td><td>${money(r[5])}${r[13] ? `<span class="sub">TSM ${money(r[13])}</span>` : ""}</td>
       <td>${chg(r[8])}</td><td>${chg(r[9])}</td><td>${chg(r[10])}</td>
       <td>${spark(r[15])}</td>
@@ -399,19 +430,20 @@ function xRender() {
   more.hidden = rows.length <= xShown;
   more.textContent = `Afficher 100 de plus (${n(rows.length - xShown)} restants)`;
 }
-function loadExpert() {
+function loadExpert(cb) {
   if (X) return;
   X = {rows: []};
   fetch("expert.json", {cache: "no-store"})
     .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
     .then(e => {
       X = e;
-      document.getElementById("xcat").innerHTML += e.categories.map(([k, l]) => `<option value="${esc(k)}">${esc(l)}</option>`).join("");
+      document.getElementById("xcat").innerHTML = `<option value="">Toutes les catégories</option>` + e.categories.map(([k, l]) => `<option value="${esc(k)}">${esc(l)}</option>`).join("");
       const days = e.spark_at.length > 1 ? (e.spark_at[e.spark_at.length - 1] - e.spark_at[0]) / 3600 : 0;
       document.getElementById("xMeta").textContent = `${n(e.rows.length)} objets en vente, dernier relevé ${when(e.snapshot_at)}. ` +
         (days >= 1 ? `Courbes sur ${days >= 48 ? Math.round(days / 24) + " j" : Math.round(days) + " h"}.` : "") +
         (["1h", "24h", "7j"].filter(k => !e.refs[k]).length ? " Certaines variations restent vides tant que l'historique est trop court." : "");
       xRender();
+      if (cb) cb();
     })
     .catch(err => { X = null; document.getElementById("xMeta").textContent = "Impossible de charger le tableau (" + err.message + ")."; });
 }
@@ -421,15 +453,101 @@ function loadExpert() {
 });
 document.getElementById("xmore").addEventListener("click", () => { xShown += 100; xRender(); });
 
+// ----- Onglet Terminal -----
+const NS = "http://www.w3.org/2000/svg";
+function ma(vals, n) { return vals.map((_, i) => i + 1 < n ? null : vals.slice(i + 1 - n, i + 1).reduce((a, b) => a + b, 0) / n); }
+const shortGold = c => c >= 10000 ? (c / 10000).toLocaleString("fr-FR", {maximumFractionDigits: c >= 1e6 ? 0 : 1}) + " po" : c >= 100 ? Math.round(c / 100) + " pa" : c + " pc";
+function drawCandles(T) {
+  const svg = document.getElementById("tChart"), W = 800, H = 360, L = 8, R = 62, top = 12, ph = 240, vTop = 268, vh = 76;
+  const cs = T.candles;
+  if (!cs.length) { svg.innerHTML = `<text x="20" y="40">Pas encore de données.</text>`; return; }
+  const hi = Math.max(...cs.map(c => c[2])), lo = Math.min(...cs.map(c => c[3])), pad = (hi - lo) * 0.08 || hi * 0.02;
+  const y = v => top + (hi + pad - v) / ((hi + pad) - (lo - pad)) * ph;
+  const bw = (W - L - R) / cs.length, x = i => L + bw * i + bw / 2;
+  const vmax = Math.max(1, ...cs.map(c => c[6]));
+  let out = "";
+  for (let k = 0; k <= 4; k++) {
+    const v = lo - pad + ((hi + pad) - (lo - pad)) * k / 4, yy = y(v);
+    out += `<line x1="${L}" x2="${W - R}" y1="${yy}" y2="${yy}" stroke="var(--line)" stroke-dasharray="2 4"/><text x="${W - R + 6}" y="${yy + 4}">${shortGold(Math.round(v))}</text>`;
+  }
+  cs.forEach((c, i) => {
+    const up = c[4] >= c[1], col = up ? "var(--up)" : "var(--down)";
+    out += `<line x1="${x(i)}" x2="${x(i)}" y1="${y(c[2])}" y2="${y(c[3])}" stroke="${col}"/>`;
+    const y1 = y(Math.max(c[1], c[4])), h = Math.max(1.5, Math.abs(y(c[1]) - y(c[4])));
+    out += `<rect x="${x(i) - bw * 0.35}" y="${y1}" width="${Math.max(1.5, bw * 0.7)}" height="${h}" fill="${col}"><title>${new Date(c[0] * 1000).toLocaleString("fr-FR", {weekday: "short", hour: "2-digit", minute: "2-digit"})} : ouverture ${shortGold(c[1])}, haut ${shortGold(c[2])}, bas ${shortGold(c[3])}, clôture ${shortGold(c[4])}, ${c[6]} ventes estimées</title></rect>`;
+    const vhgt = c[6] / vmax * vh;
+    out += `<rect x="${x(i) - bw * 0.35}" y="${vTop + vh - vhgt}" width="${Math.max(1.5, bw * 0.7)}" height="${vhgt}" fill="var(--line)"/>`;
+  });
+  const closes = cs.map(c => c[4]);
+  [[7, "var(--gold)"], [25, "#8fb3d9"]].forEach(([n, col]) => {
+    const m = ma(closes, n), pts = m.map((v, i) => v == null ? null : `${x(i)},${y(v)}`).filter(Boolean);
+    if (pts.length > 1) out += `<polyline fill="none" stroke="${col}" stroke-width="1.8" points="${pts.join(" ")}"/>`;
+  });
+  out += `<text x="${W - R + 6}" y="${vTop + 10}">${vmax} u.</text>`;
+  const days = [...new Set(cs.map(c => new Date(c[0] * 1000).toDateString()))];
+  cs.forEach((c, i) => { const d = new Date(c[0] * 1000); if (i === 0 || d.toDateString() !== new Date(cs[i - 1][0] * 1000).toDateString()) out += `<text x="${x(i)}" y="${H - 4}">${d.toLocaleDateString("fr-FR", {day: "numeric", month: "short"})}</text>`; });
+  svg.innerHTML = out;
+}
+function drawDepth(T) {
+  const svg = document.getElementById("tDepth"), W = 400, H = 360, L = 52, R = 10, top = 12, B = 30;
+  const lv = T.depth;
+  if (!lv.length) { svg.innerHTML = `<text x="20" y="40">Aucune annonce.</text>`; return; }
+  let cum = 0; const pts = lv.map(([p, q]) => [p, cum += q]);
+  const p0 = pts[0][0], p1 = pts[pts.length - 1][0] || p0 + 1, qm = cum;
+  const x = p => L + (p - p0) / Math.max(1, p1 - p0) * (W - L - R), y = q => top + (1 - q / qm) * (H - top - B);
+  let d = `M${x(p0)},${y(0)}`;
+  pts.forEach(([p, q], i) => { d += ` L${x(p)},${y(i ? pts[i - 1][1] : 0)} L${x(p)},${y(q)}`; });
+  let out = `<path d="${d} L${x(p1)},${y(0)} Z" fill="color-mix(in srgb, var(--gold) 25%, transparent)" stroke="var(--gold)" stroke-width="1.5"/>`;
+  out += `<text x="4" y="${top + 10}">${n(qm)} u.</text><text x="${L}" y="${H - 8}">${shortGold(p0)}</text><text x="${W - R}" y="${H - 8}" text-anchor="end">${shortGold(p1)}</text>`;
+  svg.innerHTML = out;
+}
+function openTerminal(id) {
+  const r = X && X.rows ? X.rows.find(r => r[0] === id) : null;
+  tab("terminal");
+  history.replaceState(null, "", "#terminal-" + id);
+  document.getElementById("tName").textContent = r ? r[1] : "Objet n° " + id;
+  document.getElementById("tq").value = r ? r[1] : "";
+  fetch(`t/${id}.json`, {cache: "no-store"}).then(x => { if (!x.ok) throw new Error(x.status); return x.json(); }).then(T => {
+    const cs = T.candles, last = cs[cs.length - 1], first = cs[0];
+    document.getElementById("tMeta").innerHTML = r ? `${link({id, name: "Fiche Wowhead"})}` : "";
+    document.getElementById("tStats").innerHTML = last ? [
+      ["Prix de marché", money(last[4])], ["Depuis le début", `<span class="${cls(last[4] / first[1] - 1)}">${pct(last[4] / first[1] - 1)}</span>`],
+      ["Plus haut", money(Math.max(...cs.map(c => c[2])))], ["Plus bas", money(Math.min(...cs.map(c => c[3])))],
+      ["En vente", n(last[5]) + " u."], ["Ventes estimées 24 h", n(cs.filter(c => c[0] > last[0] - 86400).reduce((a, c) => a + c[6], 0)) + " u."]
+    ].map(([l, v]) => `<div><span>${l}</span><b>${v}</b></div>`).join("") : "";
+    drawCandles(T); drawDepth(T);
+  }).catch(e => { document.getElementById("tMeta").textContent = "Pas de données pour cet objet (" + e.message + ")."; });
+}
+function initTerminal(id) {
+  const go = () => {
+    document.getElementById("tlist").innerHTML = X.rows.map(r => `<option value="${esc(r[1])}">`).join("");
+    openTerminal(id || X.rows[0][0]);
+  };
+  if (X && X.rows && X.rows.length) go(); else { X = null; loadExpert(go); }
+}
+document.getElementById("tq").addEventListener("change", e => {
+  const r = X && X.rows.find(r => r[1].toLowerCase() === e.target.value.trim().toLowerCase());
+  if (r) openTerminal(r[0]);
+});
+document.getElementById("xbody").addEventListener("click", e => {
+  if (e.target.closest("a")) return;
+  const tr = e.target.closest("tr[data-id]");
+  if (tr) openTerminal(Number(tr.dataset.id));
+});
+
 function tab(name) {
   document.querySelectorAll("[data-tab]").forEach(b => b.setAttribute("aria-pressed", b.dataset.tab === name));
   document.getElementById("tab-marche").hidden = name !== "marche";
   document.getElementById("marcheLists").hidden = name !== "marche";
   document.getElementById("tab-conseils").hidden = name !== "conseils";
   document.getElementById("tab-expert").hidden = name !== "expert";
+  document.getElementById("tab-terminal").hidden = name !== "terminal";
   if (name === "expert") loadExpert();
 }
-document.querySelectorAll("[data-tab]").forEach(b => b.addEventListener("click", () => { tab(b.dataset.tab); history.replaceState(null, "", "#" + b.dataset.tab); }));
+document.querySelectorAll("[data-tab]").forEach(b => b.addEventListener("click", () => {
+  if (b.dataset.tab === "terminal") return initTerminal(null);
+  tab(b.dataset.tab); history.replaceState(null, "", "#" + b.dataset.tab);
+}));
 document.getElementById("budget").addEventListener("input", () => D && renderAdvice());
 
 function render(d) {
@@ -437,7 +555,9 @@ function render(d) {
   document.getElementById("demo").hidden = !d.demo;
   renderAdvice();
   renderEvents();
-  tab(["#conseils", "#expert"].includes(location.hash) ? location.hash.slice(1) : "marche");
+  const tm = location.hash.match(/^#terminal(?:-(\d+))?$/);
+  if (tm) initTerminal(tm[1] ? Number(tm[1]) : null);
+  else tab(["#conseils", "#expert"].includes(location.hash) ? location.hash.slice(1) : "marche");
   const keys = Object.keys(LABELS);
   const avail = keys.filter(k => d.periods[k] && d.periods[k].available);
   document.getElementById("per").innerHTML = keys.map(k =>

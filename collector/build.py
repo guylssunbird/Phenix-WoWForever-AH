@@ -195,6 +195,53 @@ def build_events(db, snap_now: int, t_now: int, ref_item, path: str) -> list:
     return out
 
 
+CANDLE_HOURS = 4
+DEPTH_LEVELS = 40
+
+
+def build_terminal(db, house: int, item_ids: list[int], out_dir: str) -> int:
+    """Un petit fichier par objet pour l'onglet Terminal : bougies 4 h, volume estimé, profondeur."""
+    os.makedirs(out_dir, exist_ok=True)
+    wanted = set(item_ids)
+    series: dict[int, list] = {i: [] for i in wanted}
+    for item_id, t, mkt, mn, qty in db.execute(
+            "SELECT st.item_id, s.taken_at, st.market_unit, st.min_unit, st.quantity FROM item_stats st "
+            "JOIN snapshots s ON s.id = st.snapshot_id WHERE s.house_id = ? ORDER BY s.taken_at", (house,)):
+        if item_id in wanted:
+            series[item_id].append((t, mkt, mn, qty))
+    gone: dict[int, dict] = {i: {} for i in wanted}
+    step = CANDLE_HOURS * 3600
+    for item_id, t, q in db.execute(
+            "SELECT g.item_id, s.taken_at, g.qty_gone FROM item_gone g JOIN snapshots s ON s.id = g.snapshot_id "
+            "WHERE s.house_id = ?", (house,)):
+        if item_id in wanted:
+            b = t // step * step
+            gone[item_id][b] = gone[item_id].get(b, 0) + q
+    depth: dict[int, dict] = {i: {} for i in wanted}
+    for item_id, price, qty in db.execute(
+            "SELECT item_id, unit_price, quantity FROM last_listings WHERE house_id = ?", (house,)):
+        if item_id in wanted:
+            depth[item_id][price] = depth[item_id].get(price, 0) + qty
+    for old in os.listdir(out_dir):
+        if old.endswith(".json"):
+            os.remove(os.path.join(out_dir, old))
+    for item_id in wanted:
+        candles = []
+        for t, mkt, mn, qty in series[item_id]:
+            b = t // step * step
+            if candles and candles[-1][0] == b:
+                c = candles[-1]
+                c[2], c[3], c[4], c[5] = max(c[2], mkt), min(c[3], mkt), mkt, qty
+            else:
+                candles.append([b, mkt, mkt, mkt, mkt, qty])
+        for c in candles:
+            c.append(gone[item_id].get(c[0], 0))
+        levels = sorted(depth[item_id].items())[:DEPTH_LEVELS]
+        with open(os.path.join(out_dir, f"{item_id}.json"), "w", encoding="utf-8") as f:
+            json.dump({"step": step, "candles": candles, "depth": levels}, f, separators=(",", ":"))
+    return len(wanted)
+
+
 EXPERT_REFS = (("1h", 3600, 1800), ("24h", 24 * 3600, 3 * 3600), ("7j", 7 * 24 * 3600, 24 * 3600))
 SPARK_POINTS = 28
 ICON_BASE = "https://render.worldofwarcraft.com/"
@@ -464,6 +511,10 @@ def main() -> None:
     os.makedirs(os.path.dirname(a.out) or ".", exist_ok=True)
     with open(os.path.join(os.path.dirname(a.out) or ".", "expert.json"), "w", encoding="utf-8") as f:
         json.dump(expert, f, ensure_ascii=False, separators=(",", ":"))
+    db = store.connect(a.db)
+    house = a.house or db.execute("SELECT house_id FROM snapshots ORDER BY taken_at DESC LIMIT 1").fetchone()[0]
+    n = build_terminal(db, house, [r[0] for r in expert["rows"]], os.path.join(os.path.dirname(a.out) or ".", "t"))
+    print(f"Terminal : {n} fichiers.")
     with open(a.out, "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, indent=1)
     print(f"{a.out} écrit.")
