@@ -217,6 +217,7 @@ def build_crafts(db, snap_now: int, path: str) -> dict:
         spd = {}
     names = {r[0]: r[1] for r in db.execute("SELECT item_id, name FROM items")}
     icons = {r[0]: r[1] for r in db.execute("SELECT item_id, icon FROM items")}
+    quals = {r[0]: r[1] for r in db.execute("SELECT item_id, quality FROM items")}
     by_product: dict[int, list] = {}
     for recs in profs.values():
         for r in recs:
@@ -284,7 +285,7 @@ def build_crafts(db, snap_now: int, path: str) -> dict:
         out[prof] = rows
     order = [p for p in GREG_PROFESSIONS if p in out] + [p for p in out if p not in GREG_PROFESSIONS]
     return {"professions": order, "mine": list(GREG_PROFESSIONS), "crafts": out,
-            "items": {str(i): [names.get(i) or f"Objet n° {i}", icons.get(i)] for i in sorted(used)}}
+            "items": {str(i): [names.get(i) or f"Objet n° {i}", icons.get(i), quals.get(i)] for i in sorted(used)}}
 
 
 CANDLE_HOURS = 4
@@ -399,7 +400,7 @@ def build_expert(db, house: int, snap_now: int, t_now: int, meta: dict, eligible
                      m.get("category"), min_unit, market, qty, listings,
                      change(item_id, "1h"), change(item_id, "24h"), change(item_id, "7j"),
                      g[0] or 0, g[1] or 0, tsm.get(item_id), round(spd[item_id], 1) if spd.get(item_id) else None,
-                     spark[item_id]])
+                     spark[item_id], m.get("quality")])
     rows.sort(key=lambda r: -(r[11] or 0))
     return {
         "snapshot_at": t_now,
@@ -407,7 +408,7 @@ def build_expert(db, house: int, snap_now: int, t_now: int, meta: dict, eligible
         "refs": {k: v[1] for k, v in refs.items()},
         "spark_at": [s[1] for s in snaps],
         "columns": ["id", "name", "icon", "category", "min", "market", "quantity", "listings",
-                    "ch1h", "ch24h", "ch7j", "gone_copper_24h", "gone_qty_24h", "tsm_market", "tsm_sold_per_day", "spark"],
+                    "ch1h", "ch24h", "ch7j", "gone_copper_24h", "gone_qty_24h", "tsm_market", "tsm_sold_per_day", "spark", "quality"],
         "categories": [[k, label] for k, label in CATEGORIES],
         "rows": rows,
     }
@@ -429,9 +430,9 @@ def build(db_path: str, house_id: int | None, overrides_path: str) -> dict:
 
     overrides = load_overrides(overrides_path)
     meta = {}
-    for item_id, name, cls, sub, icon, found in db.execute(
-            "SELECT item_id, name, class_id, subclass_id, icon, found FROM items"):
-        meta[item_id] = {"name": name, "category": category_for(cls, sub), "icon": icon}
+    for item_id, name, cls, sub, icon, found, quality in db.execute(
+            "SELECT item_id, name, class_id, subclass_id, icon, found, quality FROM items"):
+        meta[item_id] = {"name": name, "category": category_for(cls, sub), "icon": icon, "quality": quality}
     for item_id, o in overrides.items():
         meta.setdefault(item_id, {"name": None, "category": None, "icon": None}).update(
             {k: v for k, v in o.items() if v})
@@ -587,7 +588,8 @@ def build(db_path: str, house_id: int | None, overrides_path: str) -> dict:
         "events": events,
         "_crafts": crafts,
         "items": {str(i): {"name": meta.get(i, {}).get("name") or f"Objet n° {i}",
-                           "icon": meta.get(i, {}).get("icon")} for i in sorted(used)},
+                           "icon": meta.get(i, {}).get("icon"),
+                           "q": meta.get(i, {}).get("quality")} for i in sorted(used)},
         "notes": notes,
         "_expert": expert,
     }
