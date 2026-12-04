@@ -110,7 +110,7 @@ table.x .nm{color:var(--ink);text-decoration:underline;text-decoration-color:var
 .evrow{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:start;padding:10px 0;border-bottom:1px dashed var(--line)}
 .evrow .r{text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:4px}
 .evrow .why{display:block;font-size:13px;color:var(--mute);margin-top:2px}
-.evrow .nm{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.adv .nm,.evrow .nm{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media(max-width:600px){.phases{grid-template-columns:repeat(2,minmax(0,1fr))}.evrow{grid-template-columns:28px minmax(0,1fr)}.evrow .r{grid-column:2;flex-direction:row;align-items:center;justify-content:flex-start;flex-wrap:wrap;gap:8px}}
 .term-top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:18px 0 6px}
 .term-top input{flex:1 1 16em;font:16px Inter,sans-serif;padding:7px 9px;border:1px solid var(--line);border-radius:4px;background:var(--panel);color:var(--ink)}
@@ -355,23 +355,44 @@ function renderEvents() {
   }).join("");
 }
 
-// ----- Crafts rentables -----
+// ----- Crafts rentables (crafts.json) -----
+let C = null, cProf = null, cLiquid = true, cShown = 30;
 function craftRow(c) {
-  const it = item(c);
-  const comp = c.reagents.map(([id, q]) => `${q} × ${esc((D.items[id] || {}).name || "Objet n° " + id)}`).join(", ");
-  const label = c.recipe ? {...it, name: c.recipe} : it;
-  return `<li class="evrow craft">${icon(it)}<span>${link(label)}<span class="why">Coût ${money(c.cost)}, vente ${money(c.sell)}${c.sold_per_day != null ? `, ${n(c.sold_per_day)} ventes/j en EU` : ""}${c.cooldown_h ? `, recharge ${c.cooldown_h} h` : ""}.</span><span class="comp">${comp}</span></span>
-    <span class="r" style="text-align:right"><span class="money ${c.profit >= 0 ? "up" : "down"}">${c.profit >= 0 ? "+" : "−"}${money(Math.abs(c.profit))}</span><span class="why">${pct(c.margin)}</span></span></li>`;
+  const [nm, ic] = C.items[c.id] || ["Objet n° " + c.id, null];
+  const it = {id: c.id, name: (c.cooldown_h ? `Transmutation : ${(C.items[c.reagents[0][0]] || [])[0]} → ` : "") + nm + (c.yield > 1 ? ` (×${c.yield})` : ""), icon: ic};
+  const comp = c.reagents.map(([id, q, , src]) => `${q} × ${esc((C.items[id] || [])[0] || "Objet n° " + id)}${src && src !== "HV" ? ` (${src})` : ""}`).join(", ");
+  const tags = [c.cooldown_h ? `recharge ${c.cooldown_h} h` : "", c.rare ? "recette sans doute rare (objet bleu ou violet)" : ""].filter(Boolean).join(", ");
+  return `<li class="evrow craft">${icon(it)}<span>${link(it)}<span class="why">Coût ${money(c.cost)}, vente ${money(c.sell)}, ${c.sold_per_day != null ? n(c.sold_per_day) + " ventes/j en EU" : "ventes inconnues"}, ${n(c.on_sale)} en vente${tags ? ", " + tags : ""}.</span><span class="comp">${comp}</span></span>
+    <span class="r"><span class="money ${c.profit >= 0 ? "up" : "down"}">${c.profit >= 0 ? "+" : "−"}${money(Math.abs(c.profit))}</span><span class="why">${pct(c.margin)}</span></span></li>`;
+}
+function drawCrafts() {
+  const el = document.getElementById("craftList");
+  const rows = C.crafts[cProf] || [];
+  const ok = c => c.profit > 0 && c.margin >= 0.05 && (!cLiquid || (c.sold_per_day || 0) >= 1);
+  const good = rows.filter(ok), rest = rows.filter(c => !ok(c));
+  document.querySelectorAll("#craftProfs button").forEach(b => b.setAttribute("aria-pressed", b.dataset.p === cProf));
+  el.innerHTML = `<p class="cap">${n(good.length)} recettes rentables sur ${n(rows.length)} dont les prix sont connus.</p>
+    <ol>${good.slice(0, cShown).map(craftRow).join("") || `<div class="empty">Aucune recette ne rapporte au moins 5 % en ce moment.</div>`}</ol>
+    ${good.length > cShown ? `<button class="more" id="craftMore">Afficher 30 de plus</button>` : ""}
+    ${rest.length ? `<details class="more-crafts"><summary>${n(rest.length)} recettes peu rentables, à perte ou qui se vendent mal</summary><ol>${rest.slice(0, 150).map(craftRow).join("")}</ol></details>` : ""}`;
+  const m = document.getElementById("craftMore");
+  if (m) m.addEventListener("click", () => { cShown += 30; drawCrafts(); });
 }
 function renderCrafts() {
-  const cs = D.crafts || [];
   const el = document.getElementById("crafts");
-  if (!cs.length) { el.innerHTML = ""; return; }
-  const good = cs.filter(c => c.profit > 0 && c.margin >= 0.05), rest = cs.filter(c => !good.includes(c));
-  el.innerHTML = `<h2 class="sec">Crafts d'alchimie rentables</h2>
-    <p class="cap">Composants achetés au prix de l'HV, produit revendu au prix de l'HV, commission de 5 % déduite. Recalculé à chaque relevé. Recettes reprises de Classic : vérifie en jeu que tu as la recette et qu'elle n'a pas changé. Les transmutations ont un temps de recharge, et elles le partagent peut-être entre elles (non vérifié sur Forever).</p>
-    <ol>${good.map(craftRow).join("") || `<div class="empty">Aucun craft ne rapporte au moins 5 % en ce moment.</div>`}</ol>
-    ${rest.length ? `<details class="more-crafts"><summary>${rest.length} crafts peu ou pas rentables en ce moment</summary><ol>${rest.map(craftRow).join("")}</ol></details>` : ""}`;
+  fetch("crafts.json", {cache: "no-store"}).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(d => {
+    if (!d.professions) return;
+    C = d; cProf = d.professions[0];
+    const lab = p => p.charAt(0).toUpperCase() + p.slice(1);
+    el.innerHTML = `<h2 class="sec">Crafts rentables</h2>
+      <p class="cap">Composants au moins cher entre l'HV, le vendeur et leur propre fabrication. Produit revendu au prix de l'HV, commission de 5 % déduite. Recalculé à chaque relevé. Recettes de Forever relevées sur 60.tools. Les ventes par jour couvrent toute l'EU (TSM).</p>
+      <div class="per" id="craftProfs">${d.professions.map(p => `<button data-p="${esc(p)}">${esc(lab(p))}${d.mine.includes(p) ? " ★" : ""}</button>`).join("")}</div>
+      <label class="budget"><input type="checkbox" id="craftLiquid" checked style="width:auto"> Seulement ce qui se vend au moins une fois par jour</label>
+      <div id="craftList"></div>`;
+    document.querySelectorAll("#craftProfs button").forEach(b => b.addEventListener("click", () => { cProf = b.dataset.p; cShown = 30; drawCrafts(); }));
+    document.getElementById("craftLiquid").addEventListener("change", e => { cLiquid = e.target.checked; cShown = 30; drawCrafts(); });
+    drawCrafts();
+  }).catch(() => { el.innerHTML = ""; });
 }
 
 function renderAdvice() {

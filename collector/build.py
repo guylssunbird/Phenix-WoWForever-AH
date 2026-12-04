@@ -195,39 +195,96 @@ def build_events(db, snap_now: int, t_now: int, ref_item, path: str) -> list:
     return out
 
 
-def build_crafts(db, snap_now: int, ref_item, path: str) -> list:
-    """Rentabilité des recettes (data/recipes.json) au prix de l'HV du dernier relevé."""
+GREG_PROFESSIONS = ("alchimie", "ingénierie")
+
+
+def build_crafts(db, snap_now: int, path: str) -> dict:
+    """Rentabilité de toutes les recettes (data/recipes.json) au prix de l'HV du dernier relevé.
+
+    Coût d'un composant : le moins cher entre l'HV, le vendeur et sa propre fabrication."""
     try:
         with open(path, encoding="utf-8") as f:
-            recipes = json.load(f).get("alchimie", [])
+            data = json.load(f)
     except (OSError, ValueError):
-        return []
-    price = {r[0]: r[1] for r in db.execute(
-        "SELECT item_id, market_unit FROM item_stats WHERE snapshot_id = ?", (snap_now,))}
-    qty_on = {r[0]: r[1] for r in db.execute(
-        "SELECT item_id, quantity FROM item_stats WHERE snapshot_id = ?", (snap_now,))}
+        return {}
+    vendor = {int(k): v for k, v in data.get("vendor_prices", {}).items()}
+    profs = {k: v for k, v in data.items() if isinstance(v, list)}
+    hv = {r[0]: r[1:] for r in db.execute(
+        "SELECT item_id, market_unit, quantity FROM item_stats WHERE snapshot_id = ?", (snap_now,))}
     try:
         spd = {r[0]: r[1] for r in db.execute("SELECT item_id, sold_per_day FROM tsm_region")}
     except Exception:
         spd = {}
-    out = []
-    for r in recipes:
-        prod = r["product"]
-        if prod not in price:
-            continue
-        missing = [i for i, _ in r["reagents"] if i not in price]
-        if missing:
-            continue
-        cost = sum(price[i] * q for i, q in r["reagents"])
-        sell = price[prod] * r.get("yield", 1)
-        net = sell * (1 - AH_CUT)
-        out.append(ref_item(prod, recipe=r.get("name"), cost=round(cost), sell=round(sell),
-                            profit=round(net - cost), margin=round((net - cost) / cost, 3) if cost else None,
-                            sold_per_day=round(spd[prod], 1) if spd.get(prod) else None,
-                            on_sale=qty_on.get(prod, 0), cooldown_h=r.get("cooldown_h"),
-                            reagents=[[ref_item(i)["id"], q, price[i]] for i, q in r["reagents"]]))
-    out.sort(key=lambda c: -c["profit"])
-    return out
+    names = {r[0]: r[1] for r in db.execute("SELECT item_id, name FROM items")}
+    icons = {r[0]: r[1] for r in db.execute("SELECT item_id, icon FROM items")}
+    by_product: dict[int, list] = {}
+    for recs in profs.values():
+        for r in recs:
+            by_product.setdefault(r["product"], []).append(r)
+
+    memo: dict[int, tuple] = {}
+
+    def unit_cost(item_id: int, depth: int = 0):
+        """(coût en cuivre, source) ou (None, None)."""
+        if item_id in memo:
+            return memo[item_id]
+        best = (None, None)
+        if item_id in vendor:
+            best = (vendor[item_id], "vendeur")
+        if item_id in hv and hv[item_id][0] and (best[0] is None or hv[item_id][0] < best[0]):
+            best = (hv[item_id][0], "HV")
+        if depth < 3:
+            memo[item_id] = best      # évite les boucles (transmutations)
+            for r in by_product.get(item_id, []):
+                if r.get("cooldown_h"):
+                    continue          # une transmutation ne sert pas de fournisseur : recharge limitée
+                c = recipe_cost(r, depth + 1)
+                if c is not None:
+                    c /= r.get("yield", 1)
+                    if best[0] is None or c < best[0]:
+                        best = (c, "fabriqué")
+        memo[item_id] = best
+        return best
+
+    def recipe_cost(r, depth=0):
+        total = 0
+        for i, q in r["reagents"]:
+            c, _ = unit_cost(i, depth)
+            if c is None:
+                return None
+            total += c * q
+        return total
+
+    out = {}
+    used = set()
+    for prof, recs in profs.items():
+        rows = []
+        for r in recs:
+            prod = r["product"]
+            if prod not in hv:
+                continue
+            cost = recipe_cost(r)
+            if cost is None:
+                continue
+            y = r.get("yield", 1)
+            sell = hv[prod][0] * y
+            net = sell * (1 - AH_CUT)
+            regs = []
+            for i, q in r["reagents"]:
+                c, src = unit_cost(i)
+                regs.append([i, q, round(c), src])
+                used.add(i)
+            used.add(prod)
+            rows.append({"id": prod, "skill": r.get("skill"), "yield": y, "cost": round(cost), "sell": round(sell),
+                         "profit": round(net - cost), "margin": round((net - cost) / cost, 3) if cost else None,
+                         "sold_per_day": round(spd[prod], 1) if spd.get(prod) else None,
+                         "on_sale": hv[prod][1], "cooldown_h": r.get("cooldown_h"),
+                         "rare": (r.get("quality") or 0) >= 3, "reagents": regs})
+        rows.sort(key=lambda c: -c["profit"])
+        out[prof] = rows
+    order = [p for p in GREG_PROFESSIONS if p in out] + [p for p in out if p not in GREG_PROFESSIONS]
+    return {"professions": order, "mine": list(GREG_PROFESSIONS), "crafts": out,
+            "items": {str(i): [names.get(i) or f"Objet n° {i}", icons.get(i)] for i in sorted(used)}}
 
 
 CANDLE_HOURS = 4
@@ -507,7 +564,7 @@ def build(db_path: str, house_id: int | None, overrides_path: str) -> dict:
 
     advice = build_advice(db, house, snap_now, ref_item)
     expert = build_expert(db, house, snap_now, t_now, meta, eligible)
-    crafts = build_crafts(db, snap_now, ref_item, os.path.join(os.path.dirname(overrides_path) or ".", "recipes.json"))
+    crafts = build_crafts(db, snap_now, os.path.join(os.path.dirname(overrides_path) or ".", "recipes.json"))
     events = build_events(db, snap_now, t_now, ref_item, os.path.join(os.path.dirname(overrides_path) or ".", "events.json"))
 
     notes = ["Volumes et « plus échangés » sont des estimations : annonces disparues entre deux relevés, "
@@ -528,7 +585,7 @@ def build(db_path: str, house_id: int | None, overrides_path: str) -> dict:
         "periods": periods,
         "advice": advice,
         "events": events,
-        "crafts": crafts,
+        "_crafts": crafts,
         "items": {str(i): {"name": meta.get(i, {}).get("name") or f"Objet n° {i}",
                            "icon": meta.get(i, {}).get("icon")} for i in sorted(used)},
         "notes": notes,
@@ -545,9 +602,12 @@ def main() -> None:
     a = ap.parse_args()
     data = build(a.db, a.house, a.overrides)
     expert = data.pop("_expert")
+    crafts = data.pop("_crafts")
     os.makedirs(os.path.dirname(a.out) or ".", exist_ok=True)
     with open(os.path.join(os.path.dirname(a.out) or ".", "expert.json"), "w", encoding="utf-8") as f:
         json.dump(expert, f, ensure_ascii=False, separators=(",", ":"))
+    with open(os.path.join(os.path.dirname(a.out) or ".", "crafts.json"), "w", encoding="utf-8") as f:
+        json.dump(crafts, f, ensure_ascii=False, separators=(",", ":"))
     db = store.connect(a.db)
     house = a.house or db.execute("SELECT house_id FROM snapshots ORDER BY taken_at DESC LIMIT 1").fetchone()[0]
     n = build_terminal(db, house, [r[0] for r in expert["rows"]], os.path.join(os.path.dirname(a.out) or ".", "t"))
