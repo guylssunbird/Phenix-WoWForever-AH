@@ -158,6 +158,30 @@ input[type=checkbox]{accent-color:var(--ember);width:16px;height:16px}
 .craftbar .budget{margin:0}
 details.more-crafts summary{cursor:pointer;color:var(--mute);font-size:14px;margin-top:12px}
 
+/* Consos */
+.cnav{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+.cnav .per button{min-width:4.5em}
+.chip{font:500 12px var(--cond);padding:1px 6px;border:1px solid var(--line2);color:var(--mute);white-space:nowrap;margin-left:6px;vertical-align:1px}
+.chip.fv{color:var(--ember);border-color:#6b3a1c}
+.chip.alt{color:var(--ink)}
+.chip.nah{color:var(--down);border-color:#5a2026}
+.cgrp{margin-top:12px}
+.cgrp:first-child{margin-top:0}
+.cgrp h3{font-size:14px;color:#d9bf85;margin:0 0 2px}
+.crow{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:10px;align-items:start;padding:8px 0}
+.crow .nm{white-space:normal}
+.crow .r{text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:2px}
+.crow.alt{opacity:.86}
+.basket{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 16px;align-items:baseline;border-top:1px solid var(--line2);margin-top:12px;padding-top:10px;font-size:14px}
+.cfil{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin-bottom:10px}
+table.x.cx tbody tr{cursor:default}
+table.x.cx td.eff{white-space:normal;text-align:left;color:var(--mute);font-size:13px;min-width:16em}
+table.x.cx td.who{white-space:normal;text-align:left;font-size:13px;min-width:12em}
+table.x.cx th.l{text-align:left}
+.cnotes{margin:0;padding-left:16px;font-size:13px;color:var(--mute)}
+.cnotes li{display:list-item;border:0;padding:1px 0}
+@media(max-width:700px){.crow{grid-template-columns:22px minmax(0,1fr)}.crow .r{grid-column:2;flex-direction:row;align-items:center;gap:8px;flex-wrap:wrap}}
+
 /* Expert */
 .xtools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .xtools input{flex:1 1 14em}
@@ -348,6 +372,7 @@ h1{background:linear-gradient(180deg,#e9d6a0,#c8a660 60%,#9a7a3e);-webkit-backgr
   <nav class="tabs" aria-label="Onglets">
     <button data-tab="marche" aria-pressed="true">Marché</button>
     <button data-tab="conseils" aria-pressed="false">Conseils</button>
+    <button data-tab="consos" aria-pressed="false">Consos</button>
     <button data-tab="expert" aria-pressed="false">Expert</button>
     <button data-tab="terminal" aria-pressed="false">Terminal</button>
   </nav>
@@ -396,6 +421,13 @@ h1{background:linear-gradient(180deg,#e9d6a0,#c8a660 60%,#9a7a3e);-webkit-backgr
       </section>
     </div>
     <p class="cap credit" id="advCredit">Pricing data from <a href="https://tradeskillmaster.com" target="_blank" rel="noopener">TradeSkillMaster</a> (valeurs de marché et ventes par jour), croisées avec nos relevés de l'hôtel des ventes.</p>
+  </div>
+
+  <div id="tab-consos" hidden>
+    <div class="pagehead"><div><h1>Consommables de raid</h1><p class="meta" id="cMeta">Chargement…</p></div></div>
+    <div class="cnav"><div class="per" id="cClasses"></div><div class="per" id="cSpecs" hidden></div></div>
+    <div id="cBody"></div>
+    <p class="cap credit">Effets et noms : <a href="https://www.wowhead.com/forever" target="_blank" rel="noopener">Wowhead Forever</a>. Choix par spé : guides de raid Method et Wowhead Forever (novembre 2026). Pricing data from <a href="https://tradeskillmaster.com" target="_blank" rel="noopener">TradeSkillMaster</a> (prix habituel et ventes par jour).</p>
   </div>
 
   <div id="tab-expert" hidden>
@@ -599,6 +631,112 @@ function renderEvents() {
           <span class="r"><span class="act ${esc(it.action)}">${esc(it.action)}</span>${it.action === "garder" ? "" : `<span class="why">${it.action === "vendre" ? "pas sous" : "au plus"}</span>`}${money(it.limit)}</span></li>`).join("")}</ol></div>`).join("")}
     </div></section>`;
   }).join("");
+}
+
+// ----- Consos de raid par classe et par spé (consos.json) -----
+let K = null, kClass = null, kSpec = 0, kRole = "", kForever = false;
+const KROLES = ["Tank", "Soigneur", "DPS mêlée", "DPS distance", "Lanceur"];
+const KPICK = ["", "Alternative", "Situationnel"];
+const slug = s => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+function kItem(id) { const it = K.items[id] || {name: "Objet n° " + id}; return {...it, id}; }
+function kPrice(it) {
+  if (it.price == null) return `<span class="chip nah" title="Aucune annonce au dernier relevé">Pas à l'HV</span>`;
+  return `${money(it.price)}<span class="why">${it.spd != null ? n(it.spd) + " ventes/j" : ""}${it.habit ? `${it.spd != null ? ", " : ""}habituel ${money(it.habit)}` : ""}</span>`;
+}
+function kRow([id, kind, note]) {
+  const it = kItem(id);
+  return `<li class="crow${kind ? " alt" : ""}">${icon(it)}<span>${link(it)}${it.forever ? `<span class="chip fv" title="Objet ajouté par Forever">Forever</span>` : ""}${kind ? `<span class="chip alt">${KPICK[kind]}</span>` : ""}
+    <span class="why">${esc(it.effect || "")}${note ? ` <b>${esc(note)}</b>` : ""}</span></span><span class="r">${kPrice(it)}</span></li>`;
+}
+function kGroups(picks) {
+  return K.categories.map(([c, lab]) => {
+    const rows = picks.filter(p => (K.items[p[0]] || {}).cat === c).sort((a, b) => a[1] - b[1]);
+    return rows.length ? `<div class="cgrp grp"><h3>${esc(lab)}</h3><ol>${rows.map(kRow).join("")}</ol></div>` : "";
+  }).join("");
+}
+function kSpecView(cls) {
+  const specs = K.specs.filter(s => s.class === cls);
+  const sp = specs[kSpec] || specs[0];
+  const main = sp.picks.filter(p => p[1] === 0 && K.items[p[0]].cat !== "autre");
+  // Une catégorie = un exemplaire : premier choix principal disponible de chaque catégorie, élixirs tous comptés.
+  const basket = [], missing = [];
+  for (const [c] of K.categories) {
+    const rows = main.filter(p => K.items[p[0]].cat === c);
+    const take = c === "elixir" ? rows : rows.slice(0, 1);
+    for (const p of take) (K.items[p[0]].price != null ? basket : missing).push(p[0]);
+  }
+  const total = basket.reduce((a, id) => a + K.items[id].price, 0);
+  const src = sp.source ? `<a class="gold" href="${esc(sp.source)}" target="_blank" rel="noopener">Guide de raid</a>` : "Pas de guide de raid pour cette spé";
+  return `<section class="panel"><div class="ph"><h2>${esc(sp.class)} ${esc(sp.spec)} <small>${esc(sp.role)}</small></h2>
+      <p class="cap">${src} <span class="conf ${esc(sp.confidence)}">${sp.confidence === "likely" ? "Probable" : "Pari : liste adaptée d'une spé proche"}</span></p></div>
+    <div class="pb">${kGroups(sp.picks)}
+      <div class="basket"><span>Panier d'une soirée : un exemplaire de chaque choix principal (flacon, élixirs, potion, nourriture, arme)${missing.length ? `, sans ${missing.length} objet${missing.length > 1 ? "s" : ""} absent${missing.length > 1 ? "s" : ""} de l'HV` : ""}.</span>${money(total)}</div></div></section>
+    <section class="panel"><div class="ph"><h2>Pour tout le raid</h2><p class="cap">Selon les boss</p></div><div class="pb"><ol>${K.everyone.map(kRow).join("")}</ol></div></section>`;
+}
+function kSummary() {
+  const uses = {};
+  const add = (id, who, kind) => { (uses[id] = uses[id] || {main: [], alt: []})[kind ? "alt" : "main"].push(who); };
+  K.specs.forEach(s => { if (!kRole || s.role === kRole) s.picks.forEach(([id, k]) => add(id, s, k)); });
+  if (!kRole) K.everyone.forEach(([id, k]) => add(id, {class: "Tout le raid", spec: "", role: ""}, k));
+  const ids = Object.keys(uses).map(Number).filter(id => !kForever || K.items[id].forever);
+  const nOnAh = ids.filter(id => K.items[id].price != null).length;
+  const who = u => {
+    const byCls = {};
+    u.forEach(s => (byCls[s.class] = byCls[s.class] || []).push(s.spec));
+    return Object.entries(byCls).map(([c, sp]) => {
+      const all = K.specs.filter(s => s.class === c).length;
+      return c + (sp[0] && sp.length < all ? ` (${sp.join(", ")})` : "");
+    }).join(", ");
+  };
+  const body = K.categories.map(([c, lab]) => {
+    const rows = ids.filter(id => K.items[id].cat === c).sort((a, b) => uses[b].main.length - uses[a].main.length || uses[b].alt.length - uses[a].alt.length);
+    if (!rows.length) return "";
+    return `<section class="panel"><div class="ph"><h2>${esc(lab)} <small>${rows.length}</small></h2></div><div class="pb"><div class="xscroll"><table class="x cx">
+      <thead><tr><th class="l">Objet</th><th class="l">Effet</th><th class="l">Choix principal de</th><th>Spés</th><th>Prix HV</th><th>Habituel</th><th>Ventes/j</th></tr></thead><tbody>
+      ${rows.map(id => { const it = kItem(id), u = uses[id];
+        return `<tr><td><span class="obj">${icon(it)}${link(it)}</span>${it.forever ? `<span class="chip fv">Forever</span>` : ""}</td><td class="eff">${esc(it.effect)}</td>
+        <td class="who">${u.main.length ? esc(who(u.main)) : `<span class="why">Alternative seulement${u.alt.length ? " : " + esc(who(u.alt)) : ""}</span>`}</td>
+        <td>${u.main.length}${u.alt.length ? `<span class="sub">+${u.alt.length} alt.</span>` : ""}</td>
+        <td>${it.price != null ? money(it.price) : `<span class="chip nah">Pas à l'HV</span>`}</td><td>${it.habit ? money(it.habit) : "–"}</td><td>${it.spd != null ? n(it.spd) : "–"}</td></tr>`; }).join("")}
+      </tbody></table></div></div></section>`;
+  }).join("");
+  return `<section class="panel"><div class="ph"><h2>À savoir sur Forever</h2></div><div class="pb"><ul class="cnotes">${K.notes.map(t => `<li>${esc(t)}</li>`).join("")}
+      <li>« Pas à l'HV » : aucune annonce au dernier relevé. Objet pas encore sorti, lié quand ramassé, ou simplement en rupture.</li></ul></div></section>
+    <section class="panel"><div class="ph"><h2>Tous les consommables</h2><p class="cap">${n(ids.length)} objets, dont ${n(nOnAh)} en vente au dernier relevé</p></div><div class="pb">
+      <div class="cfil"><div class="per" id="cRoles">${["", ...KROLES].map(r => `<button data-r="${esc(r)}" aria-pressed="${r === kRole}">${r || "Tous les rôles"}</button>`).join("")}</div>
+      <label class="budget"><input type="checkbox" id="cFv" ${kForever ? "checked" : ""}> Seulement les objets de Forever</label></div>
+      <p class="cap">Triés par nombre de spés qui en font un choix principal. Prix HV : moyenne des 15 % d'unités les moins chères au dernier relevé.</p></div></section>${body}`;
+}
+function drawConsos() {
+  const classes = [...new Set(K.specs.map(s => s.class))];
+  document.getElementById("cClasses").innerHTML = ["", ...classes].map(c => `<button data-c="${esc(c)}" aria-pressed="${(kClass || "") === c}">${c || "Résumé"}</button>`).join("");
+  const sb = document.getElementById("cSpecs");
+  sb.hidden = !kClass;
+  if (kClass) sb.innerHTML = K.specs.filter(s => s.class === kClass).map((s, i) => `<button data-s="${i}" aria-pressed="${i === kSpec}">${esc(s.spec)}</button>`).join("");
+  document.getElementById("cBody").innerHTML = kClass ? kSpecView(kClass) : kSummary();
+  document.querySelectorAll("#cClasses button").forEach(b => b.addEventListener("click", () => { kClass = b.dataset.c || null; kSpec = 0; kNav(); }));
+  document.querySelectorAll("#cSpecs button").forEach(b => b.addEventListener("click", () => { kSpec = Number(b.dataset.s); kNav(); }));
+  document.querySelectorAll("#cRoles button").forEach(b => b.addEventListener("click", () => { kRole = b.dataset.r; drawConsos(); }));
+  const fv = document.getElementById("cFv");
+  if (fv) fv.addEventListener("change", e => { kForever = e.target.checked; drawConsos(); });
+}
+function kNav() {
+  const sp = kClass ? K.specs.filter(s => s.class === kClass)[kSpec] : null;
+  history.replaceState(null, "", "#consos" + (sp ? "-" + slug(sp.class) + "-" + slug(sp.spec) : ""));
+  drawConsos();
+}
+function loadConsos(hash) {
+  const go = () => {
+    const m = (hash || "").match(/^#consos-(.+)$/);
+    if (m) K.specs.forEach(s => { if (slug(s.class) + "-" + slug(s.spec) === m[1]) { kClass = s.class; kSpec = K.specs.filter(x => x.class === s.class).indexOf(s); } });
+    drawConsos();
+  };
+  if (K) return go();
+  fetch("consos.json", {cache: "no-store"}).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(d => {
+    K = d;
+    document.getElementById("cMeta").textContent = `${d.specs.length} spés, ${Object.keys(d.items).length} consommables propres à Forever ou toujours utilisés. Prix du dernier relevé de l'HV${D ? ", " + when(D.snapshot_at) : ""}.`;
+    go();
+  }).catch(err => { document.getElementById("cMeta").textContent = "Impossible de charger les consommables (" + err.message + ")."; });
 }
 
 // ----- Crafts rentables (crafts.json) -----
@@ -1102,9 +1240,11 @@ function tab(name) {
   document.getElementById("tab-marche").hidden = name !== "marche";
   document.getElementById("marcheLists").hidden = name !== "marche";
   document.getElementById("tab-conseils").hidden = name !== "conseils";
+  document.getElementById("tab-consos").hidden = name !== "consos";
   document.getElementById("tab-expert").hidden = name !== "expert";
   document.getElementById("tab-terminal").hidden = name !== "terminal";
   if (name === "expert") loadExpert();
+  if (name === "consos") loadConsos(location.hash);
 }
 document.querySelectorAll("[data-tab]").forEach(b => b.addEventListener("click", () => {
   if (b.dataset.tab === "terminal") return initTerminal(null);
@@ -1121,6 +1261,7 @@ function render(d) {
   renderCrafts();
   const tm = location.hash.match(/^#terminal(?:-(\d+))?$/);
   if (tm) initTerminal(tm[1] ? Number(tm[1]) : null);
+  else if (location.hash.startsWith("#consos")) tab("consos");
   else tab(["#conseils", "#expert"].includes(location.hash) ? location.hash.slice(1) : "marche");
   const keys = Object.keys(LABELS);
   const avail = keys.filter(k => d.periods[k] && d.periods[k].available);
