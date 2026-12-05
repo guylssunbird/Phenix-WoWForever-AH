@@ -1,2 +1,5 @@
 data/ah.sqlite
 __pycache__/
+site/t/
+site/expert.json
+site/crafts.json
