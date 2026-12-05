@@ -21,7 +21,7 @@
         {
           "label": "Flacons",
           "confidence": "likely",
-          "why": "Réservés aux raids. Les flacons « naturels » de Forever ne sont pas encore vendus à l'HV : les flacons classiques restent la seule offre, et ce sont eux qui servent à Onyxia.",
+          "why": "Réservés aux raids. Les flacons « Natural » de Forever ne sont pas encore vendus à l'HV : les flacons classiques restent la seule offre, et ce sont eux qui servent à Onyxia.",
           "items": [
             13510,
             13511,
@@ -32,7 +32,7 @@
         {
           "label": "Potions de raid",
           "confidence": "likely",
-          "why": "Soins, mana, libre action et les nouvelles potions de combat de Forever (explosion de sorts, frénésie) partent à chaque soirée de raid.",
+          "why": "Soins, mana, libre action et les nouvelles potions de combat de Forever (Major Spellblasting, Major Frenzy) partent à chaque soirée de raid.",
           "items": [
             13446,
             13444,
@@ -47,7 +47,7 @@
         {
           "label": "Élixirs",
           "confidence": "likely",
-          "why": "Sur Forever, flacon et élixirs se cumulent : chaque raideur en prend plusieurs. Les élixirs exclusifs à Forever (grizzly, chouette, ruse, magesang et clercs supérieurs, phalange) sont ceux des guides de raid.",
+          "why": "Sur Forever, flacon et élixirs se cumulent : chaque raideur en prend plusieurs. Les élixirs exclusifs à Forever (Grizzly, Owl, Cunning, Greater Mageblood, Greater Cleric's, Phalanx) sont ceux des guides de raid.",
           "items": [
             13452,
             250351,
@@ -93,7 +93,7 @@
         {
           "label": "Herbes d'alchimie",
           "confidence": "likely",
-          "why": "Les alchimistes achètent les herbes avant l'ouverture, dont le Lotus mortifère et la Sauge démoniaque de Forever, qui servent aux flacons naturels.",
+          "why": "Les alchimistes achètent les herbes avant l'ouverture, dont le Death Lotus et la Demonsage de Forever, qui servent aux flacons Natural.",
           "items": [
             248822,
             248821,

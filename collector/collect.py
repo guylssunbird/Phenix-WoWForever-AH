@@ -25,7 +25,8 @@ from blizzard import Client  # noqa: E402
 import store  # noqa: E402
 
 KEEP_SECONDS = 8 * 24 * 3600          # 8 jours d'historique
-MAX_NEW_ITEMS_PER_RUN = 1500          # fiches objets à récupérer par passage
+MAX_NEW_ITEMS_PER_RUN = 8000          # fiches objets à récupérer par passage (le budget de temps reste la limite)
+LANG = "en_GB"                        # langue des noms d'objets (anglais, comme dans le client de Greg)
 ITEM_FETCH_BUDGET = 8 * 60            # secondes maximum passées sur les fiches par passage
 REFETCH_MISSING_AFTER = 7 * 24 * 3600
 FLAVORS = ("forever", "classic1x")     # bases d'objets essayées dans l'ordre
@@ -156,17 +157,33 @@ def estimate_gone(prev: dict[int, tuple], current: dict[int, tuple]):
     return [(item_id, q, c) for item_id, (q, c) in gone.items()]
 
 
+def count_new(prev: dict[int, tuple], current: dict[int, tuple]):
+    """Annonces apparues depuis le passage précédent : (objet, unités, annonces)."""
+    new: dict[int, list[int]] = defaultdict(lambda: [0, 0])
+    for aid, (item_id, qty, _u, _tl) in current.items():
+        if aid not in prev:
+            n = new[item_id]
+            n[0] += qty
+            n[1] += 1
+    return [(item_id, q, k) for item_id, (q, k) in new.items()]
+
+
 def refresh_items(db, client: Client, item_ids, now: int) -> int:
     """Récupère nom, classe et icône des objets inconnus, les plus importants d'abord.
 
     item_ids doit être trié par importance (valeur en vente décroissante).
     found : 1 = fiche trouvée, 0 = ancienne absence à réessayer, 2 = absent partout.
+    Les fiches enregistrées avec un nom dans une autre langue (lang différent de LANG)
+    sont reprises après les objets inconnus, en gardant leur icône.
     """
-    known = {row[0]: (row[1], row[2]) for row in db.execute("SELECT item_id, found, fetched_at FROM items")}
+    known = {row[0]: row[1:] for row in db.execute("SELECT item_id, found, fetched_at, lang, icon FROM items")}
     todo = [i for i in item_ids
             if i not in known or known[i][0] == 0
             or (known[i][0] == 2 and now - known[i][1] > REFETCH_MISSING_AFTER)]
-    todo = todo[:MAX_NEW_ITEMS_PER_RUN]
+    relabel = [i for i in item_ids if i in known and known[i][0] == 1 and known[i][2] != LANG]
+    on_sale = set(item_ids)
+    relabel += [i for i, k in known.items() if k[0] == 1 and k[2] != LANG and i not in on_sale]
+    todo = (todo + relabel)[:MAX_NEW_ITEMS_PER_RUN]
 
     deadline = time.time() + ITEM_FETCH_BUDGET
 
@@ -187,7 +204,9 @@ def refresh_items(db, client: Client, item_ids, now: int) -> int:
                 break
         if data is None:
             return item_id, None, None
-        icon = None
+        icon = (known.get(item_id) or (None,) * 4)[3]
+        if icon:
+            return item_id, data, icon               # changement de langue : l'icône est déjà connue
         for fl in dict.fromkeys((flavor, *FLAVORS)):
             media = client.item_media(item_id, fl)
             for asset in (media or {}).get("assets") or []:
@@ -203,18 +222,18 @@ def refresh_items(db, client: Client, item_ids, now: int) -> int:
             if data == "skip":
                 continue
             if data is None:
-                db.execute("INSERT OR REPLACE INTO items VALUES (?,?,?,?,?,?,2,?)",
-                           (item_id, None, None, None, None, None, now))
+                db.execute("INSERT OR REPLACE INTO items VALUES (?,?,?,?,?,?,2,?,?)",
+                           (item_id, None, None, None, None, None, now, LANG))
                 continue
             name = data.get("name")
             if isinstance(name, dict):                # si locale non respectée
-                name = name.get("fr_FR") or next(iter(name.values()), None)
-            db.execute("INSERT OR REPLACE INTO items VALUES (?,?,?,?,?,?,1,?)", (
+                name = name.get(LANG) or name.get("en_US") or next(iter(name.values()), None)
+            db.execute("INSERT OR REPLACE INTO items VALUES (?,?,?,?,?,?,1,?,?)", (
                 item_id, name,
                 (data.get("item_class") or {}).get("id"),
                 (data.get("item_subclass") or {}).get("id"),
                 (data.get("quality") or {}).get("type"),
-                icon, now))
+                icon, now, LANG))
     return len(todo)
 
 
@@ -223,7 +242,7 @@ def main() -> None:
     ap.add_argument("--list-houses", action="store_true")
     args = ap.parse_args()
 
-    client = Client(env("BNET_CLIENT_ID"), env("BNET_CLIENT_SECRET"), env("WOW_REGION", "eu"))
+    client = Client(env("BNET_CLIENT_ID"), env("BNET_CLIENT_SECRET"), env("WOW_REGION", "eu"), locale=LANG)
     ruleset_id = int(env("WOW_RULESET_ID", "1"))
 
     if args.list_houses:
@@ -271,6 +290,8 @@ def main() -> None:
         if prev:
             db.executemany("INSERT INTO item_gone VALUES (?,?,?,?)",
                            [(snap, *row) for row in estimate_gone(prev, current)])
+            db.executemany("INSERT INTO item_new VALUES (?,?,?,?)",
+                           [(snap, *row) for row in count_new(prev, current)])
         db.execute("DELETE FROM last_listings WHERE house_id = ?", (house_id,))
         db.executemany("INSERT INTO last_listings VALUES (?,?,?,?,?,?)",
                        [(house_id, *row) for row in listings])

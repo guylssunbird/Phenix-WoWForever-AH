@@ -24,7 +24,7 @@ class BlizzardError(RuntimeError):
 
 
 class Client:
-    def __init__(self, client_id: str, client_secret: str, region: str = "eu", locale: str = "fr_FR"):
+    def __init__(self, client_id: str, client_secret: str, region: str = "eu", locale: str = "en_GB"):
         self.region = region.lower()
         self.locale = locale
         self._id = client_id

@@ -1,6 +1,6 @@
 """Génère des données FICTIVES pour tester la chaîne complète sans clé API.
 
-Simule 26 passages horaires (annonces, ventes, expirations), les fait passer
+Simule 7 jours de passages horaires (annonces, ventes, expirations), les fait passer
 par les mêmes fonctions que le vrai collecteur, puis produit un dashboard.json
 marqué demo = true. Aucun prix produit ici ne reflète le jeu.
 
@@ -21,21 +21,21 @@ import build  # noqa: E402
 import collect  # noqa: E402
 import store  # noqa: E402
 
-# Noms d'objets réels, identifiants et prix inventés.
+# Noms d'objets réels (en anglais, comme sur le site), identifiants et prix inventés.
 ITEMS = {
-    "flacons": ["Flacon de pouvoir suprême", "Flacon des Titans", "Flacon de sagesse distillée", "Flacon de résistance chromatique"],
-    "elixirs": ["Élixir de la mangouste", "Élixir des géants", "Élixir de puissance du feu", "Élixir de puissance de l'ombre"],
-    "potions": ["Potion de soins majeure", "Potion de mana majeure", "Potion de rage puissante", "Potion de protection contre le feu supérieure"],
-    "huiles": ["Huile de mana brillante", "Huile de sorcier brillante", "Pierre à aiguiser dense", "Pierre de lest dense"],
-    "nourriture": ["Steak de loup grillé", "Poisson-chat de nuit grillé", "Soupe de rhinocéros", "Calmar grillé"],
-    "parchemins": ["Parchemin d'Esprit IV", "Parchemin d'Intelligence IV", "Parchemin de Protection IV", "Parchemin de Force IV"],
-    "divers": ["Bandage en étoffe runique épais", "Thé de triage", "Flacon de grand mojo", "Pierre de foyer de poche"],
-    "tissu": ["Étoffe runique", "Étoffe gangrenée", "Tisse-mage", "Étoffe lunaire"],
-    "metaux": ["Barre d'arcanite", "Barre de thorium", "Minerai de thorium", "Barre de vrai-argent"],
-    "cuir": ["Cuir robuste", "Peau robuste traitée", "Peau lourde", "Cuir lourd"],
-    "herbes": ["Lotus noir", "Fleur de peste", "Feuillerêve", "Sauge-argent des montagnes"],
-    "enchantement": ["Grande essence éternelle", "Poussière d'illusion", "Éclat brillant large", "Résidu lumineux"],
-    "autres": ["Mojo puissant", "Essence de terre", "Cœur de feu", "Bâtonnet en argent"],
+    "flacons": ["Flask of Supreme Power", "Flask of the Titans", "Flask of Distilled Wisdom", "Flask of Chromatic Resistance"],
+    "elixirs": ["Elixir of the Mongoose", "Elixir of Giants", "Elixir of Greater Firepower", "Elixir of Shadow Power"],
+    "potions": ["Major Healing Potion", "Major Mana Potion", "Mighty Rage Potion", "Greater Fire Protection Potion"],
+    "huiles": ["Brilliant Mana Oil", "Brilliant Wizard Oil", "Dense Sharpening Stone", "Dense Weightstone"],
+    "nourriture": ["Grilled Squid", "Nightfin Soup", "Smoked Desert Dumplings", "Dirge's Kickin' Chimaerok Chops"],
+    "parchemins": ["Scroll of Spirit IV", "Scroll of Intellect IV", "Scroll of Protection IV", "Scroll of Strength IV"],
+    "divers": ["Heavy Runecloth Bandage", "Free Action Potion", "Limited Invulnerability Potion", "Restorative Potion"],
+    "tissu": ["Runecloth", "Felcloth", "Mageweave Cloth", "Mooncloth"],
+    "metaux": ["Arcanite Bar", "Thorium Bar", "Thorium Ore", "Truesilver Bar"],
+    "cuir": ["Rugged Leather", "Cured Rugged Hide", "Heavy Hide", "Heavy Leather"],
+    "herbes": ["Black Lotus", "Plaguebloom", "Dreamfoil", "Mountain Silversage"],
+    "enchantement": ["Large Brilliant Shard", "Illusion Dust", "Greater Eternal Essence", "Small Brilliant Shard"],
+    "autres": ["Arcane Crystal", "Essence of Earth", "Heart of Fire", "Silver Rod"],
 }
 HOUSE = 0
 TL = ["SHORT", "MEDIUM", "LONG", "VERY_LONG"]
@@ -49,14 +49,14 @@ def simulate(db_path: str, seed: int = 7):
         for name in names:
             catalog[item_id] = {"name": name, "category": cat,
                                 "price": rng.choice([0.05, 0.2, 0.8, 2, 6, 15, 40]) * 10000 * rng.uniform(.6, 1.6),
-                                "trend": rng.gauss(0, .015), "demand": rng.uniform(.05, .35)}
+                                "trend": rng.gauss(0, .003), "demand": rng.uniform(.05, .35)}
             item_id += 1
 
     db = store.connect(db_path)
     live: dict[int, list] = {}
     next_aid = 1
-    t0 = int(time.time()) - 25 * 3600
-    for h in range(26):
+    t0 = int(time.time()) - (26 * 7 - 1) * 3600
+    for h in range(26 * 7):
         now = t0 + h * 3600
         # ventes, expirations
         for aid in list(live):
@@ -67,7 +67,7 @@ def simulate(db_path: str, seed: int = 7):
                 live[aid][4] = TL[max(0, TL.index(live[aid][4]) - (1 if rng.random() < .3 else 0))]
         # nouvelles annonces
         for iid, it in catalog.items():
-            it["price"] *= 1 + it["trend"] + rng.gauss(0, .03)
+            it["price"] *= 1 + it["trend"] + rng.gauss(0, .012)
             for _ in range(rng.randint(1, 6)):
                 live[next_aid] = [iid, rng.choice([1, 1, 5, 10, 20]), int(it["price"] * rng.uniform(.9, 1.4)), 0, rng.choice(TL[1:])]
                 next_aid += 1
@@ -83,6 +83,8 @@ def simulate(db_path: str, seed: int = 7):
             if prev:
                 db.executemany("INSERT INTO item_gone VALUES (?,?,?,?)",
                                [(snap, *r) for r in collect.estimate_gone(prev, cur)])
+                db.executemany("INSERT INTO item_new VALUES (?,?,?,?)",
+                               [(snap, *r) for r in collect.count_new(prev, cur)])
             db.execute("DELETE FROM last_listings WHERE house_id=?", (HOUSE,))
             db.executemany("INSERT INTO last_listings VALUES (?,?,?,?,?,?)", [(HOUSE, *l) for l in listings])
     db.close()
@@ -99,6 +101,8 @@ def main() -> None:
         with open(ov, "w", encoding="utf-8") as f:
             json.dump(simulate(dbp), f, ensure_ascii=False)
         data = build.build(dbp, HOUSE, ov)
+        expert_rows = [r[0] for r in data["_expert"]["rows"]]
+        build.build_terminal(store.connect(dbp), HOUSE, expert_rows, os.path.join(os.path.dirname(a.out) or ".", "t"))
     data["demo"] = True
     data["notes"].insert(0, "DONNÉES FICTIVES : générées par simulation, aucun prix ne vient du jeu.")
     expert = data.pop("_expert")
