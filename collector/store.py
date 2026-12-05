@@ -40,6 +40,15 @@ CREATE TABLE IF NOT EXISTS item_gone (
     PRIMARY KEY (snapshot_id, item_id)
 );
 
+-- Annonces apparues depuis le passage précédent (nouvelles mises en vente).
+CREATE TABLE IF NOT EXISTS item_new (
+    snapshot_id INTEGER NOT NULL REFERENCES snapshots(id) ON DELETE CASCADE,
+    item_id     INTEGER NOT NULL,
+    qty_new     INTEGER NOT NULL,
+    n_new       INTEGER NOT NULL,          -- nombre d'annonces
+    PRIMARY KEY (snapshot_id, item_id)
+);
+
 -- Annonces vues au dernier passage, par maison (remplacées à chaque passage).
 CREATE TABLE IF NOT EXISTS last_listings (
     house_id   INTEGER NOT NULL,
@@ -51,7 +60,7 @@ CREATE TABLE IF NOT EXISTS last_listings (
     PRIMARY KEY (house_id, auction_id)
 );
 
--- Fiches objets (nom français, classe, icône). Beaucoup d'objets de Forever
+-- Fiches objets (nom anglais depuis le 5 décembre, classe, icône). Beaucoup d'objets de Forever
 -- n'ont pas de fiche dans l'API : found = 0, à compléter via item_overrides.json.
 CREATE TABLE IF NOT EXISTS items (
     item_id     INTEGER PRIMARY KEY,
@@ -61,7 +70,8 @@ CREATE TABLE IF NOT EXISTS items (
     quality     TEXT,
     icon        TEXT,
     found       INTEGER NOT NULL,
-    fetched_at  INTEGER NOT NULL
+    fetched_at  INTEGER NOT NULL,
+    lang        TEXT                       -- langue du nom (en_GB) ; NULL = ancien nom français
 );
 """
 
@@ -70,6 +80,9 @@ def connect(path: str) -> sqlite3.Connection:
     db = sqlite3.connect(path)
     db.execute("PRAGMA foreign_keys = ON")
     db.executescript(SCHEMA)
+    cols = {r[1] for r in db.execute("PRAGMA table_info(items)")}
+    if "lang" not in cols:                    # bases créées avant le passage aux noms anglais
+        db.execute("ALTER TABLE items ADD COLUMN lang TEXT")
     return db
 
 

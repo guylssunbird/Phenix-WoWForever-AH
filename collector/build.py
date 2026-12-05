@@ -289,27 +289,52 @@ def build_crafts(db, snap_now: int, path: str) -> dict:
 
 
 CANDLE_HOURS = 4
-DEPTH_LEVELS = 40
+DEPTH_LEVELS = 10         # prix les plus bas affichés dans la profondeur de marché
+WALL_SCAN = 40            # niveaux examinés pour trouver le « mur »
+WALL_MAX_RATIO = 3.0      # le mur doit rester à moins de 3 fois le prix le plus bas
+
+
+def find_wall(levels: list[tuple[int, int]]):
+    """Le « mur » : le palier de prix qui concentre le plus d'unités parmi les plus bas.
+
+    Renvoie [prix, unités, unités moins chères, coût pour tout acheter sous le mur] ou None."""
+    if len(levels) < 2:
+        return None
+    floor = levels[0][0]
+    scan = [lv for lv in levels[:WALL_SCAN] if lv[0] <= floor * WALL_MAX_RATIO]
+    k = max(range(len(scan)), key=lambda i: (scan[i][1], -i))
+    below = scan[:k]
+    return [scan[k][0], scan[k][1], sum(q for _, q in below), sum(p * q for p, q in below)]
 
 
 def build_terminal(db, house: int, item_ids: list[int], out_dir: str) -> int:
-    """Un petit fichier par objet pour l'onglet Terminal : bougies 4 h, volume estimé, profondeur."""
+    """Un petit fichier par objet pour l'onglet Terminal.
+
+    c : bougies de 4 h, une ligne par tranche :
+        [début, ouv., haut, bas, clôt. (prix unitaire le plus bas de chaque relevé),
+         ouv., haut, bas, clôt. (prix médian), unités en vente, annonces, unités disparues, unités annoncées]
+    depth : les DEPTH_LEVELS prix les plus bas du dernier relevé [prix, unités] ; wall : voir find_wall."""
     os.makedirs(out_dir, exist_ok=True)
     wanted = set(item_ids)
+    step = CANDLE_HOURS * 3600
     series: dict[int, list] = {i: [] for i in wanted}
-    for item_id, t, mkt, mn, qty in db.execute(
-            "SELECT st.item_id, s.taken_at, st.market_unit, st.min_unit, st.quantity FROM item_stats st "
+    for item_id, t, mn, med, qty, nl in db.execute(
+            "SELECT st.item_id, s.taken_at, st.min_unit, st.median_unit, st.quantity, st.listings FROM item_stats st "
             "JOIN snapshots s ON s.id = st.snapshot_id WHERE s.house_id = ? ORDER BY s.taken_at", (house,)):
         if item_id in wanted:
-            series[item_id].append((t, mkt, mn, qty))
-    gone: dict[int, dict] = {i: {} for i in wanted}
-    step = CANDLE_HOURS * 3600
-    for item_id, t, q in db.execute(
-            "SELECT g.item_id, s.taken_at, g.qty_gone FROM item_gone g JOIN snapshots s ON s.id = g.snapshot_id "
-            "WHERE s.house_id = ?", (house,)):
-        if item_id in wanted:
-            b = t // step * step
-            gone[item_id][b] = gone[item_id].get(b, 0) + q
+            series[item_id].append((t, mn, med, qty, nl))
+
+    def per_bucket(sql):
+        out: dict[int, dict] = {i: {} for i in wanted}
+        for item_id, t, q in db.execute(sql, (house,)):
+            if item_id in wanted:
+                b = t // step * step
+                out[item_id][b] = out[item_id].get(b, 0) + q
+        return out
+    gone = per_bucket("SELECT g.item_id, s.taken_at, g.qty_gone FROM item_gone g "
+                      "JOIN snapshots s ON s.id = g.snapshot_id WHERE s.house_id = ?")
+    new = per_bucket("SELECT n.item_id, s.taken_at, n.qty_new FROM item_new n "
+                     "JOIN snapshots s ON s.id = n.snapshot_id WHERE s.house_id = ?")
     depth: dict[int, dict] = {i: {} for i in wanted}
     for item_id, price, qty in db.execute(
             "SELECT item_id, unit_price, quantity FROM last_listings WHERE house_id = ?", (house,)):
@@ -320,18 +345,21 @@ def build_terminal(db, house: int, item_ids: list[int], out_dir: str) -> int:
             os.remove(os.path.join(out_dir, old))
     for item_id in wanted:
         candles = []
-        for t, mkt, mn, qty in series[item_id]:
+        for t, mn, med, qty, nl in series[item_id]:
             b = t // step * step
             if candles and candles[-1][0] == b:
                 c = candles[-1]
-                c[2], c[3], c[4], c[5] = max(c[2], mkt), min(c[3], mkt), mkt, qty
+                c[2], c[3], c[4] = max(c[2], mn), min(c[3], mn), mn
+                c[6], c[7], c[8] = max(c[6], med), min(c[7], med), med
+                c[9], c[10] = qty, nl
             else:
-                candles.append([b, mkt, mkt, mkt, mkt, qty])
+                candles.append([b, mn, mn, mn, mn, med, med, med, med, qty, nl])
         for c in candles:
-            c.append(gone[item_id].get(c[0], 0))
-        levels = sorted(depth[item_id].items())[:DEPTH_LEVELS]
+            c += [gone[item_id].get(c[0], 0), new[item_id].get(c[0], 0)]
+        levels = sorted(depth[item_id].items())
         with open(os.path.join(out_dir, f"{item_id}.json"), "w", encoding="utf-8") as f:
-            json.dump({"step": step, "candles": candles, "depth": levels}, f, separators=(",", ":"))
+            json.dump({"step": step, "c": candles, "depth": levels[:DEPTH_LEVELS], "wall": find_wall(levels),
+                       "on_sale": sum(q for _, q in levels), "n_levels": len(levels)}, f, separators=(",", ":"))
     return len(wanted)
 
 
@@ -448,11 +476,11 @@ def build(db_path: str, house_id: int | None, overrides_path: str) -> dict:
             "SELECT item_id, market_unit, listings, quantity FROM item_stats WHERE snapshot_id = ?", (snap_id,))}
 
     # Classements limités aux consommables et composants (les catégories du tableau),
-    # hors commandes d'artisan et caisses, dont les prix n'ont pas de sens à comparer.
+    # hors commandes d'artisan (« Commission ») et caisses (« Crate »), dont les prix n'ont pas de sens à comparer.
     def eligible(i: int) -> bool:
         m = meta.get(i, {})
         name = m.get("name") or ""
-        return bool(m.get("category")) and not re.match(r"(Commission d|Caisse)", name)
+        return bool(m.get("category")) and not re.search(r"Commission|^Caisse|Crate\b", name)
 
     now_stats = {i: v for i, v in stats(snap_now).items() if eligible(i)}
     all_now = stats(snap_now)

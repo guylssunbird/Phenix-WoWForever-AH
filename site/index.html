@@ -187,8 +187,44 @@ table.x tbody tr:hover{background:var(--hover)}
 .chart text{font:11px var(--text);fill:var(--mute)}
 .legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-top:8px}
 .legend i{display:inline-block;width:14px;height:2px;vertical-align:middle;margin-right:6px}
-.tgrid{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:16px;align-items:start}
-.tgrid .panel{margin-top:16px}
+/* Terminal : favoris à gauche, graphique et profondeur à droite */
+.term{display:grid;grid-template-columns:minmax(260px,310px) minmax(0,1fr);gap:16px;align-items:start;margin-top:16px}
+.term .panel{margin-top:0}
+.term .stack{display:flex;flex-direction:column;gap:16px}
+.term-top{display:flex;gap:8px;align-items:center}
+.term-top input{width:18em}
+.ftools{display:flex;flex-direction:column;gap:8px;margin-bottom:8px}
+.ftools .addrow{display:flex;gap:6px}
+.ftools .addrow input{flex:1}
+.ftools .per button{padding:4px 9px;min-height:28px;font-size:13px}
+.ftools select{width:100%}
+.btn{font:500 14px var(--cond);color:var(--ink);background:linear-gradient(180deg,#2e221b,#201813);border:1px solid #7d6538;padding:5px 11px;cursor:pointer;white-space:nowrap}
+.btn:hover{border-color:#a3864a}
+.btn.red{color:#fff2cf;background:linear-gradient(180deg,#6e1a12,#3f0d08);text-shadow:0 1px 0 #000}
+ol.fav li{grid-template-columns:22px minmax(0,1fr) auto 18px;cursor:pointer;padding:5px 4px;margin:0 -4px}
+ol.fav li:hover{background:var(--hover)}
+ol.fav li[aria-current=true]{background:linear-gradient(90deg,rgba(255,122,28,.12),transparent);box-shadow:inset 2px 0 0 var(--ember)}
+ol.fav .r{display:flex;flex-direction:column;align-items:flex-end;font-size:13px;line-height:1.25}
+ol.fav .r b{font-weight:600}
+ol.fav .x{all:unset;cursor:pointer;color:var(--mute);text-align:center;font-size:15px;line-height:1}
+ol.fav .x:hover,ol.fav .x:focus-visible{color:var(--down)}
+.copied{font-size:13px;color:var(--up);margin:8px 0 0}
+.ctools{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:14px;color:var(--mute)}
+.ctools label{display:inline-flex;gap:6px;align-items:center;cursor:pointer}
+.tstats small.d{display:block;font-size:12px}
+.ohlc{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--mute);margin-bottom:8px;min-height:1.5em}
+.ohlc b{color:var(--ink);font-weight:500}
+.ohlc .when{color:var(--ink)}
+.chart.big{cursor:crosshair;touch-action:pan-y;height:auto}
+.chart.big:focus-visible{outline:2px solid var(--ember);outline-offset:2px}
+table.depth{width:100%;border-collapse:collapse;font-size:14px}
+table.depth th{font:500 13px var(--cond);color:#bfa67a;text-align:right;padding:5px 8px;border-bottom:1px solid #4a3719}
+table.depth td{padding:4px 8px;text-align:right;border-bottom:1px solid var(--line);position:relative}
+table.depth th:first-child,table.depth td:first-child{text-align:left}
+table.depth td.q{background:linear-gradient(90deg,transparent calc(100% - var(--w)),color-mix(in srgb,var(--ember) 16%,transparent) 0)}
+table.depth tr.wall td{box-shadow:inset 0 -1px 0 var(--ember),inset 0 1px 0 var(--ember)}
+table.depth tr.wall td:first-child::after{content:"mur";font:500 11px var(--cond);color:var(--ember);border:1px solid;padding:0 4px;margin-left:8px}
+table.depth tr.gap td{color:var(--mute);text-align:center;border-bottom:0}
 
 /* Relief : lumière venant d'en haut, comme sur un pupitre éclairé par la braise du logo.
    Panneaux bombés (reflet en haut, ombre portée), cellules et boutons biseautés, creux pour les zones de données. */
@@ -296,7 +332,7 @@ h1{background:linear-gradient(180deg,#e9d6a0,#c8a660 60%,#9a7a3e);-webkit-backgr
 .more{background:linear-gradient(180deg,#6e1a12,#3f0d08)}
 .blocks i{box-shadow:inset 0 1px 0 rgba(255,255,255,.1)}
 
-@media(max-width:900px){.grid3,.grid2,.tgrid{grid-template-columns:minmax(0,1fr)}.brand span{display:none}}
+@media(max-width:900px){.grid3,.grid2,.term{grid-template-columns:minmax(0,1fr)}.term-top input{width:100%}.brand span{display:none}}
 @media(max-width:700px){
   .top .wrap{flex-wrap:wrap;gap:0}.brand{width:100%;padding:10px 0 4px}.snap{display:none}
   .tabs{width:100%}.tabs button{flex:1;padding:10px 4px}
@@ -378,18 +414,50 @@ h1{background:linear-gradient(180deg,#e9d6a0,#c8a660 60%,#9a7a3e);-webkit-backgr
 
 <div class="band" id="tab-terminal" hidden><div class="wrap">
   <div class="pagehead">
-    <div><h1 id="tName">Terminal</h1><p class="meta" id="tMeta">Choisis un objet, ou clique une ligne dans l'onglet Expert.</p></div>
+    <div><h1 id="tName">Terminal</h1><p class="meta" id="tMeta">Chargement…</p></div>
     <div class="term-top"><input id="tq" list="tlist" placeholder="Changer d'objet" aria-label="Objet à afficher"><datalist id="tlist"></datalist></div>
   </div>
-  <div class="tstats" id="tStats"></div>
-  <div class="tgrid">
-    <section class="panel"><div class="ph"><h2>Cours <small>bougies de 4 h</small></h2></div>
-      <div class="pb"><svg class="chart" id="tChart" viewBox="0 0 800 360" role="img" aria-label="Bougies de prix"></svg>
-      <div class="legend"><span><i style="background:var(--ember)"></i>Moyenne 7 bougies</span><span><i style="background:#d9c6b4"></i>Moyenne 25 bougies</span><span><i style="background:var(--line2)"></i>Ventes estimées (barres)</span></div>
-      <p class="cap">Une bougie : prix de marché au début, plus haut, plus bas et à la fin de la tranche de 4 h. Verte si le prix finit plus haut qu'il n'a commencé. L'historique ne remonte qu'au premier relevé (2 décembre).</p></div></section>
-    <section class="panel"><div class="ph"><h2>Profondeur <small>annonces en cours</small></h2></div>
-      <div class="pb"><svg class="chart" id="tDepth" viewBox="0 0 400 360" role="img" aria-label="Quantité cumulée par prix"></svg>
-      <p class="cap">Quantité cumulée disponible jusqu'à chaque prix. Une marche raide : beaucoup d'unités à ce prix, difficile de le dépasser.</p></div></section>
+  <div class="term">
+    <section class="panel" id="favPanel">
+      <div class="ph"><h2>Favoris <small id="favCount"></small></h2></div>
+      <div class="pb">
+        <div class="ftools">
+          <div class="addrow"><input id="favAdd" list="tlist" placeholder="Ajouter un objet" aria-label="Ajouter un objet aux favoris"><button class="btn" id="favAddBtn">Ajouter</button></div>
+          <div class="per" id="favPer" aria-label="Période de la variation"></div>
+          <select id="favSort" aria-label="Trier les favoris">
+            <option value="best">Meilleure perf</option><option value="worst">Pire perf</option>
+            <option value="price">Prix le plus élevé</option><option value="name">Nom</option><option value="added">Ajout le plus récent</option>
+          </select>
+        </div>
+        <ol class="fav" id="favList"></ol>
+        <button class="more" id="favCopy">Copier la liste Auctionator</button>
+        <p class="copied" id="favCopied" hidden></p>
+      </div>
+    </section>
+    <div class="stack">
+      <section class="panel">
+        <div class="ph"><h2>Cours <small>bougies de 4 h, 7 jours</small></h2>
+          <div class="ctools">
+            <label><input type="checkbox" id="tMed"> Prix médian</label>
+            <label><input type="checkbox" id="tProj" checked> Projection</label>
+            <label><input type="checkbox" id="tWatch"> Surveiller</label>
+            <button class="btn" id="tReset" title="Vue de 7 jours, options par défaut">Remise à zéro</button>
+          </div>
+        </div>
+        <div class="pb">
+          <div class="ohlc" id="tOhlc" aria-live="polite"></div>
+          <svg class="chart big" id="tChart" viewBox="0 0 900 420" tabindex="0" role="img" aria-label="Bougies de prix. Flèches gauche et droite pour lire chaque bougie, plus et moins pour zoomer."></svg>
+          <div class="legend"><span><i style="background:var(--ember)"></i>Moyenne 7 bougies</span><span><i style="background:#d9c6b4"></i>Moyenne 25 bougies</span><span><i style="background:repeating-linear-gradient(90deg,var(--flame) 0 4px,transparent 4px 7px)"></i>Projection 24 h et marge d'incertitude</span><span><i style="background:#6b5646;height:8px"></i>Unités disparues (ventes estimées)</span></div>
+          <p class="cap">Chaque bougie résume 4 h de relevés horaires : prix unitaire le plus bas à l'ouverture, au plus haut, au plus bas et à la clôture (ou prix médian si la case est cochée). Survole le graphique ou utilise les flèches du clavier pour lire une bougie ; molette ou touches + et − pour zoomer, glisser pour se déplacer. La projection prolonge la tendance des 12 dernières bougies ; la bande montre la marge d'erreur à 95 %, ce n'est pas une prévision fiable. Les unités annoncées (nouvelles mises en vente) sont comptées depuis le 5 décembre.</p>
+        </div>
+      </section>
+      <div class="tstats" id="tStats"></div>
+      <section class="panel">
+        <div class="ph"><h2>Profondeur de marché <small>dernier relevé</small></h2><p class="cap" id="tDepthNote"></p></div>
+        <div class="pb"><table class="depth"><thead><tr><th>Prix unitaire</th><th>Unités</th><th>Cumul</th><th>Coût cumulé</th></tr></thead><tbody id="tDepth"></tbody></table>
+        <p class="cap">Les 10 prix les plus bas en vente. Le mur : le palier qui concentre le plus d'unités parmi les prix proches du plus bas (jusqu'à 3 fois). Pour faire monter le prix au-dessus du mur, il faut acheter tout ce qui est en dessous.</p></div>
+      </section>
+    </div>
   </div>
 </div></div>
 
@@ -427,7 +495,7 @@ const item = r => ({...r, ...(D.items[r.id] || {name: "Objet n° " + r.id})});
 function list(id, items, val, empty) {
   const el = document.getElementById(id);
   el.innerHTML = items.length ? items.map(item).map(it =>
-    `<li>${icon(it)}<a class="nm${qc(it)}" href="https://www.wowhead.com/classic/fr/item=${Number(it.id)}" target="_blank" rel="noopener" title="${esc(it.name)}">${esc(it.name)}</a>${val(it)}</li>`).join("")
+    `<li>${icon(it)}<a class="nm${qc(it)}" href="https://www.wowhead.com/forever/item=${Number(it.id)}" target="_blank" rel="noopener" title="${esc(it.name)}">${esc(it.name)}</a>${val(it)}</li>`).join("")
     : `<div class="empty">${esc(empty)}</div>`;
 }
 
@@ -500,7 +568,7 @@ function money(c) {
   return `<span class="money">${g ? `<span class="g">${n(g)} po</span> ` : ""}${g || si ? `<span class="s">${si} pa</span> ` : ""}${g >= 100 ? "" : `<span class="c">${co} pc</span>`}</span>`;
 }
 const ago = iso => { const h = Math.round((Date.now() - Date.parse(iso)) / 3600000); return h < 1 ? "il y a moins d'une heure" : `il y a ${h} h`; };
-const link = it => `<a class="nm${qc(it)}" href="https://www.wowhead.com/classic/fr/item=${Number(it.id)}" target="_blank" rel="noopener">${esc(it.name)}</a>`;
+const link = it => `<a class="nm${qc(it)}" href="https://www.wowhead.com/forever/item=${Number(it.id)}" target="_blank" rel="noopener">${esc(it.name)}</a>`;
 
 // ----- Calendrier : plans autour des événements -----
 const dayFmt = t => new Date(t * 1000).toLocaleString("fr-FR", {weekday:"long", day:"numeric", month:"long", hour:"2-digit", minute:"2-digit"});
@@ -675,75 +743,348 @@ function loadExpert(cb) {
 document.getElementById("xmore").addEventListener("click", () => { xShown += 100; xRender(); });
 
 // ----- Onglet Terminal -----
-const NS = "http://www.w3.org/2000/svg";
-function ma(vals, n) { return vals.map((_, i) => i + 1 < n ? null : vals.slice(i + 1 - n, i + 1).reduce((a, b) => a + b, 0) / n); }
-const shortGold = c => c >= 10000 ? (c / 10000).toLocaleString("fr-FR", {maximumFractionDigits: c >= 1e6 ? 0 : 1}) + " po" : c >= 100 ? Math.round(c / 100) + " pa" : c + " pc";
-function drawCandles(T) {
-  const svg = document.getElementById("tChart"), W = 800, H = 360, L = 8, R = 62, top = 12, ph = 240, vTop = 268, vh = 76;
-  const cs = T.candles;
-  if (!cs.length) { svg.innerHTML = `<text x="20" y="40">Pas encore de données.</text>`; return; }
-  const hi = Math.max(...cs.map(c => c[2])), lo = Math.min(...cs.map(c => c[3])), pad = (hi - lo) * 0.08 || hi * 0.02;
-  const y = v => top + (hi + pad - v) / ((hi + pad) - (lo - pad)) * ph;
-  const bw = (W - L - R) / cs.length, x = i => L + bw * i + bw / 2;
-  const vmax = Math.max(1, ...cs.map(c => c[6]));
-  let out = "";
-  for (let k = 0; k <= 4; k++) {
-    const v = lo - pad + ((hi + pad) - (lo - pad)) * k / 4, yy = y(v);
-    out += `<line x1="${L}" x2="${W - R}" y1="${yy}" y2="${yy}" stroke="var(--line)" stroke-dasharray="2 4"/><text x="${W - R + 6}" y="${yy + 4}">${shortGold(Math.round(v))}</text>`;
+const shortGold = c => c >= 10000 ? (c / 10000).toLocaleString("fr-FR", {maximumFractionDigits: c >= 1e6 ? 0 : c >= 1e5 ? 1 : 2}) + " po" : c >= 100 ? Math.round(c / 100) + " pa" : Math.round(c) + " pc";
+const VIEW = 42, PROJ = 6, FIT = 12;           // 7 jours de bougies de 4 h ; projection sur 24 h à partir des 12 dernières
+const TC = {};                                   // fichiers t/{id}.json déjà chargés
+const getT = id => TC[id] ? Promise.resolve(TC[id]) : fetch(`t/${id}.json`, {cache: "no-store"})
+  .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(T => (TC[id] = T));
+const rowOf = id => X && X.rows ? X.rows.find(r => r[0] === id) : null;
+const itemOf = id => { const r = rowOf(id); return {id, name: r ? r[1] : "Objet n° " + id, q: r ? r[16] : null, icon: r && r[2] ? (r[2].startsWith("http") ? r[2] : X.icon_base + r[2]) : null}; };
+const store = {
+  get(k, d) { try { const v = JSON.parse(localStorage.getItem("phenix." + k)); return v ?? d; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem("phenix." + k, JSON.stringify(v)); } catch (e) {} },
+};
+// Favoris par défaut : barre d'arcanite, cristal des arcanes, lotus noir, barre de thorium.
+let favs = store.get("favs", [12360, 12363, 13468, 12359].map((id, k) => ({id, added: k})));
+let favPer = store.get("favPer", "24h"), favSort = store.get("favSort", "best");
+const FAVPER = {"4h": ["4 h", 4], "24h": ["24 h", 24], "3j": ["3 j", 72], "7j": ["7 j", 168]};
+const S = {id: null, T: null, slots: [], a: 0, b: 0, cur: null, med: false, proj: true};
+
+// Bougies posées sur une grille régulière de 4 h : une tranche sans relevé reste vide.
+function slotsOf(T) {
+  const c = T.c;
+  if (!c.length) return [];
+  const t0 = c[0][0], out = [];
+  const n = Math.round((c[c.length - 1][0] - t0) / T.step) + 1;
+  for (let k = 0; k < n; k++) out.push({t: t0 + k * T.step, c: null});
+  c.forEach(x => { out[Math.round((x[0] - t0) / T.step)].c = x; });
+  return out;
+}
+const ohlc = (c, med) => med ? [c[5], c[6], c[7], c[8]] : [c[1], c[2], c[3], c[4]];
+function maOf(slots, n, med) {
+  return slots.map((s, i) => {
+    if (!s.c) return null;
+    const v = slots.slice(Math.max(0, i + 1 - n), i + 1).filter(s => s.c).map(s => ohlc(s.c, med)[3]);
+    return v.length >= Math.ceil(n * 0.6) ? v.reduce((a, b) => a + b, 0) / v.length : null;
+  });
+}
+// Droite des moindres carrés sur les FIT dernières clôtures, prolongée de PROJ bougies,
+// avec la marge d'erreur à 95 % d'une prédiction.
+function projection(slots, med) {
+  const pts = slots.map((s, i) => s.c ? [i, ohlc(s.c, med)[3]] : null).filter(Boolean).slice(-FIT);
+  if (pts.length < 4) return null;
+  const n = pts.length, mx = pts.reduce((a, p) => a + p[0], 0) / n, my = pts.reduce((a, p) => a + p[1], 0) / n;
+  const sxx = pts.reduce((a, p) => a + (p[0] - mx) ** 2, 0) || 1;
+  const slope = pts.reduce((a, p) => a + (p[0] - mx) * (p[1] - my), 0) / sxx, icp = my - slope * mx;
+  const sd = Math.sqrt(pts.reduce((a, p) => a + (p[1] - (icp + slope * p[0])) ** 2, 0) / Math.max(1, n - 2));
+  // La droite part de la dernière clôture avec la pente de la tendance ; la marge grandit avec la distance.
+  const last = slots.length - 1, c0 = ohlc(slots[last].c, med)[3], out = [];
+  for (let k = 0; k <= PROJ; k++) {
+    const i = last + k, v = c0 + slope * k, e = k ? 1.96 * sd * Math.sqrt(1 + 1 / n + (i - mx) ** 2 / sxx) : 0;
+    out.push([i, Math.max(0, v), Math.max(0, v - e), v + e]);
   }
-  cs.forEach((c, i) => {
-    const up = c[4] >= c[1], col = up ? "var(--up)" : "var(--down)";
-    out += `<line x1="${x(i)}" x2="${x(i)}" y1="${y(c[2])}" y2="${y(c[3])}" stroke="${col}"/>`;
-    const y1 = y(Math.max(c[1], c[4])), h = Math.max(1.5, Math.abs(y(c[1]) - y(c[4])));
-    out += `<rect x="${x(i) - bw * 0.35}" y="${y1}" width="${Math.max(1.5, bw * 0.7)}" height="${h}" fill="color-mix(in srgb, ${col} 35%, var(--bg))" stroke="${col}"><title>${new Date(c[0] * 1000).toLocaleString("fr-FR", {weekday: "short", hour: "2-digit", minute: "2-digit"})} : ouverture ${shortGold(c[1])}, haut ${shortGold(c[2])}, bas ${shortGold(c[3])}, clôture ${shortGold(c[4])}, ${c[6]} ventes estimées</title></rect>`;
-    const vhgt = c[6] / vmax * vh;
-    out += `<rect x="${x(i) - bw * 0.35}" y="${vTop + vh - vhgt}" width="${Math.max(1.5, bw * 0.7)}" height="${vhgt}" fill="var(--line)"/>`;
-  });
-  const closes = cs.map(c => c[4]);
-  [[7, "var(--ember)"], [25, "#d9c6b4"]].forEach(([n, col]) => {
-    const m = ma(closes, n), pts = m.map((v, i) => v == null ? null : `${x(i)},${y(v)}`).filter(Boolean);
-    if (pts.length > 1) out += `<polyline fill="none" stroke="${col}" stroke-width="1.8" points="${pts.join(" ")}"/>`;
-  });
-  out += `<text x="${W - R + 6}" y="${vTop + 10}">${vmax} u.</text>`;
-  const days = [...new Set(cs.map(c => new Date(c[0] * 1000).toDateString()))];
-  cs.forEach((c, i) => { const d = new Date(c[0] * 1000); if (i === 0 || d.toDateString() !== new Date(cs[i - 1][0] * 1000).toDateString()) out += `<text x="${x(i)}" y="${H - 4}">${d.toLocaleDateString("fr-FR", {day: "numeric", month: "short"})}</text>`; });
-  svg.innerHTML = out;
+  return out;
 }
-function drawDepth(T) {
-  const svg = document.getElementById("tDepth"), W = 400, H = 360, L = 52, R = 10, top = 12, B = 30;
-  const lv = T.depth;
-  if (!lv.length) { svg.innerHTML = `<text x="20" y="40">Aucune annonce.</text>`; return; }
-  let cum = 0; const pts = lv.map(([p, q]) => [p, cum += q]);
-  const p0 = pts[0][0], p1 = pts[pts.length - 1][0] || p0 + 1, qm = cum;
-  const x = p => L + (p - p0) / Math.max(1, p1 - p0) * (W - L - R), y = q => top + (1 - q / qm) * (H - top - B);
-  let d = `M${x(p0)},${y(0)}`;
-  pts.forEach(([p, q], i) => { d += ` L${x(p)},${y(i ? pts[i - 1][1] : 0)} L${x(p)},${y(q)}`; });
-  let out = `<path d="${d} L${x(p1)},${y(0)} Z" fill="color-mix(in srgb, var(--ember) 10%, transparent)" stroke="var(--ember)" stroke-width="1.5"/>`;
-  out += `<text x="4" y="${top + 10}">${n(qm)} u.</text><text x="${L}" y="${H - 8}">${shortGold(p0)}</text><text x="${W - R}" y="${H - 8}" text-anchor="end">${shortGold(p1)}</text>`;
+
+function drawChart() {
+  // Le dessin suit la largeur réelle du graphique : textes lisibles aussi sur téléphone.
+  const svg = document.getElementById("tChart"), W = S.W = Math.round(Math.max(320, Math.min(1100, svg.getBoundingClientRect().width || 900)));
+  const H = W < 600 ? 330 : 420, L = 8, R = 70, top = 14, ph = Math.round(H * 0.64), vTop = ph + 34, vh = H - vTop - 36;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  const sl = S.slots;
+  if (!sl.length) { svg.innerHTML = `<text x="20" y="40">Pas encore de données pour cet objet.</text>`; return; }
+  const proj = S.proj ? projection(sl, S.med) : null;
+  const a = S.a, b = S.b;                                       // indices visibles (b peut dépasser la fin : projection)
+  const vis = sl.slice(a, Math.min(b, sl.length - 1) + 1).filter(s => s.c);
+  const pv = proj ? proj.filter(p => p[0] >= a && p[0] <= b) : [];
+  const ma7 = maOf(sl, 7, S.med), ma25 = maOf(sl, 25, S.med);
+  let hi = Math.max(...vis.map(s => ohlc(s.c, S.med)[1]), ...pv.map(p => p[3]));
+  let lo = Math.min(...vis.map(s => ohlc(s.c, S.med)[2]), ...pv.map(p => p[2]));
+  if (!isFinite(hi)) { hi = 1; lo = 0; }
+  const pad = (hi - lo) * 0.06 || hi * 0.02 || 1;
+  hi += pad; lo = Math.max(0, lo - pad);
+  const y = v => top + (hi - v) / (hi - lo) * ph;
+  const span = b - a + 1, bw = (W - L - R) / span, x = i => L + bw * (i - a) + bw / 2;
+  const vmax = Math.max(1, ...sl.slice(a, b + 1).map(s => s.c ? s.c[11] : 0));
+  let out = `<defs><clipPath id="tClip"><rect x="${L}" y="0" width="${W - L - R}" height="${H}"/></clipPath><clipPath id="tClipP"><rect x="${L}" y="${top - 6}" width="${W - L - R}" height="${ph + 12}"/></clipPath></defs>`;
+  for (let k = 0; k <= 4; k++) {
+    const v = lo + (hi - lo) * k / 4, yy = y(v).toFixed(1);
+    out += `<line x1="${L}" x2="${W - R}" y1="${yy}" y2="${yy}" stroke="var(--line)" stroke-dasharray="2 4"/><text x="${W - R + 6}" y="${+yy + 4}">${shortGold(v)}</text>`;
+  }
+  out += `<line x1="${L}" x2="${W - R}" y1="${vTop - 8}" y2="${vTop - 8}" stroke="var(--line)"/>`;
+  out += `<g clip-path="url(#tClip)">`;
+  if (S.cur != null && S.cur >= a && S.cur <= b) out += `<rect x="${(x(S.cur) - bw / 2).toFixed(1)}" y="${top - 6}" width="${bw.toFixed(1)}" height="${vTop + vh - top + 6}" fill="rgba(255,122,28,.08)"/>`;
+  const w = Math.max(1.5, bw * 0.66);
+  for (let i = a; i <= Math.min(b, sl.length - 1); i++) {
+    const c = sl[i].c;
+    if (!c) continue;
+    const [o, h, l, cl] = ohlc(c, S.med), up = cl >= o, col = up ? "var(--up)" : "var(--down)", xi = x(i);
+    out += `<line x1="${xi.toFixed(1)}" x2="${xi.toFixed(1)}" y1="${y(h).toFixed(1)}" y2="${y(l).toFixed(1)}" stroke="${col}"/>`;
+    out += `<rect x="${(xi - w / 2).toFixed(1)}" y="${y(Math.max(o, cl)).toFixed(1)}" width="${w.toFixed(1)}" height="${Math.max(1.5, Math.abs(y(o) - y(cl))).toFixed(1)}" fill="color-mix(in srgb, ${col} ${up ? 30 : 55}%, var(--bg))" stroke="${col}"/>`;
+    const vhg = c[11] / vmax * vh;
+    out += `<rect x="${(xi - w / 2).toFixed(1)}" y="${(vTop + vh - vhg).toFixed(1)}" width="${w.toFixed(1)}" height="${vhg.toFixed(1)}" fill="${i === S.cur ? "#a3864a" : "#6b5646"}"/>`;
+  }
+  [[ma7, "var(--ember)"], [ma25, "#d9c6b4"]].forEach(([m, col]) => {
+    let d = "", pen = false;
+    for (let i = Math.max(0, a - 1); i <= Math.min(b + 1, sl.length - 1); i++) {
+      if (m[i] == null) continue;
+      d += `${pen ? "L" : "M"}${x(i).toFixed(1)},${y(m[i]).toFixed(1)}`; pen = true;
+    }
+    if (d) out += `<path d="${d}" fill="none" stroke="${col}" stroke-width="1.6"/>`;
+  });
+  if (proj) {
+    out += `</g><g clip-path="url(#tClipP)">`;
+    const band = proj.map(p => `${x(p[0]).toFixed(1)},${y(p[3]).toFixed(1)}`).concat(proj.slice().reverse().map(p => `${x(p[0]).toFixed(1)},${y(p[2]).toFixed(1)}`));
+    out += `<polygon points="${band.join(" ")}" fill="color-mix(in srgb, var(--flame) 12%, transparent)" stroke="none"/>`;
+    out += `<polyline points="${proj.map(p => `${x(p[0]).toFixed(1)},${y(p[1]).toFixed(1)}`).join(" ")}" fill="none" stroke="var(--flame)" stroke-width="1.6" stroke-dasharray="5 4"/>`;
+  }
+  out += `</g><text x="${W - R + 6}" y="${vTop + 10}">${n(vmax)} u.</text><text x="${W - R + 6}" y="${vTop + 24}">disparues</text>`;
+  for (let i = a; i <= b; i++) {
+    const t = (sl[0].t + i * S.T.step) * 1000, d = new Date(t);
+    if (d.getHours() < 4 && bw * 6 > 40) out += `<line x1="${(x(i) - bw / 2).toFixed(1)}" x2="${(x(i) - bw / 2).toFixed(1)}" y1="${vTop + vh}" y2="${vTop + vh + 6}" stroke="var(--line2)"/><text x="${(x(i) - bw / 2 + 3).toFixed(1)}" y="${H - 6}">${d.toLocaleDateString("fr-FR", {weekday: "short", day: "numeric"})}</text>`;
+  }
+  if (S.cur != null && S.cur >= a && S.cur <= b && sl[S.cur] && sl[S.cur].c) {
+    const cl = ohlc(sl[S.cur].c, S.med)[3], yy = y(cl).toFixed(1);
+    out += `<line x1="${L}" x2="${W - R}" y1="${yy}" y2="${yy}" stroke="var(--ember)" stroke-dasharray="1 3"/><rect x="${W - R + 1}" y="${+yy - 9}" width="${R - 2}" height="18" fill="#3f0d08" stroke="#a3864a"/><text x="${W - R + 6}" y="${+yy + 4}" style="fill:var(--ink)">${shortGold(cl)}</text>`;
+  }
   svg.innerHTML = out;
+  drawReadout(proj);
 }
+
+function drawReadout(proj) {
+  const el = document.getElementById("tOhlc"), sl = S.slots, i = S.cur;
+  if (i == null) { el.innerHTML = ""; return; }
+  if (i >= sl.length) {
+    const p = proj && proj.find(p => p[0] === i);
+    el.innerHTML = p ? `<span class="when">Projection, ${esc(new Date((sl[0].t + i * S.T.step) * 1000).toLocaleString("fr-FR", {weekday: "short", hour: "2-digit", minute: "2-digit"}))}</span><span>Prix estimé <b>${money(p[1])}</b></span><span>Marge à 95 % <b>${money(p[2])}</b> à <b>${money(p[3])}</b></span>` : "";
+    return;
+  }
+  const s = sl[i], t = new Date(s.t * 1000), t2 = new Date((s.t + S.T.step) * 1000);
+  const span = `${t.toLocaleString("fr-FR", {weekday: "short", day: "numeric", hour: "2-digit", minute: "2-digit"})} à ${t2.toLocaleTimeString("fr-FR", {hour: "2-digit", minute: "2-digit"})}`;
+  if (!s.c) { el.innerHTML = `<span class="when">${esc(span)}</span><span>Aucun relevé dans cette tranche.</span>`; return; }
+  const [o, h, l, c] = ohlc(s.c, S.med), ch = o ? c / o - 1 : null;
+  el.innerHTML = `<span class="when">${esc(span)}</span><span>Ouv. <b>${money(o)}</b></span><span>Haut <b>${money(h)}</b></span><span>Bas <b>${money(l)}</b></span><span>Clôt. <b>${money(c)}</b> <span class="${cls(ch)}">${pct(ch)}</span></span>` +
+    `<span>Disparues <b>${n(s.c[11])}</b></span><span>Annoncées <b>${n(s.c[12])}</b></span><span>En vente <b>${n(s.c[9])}</b> u.</span>`;
+}
+
+function drawStats() {
+  const sl = S.slots, a = S.a, b = Math.min(S.b, sl.length - 1);
+  const vis = sl.slice(a, b + 1).filter(s => s.c);
+  if (!vis.length) { document.getElementById("tStats").innerHTML = ""; return; }
+  const first = ohlc(vis[0].c, S.med)[0], last = ohlc(vis[vis.length - 1].c, S.med)[3];
+  const hiS = vis.reduce((m, s) => ohlc(s.c, S.med)[1] > ohlc(m.c, S.med)[1] ? s : m), loS = vis.reduce((m, s) => ohlc(s.c, S.med)[2] < ohlc(m.c, S.med)[2] ? s : m);
+  const d = s => new Date(s.t * 1000).toLocaleDateString("fr-FR", {weekday: "short", day: "numeric"});
+  const sum = k => vis.reduce((x, s) => x + s.c[k], 0);
+  const hours = Math.round((Math.min(S.b, sl.length - 1) - a + 1) * S.T.step / 3600);
+  const per = hours >= 48 ? Math.round(hours / 24) + " j" : hours + " h";
+  document.getElementById("tStats").innerHTML = [
+    [S.med ? "Prix médian" : "Prix le plus bas", money(last)],
+    ["Variation " + per, `<span class="${cls(last / first - 1)}">${pct(last / first - 1)}</span>`],
+    ["Plus haut " + per, money(ohlc(hiS.c, S.med)[1]) + `<small class="d">${esc(d(hiS))}</small>`],
+    ["Plus bas " + per, money(ohlc(loS.c, S.med)[2]) + `<small class="d">${esc(d(loS))}</small>`],
+    ["Annoncées " + per, n(sum(12)) + " u."],
+    ["Disparues " + per, n(sum(11)) + " u."],
+  ].map(([l, v]) => `<div><span>${l}</span><b>${v}</b></div>`).join("");
+}
+
+function drawDepth() {
+  const T = S.T, body = document.getElementById("tDepth"), note = document.getElementById("tDepthNote");
+  if (!T.depth.length) { body.innerHTML = `<tr><td colspan="4" class="empty">Aucune annonce en ce moment.</td></tr>`; note.textContent = ""; return; }
+  const rows = T.depth.map(([p, q]) => [p, q]);
+  const wall = T.wall, wallIn = wall && rows.some(r => r[0] === wall[0]);
+  const qmax = Math.max(...rows.map(r => r[1]), wall ? wall[1] : 0);
+  let cum = 0, cost = 0;
+  const line = ([p, q], cls) => { cum += q; cost += p * q; return `<tr class="${cls || ""}"><td>${money(p)}</td><td class="q" style="--w:${(q / qmax * 100).toFixed(1)}%">${n(q)}</td><td>${n(cum)}</td><td class="gold">${shortGold(cost)}</td></tr>`; };
+  let html = rows.map(r => line(r, wallIn && r[0] === wall[0] ? "wall" : "")).join("");
+  if (wall && !wallIn) {
+    cum = wall[2]; cost = wall[3];
+    html += `<tr class="gap"><td colspan="4">⋯</td></tr>` + line([wall[0], wall[1]], "wall");
+  }
+  body.innerHTML = html;
+  note.innerHTML = `${n(T.on_sale)} u. en vente sur ${n(T.n_levels)} prix` + (wall
+    ? `. Mur : <b>${n(wall[1])} u.</b> à ${money(wall[0])}${wall[2] ? `, ${n(wall[2])} u. en dessous (${money(wall[3])} pour tout acheter)` : ", c'est déjà le prix le plus bas"}.` : ".");
+}
+
+function drawTerminal() { drawChart(); drawStats(); }
+function resetView(keepOpts) {
+  const len = S.slots.length + (S.proj ? PROJ : 0);
+  S.b = len - 1; S.a = Math.max(0, len - VIEW - (S.proj ? PROJ : 0));
+  S.cur = S.slots.length ? S.slots.length - 1 : null;
+  if (!keepOpts) { S.med = false; S.proj = true; document.getElementById("tMed").checked = false; document.getElementById("tProj").checked = true; resetView(true); }
+}
+function zoom(f, center) {
+  const len = S.slots.length + (S.proj ? PROJ : 0), span = S.b - S.a + 1;
+  const ns = Math.max(6, Math.min(len, Math.round(span * f)));
+  const c = center ?? (S.cur ?? (S.a + S.b) / 2), r = (c - S.a) / span;
+  S.a = Math.round(c - r * ns); S.b = S.a + ns - 1;
+  if (S.a < 0) { S.b -= S.a; S.a = 0; }
+  if (S.b > len - 1) { S.a -= S.b - (len - 1); S.b = len - 1; S.a = Math.max(0, S.a); }
+  drawTerminal();
+}
+function pan(d) {
+  const len = S.slots.length + (S.proj ? PROJ : 0), span = S.b - S.a;
+  S.a = Math.max(0, Math.min(len - 1 - span, S.a + d)); S.b = S.a + span;
+  drawTerminal();
+}
+function slotAt(ev) {
+  const svg = document.getElementById("tChart"), pt = svg.createSVGPoint();
+  pt.x = ev.clientX; pt.y = ev.clientY;
+  const p = pt.matrixTransform(svg.getScreenCTM().inverse());
+  const bw = ((S.W || 900) - 8 - 70) / (S.b - S.a + 1);
+  return Math.max(S.a, Math.min(S.b, S.a + Math.floor((p.x - 8) / bw)));
+}
+{
+  const svg = document.getElementById("tChart");
+  let drag = null;
+  svg.addEventListener("pointermove", e => {
+    if (!S.T) return;
+    if (drag) {
+      const d = drag.slot - slotAt(e);
+      if (d) { pan(d); drag.slot = slotAt(e); }
+      return;
+    }
+    const i = slotAt(e);
+    if (i !== S.cur) { S.cur = i; drawChart(); }
+  });
+  svg.addEventListener("pointerdown", e => {
+    if (!S.T) return;
+    if (e.pointerType === "mouse") { drag = {slot: slotAt(e)}; svg.setPointerCapture(e.pointerId); }
+    else { S.cur = slotAt(e); drawChart(); }                    // toucher : lire la bougie touchée
+  });
+  svg.addEventListener("pointerup", () => { drag = null; });
+  svg.addEventListener("wheel", e => { if (!S.T) return; e.preventDefault(); zoom(e.deltaY > 0 ? 1.25 : 0.8, slotAt(e)); }, {passive: false});
+  svg.addEventListener("keydown", e => {
+    if (!S.T) return;
+    const last = S.slots.length - 1 + (S.proj ? PROJ : 0);
+    let i = S.cur ?? S.slots.length - 1;
+    if (e.key === "ArrowLeft") i = Math.max(0, i - 1);
+    else if (e.key === "ArrowRight") i = Math.min(last, i + 1);
+    else if (e.key === "Home") i = S.a;
+    else if (e.key === "End") i = S.slots.length - 1;
+    else if (e.key === "+" || e.key === "=") return e.preventDefault(), zoom(0.8);
+    else if (e.key === "-") return e.preventDefault(), zoom(1.25);
+    else if (e.key === "0" || e.key === "Escape") return e.preventDefault(), resetView(true), drawTerminal();
+    else return;
+    e.preventDefault();
+    S.cur = i;
+    if (i < S.a) pan(i - S.a); else if (i > S.b) pan(i - S.b); else drawChart();
+  });
+  document.getElementById("tMed").addEventListener("change", e => { S.med = e.target.checked; S.T && drawTerminal(); });
+  document.getElementById("tProj").addEventListener("change", e => { S.proj = e.target.checked; if (S.T) { resetView(true); drawTerminal(); } });
+  document.getElementById("tWatch").addEventListener("change", e => { e.target.checked ? addFav(S.id) : removeFav(S.id); });
+  document.getElementById("tReset").addEventListener("click", () => { if (S.T) { resetView(false); drawTerminal(); } });
+}
+
+let rsz;
+window.addEventListener("resize", () => { clearTimeout(rsz); rsz = setTimeout(() => { if (S.T && !document.getElementById("tab-terminal").hidden) drawChart(); }, 120); });
+
+// ----- Favoris -----
+function favChange(T) {
+  const c = T.c;
+  if (!c.length) return [null, null];
+  const last = c[c.length - 1], price = last[4], h = FAVPER[favPer][1];
+  const target = last[0] - h * 3600;
+  let ref = null;
+  for (const x of c) if (x[0] <= target) ref = x;
+  if (!ref && h >= 72 && c[0][0] < last[0]) ref = c[0];              // historique plus court que la période
+  return [price, ref && ref[4] ? price / ref[4] - 1 : null];
+}
+function saveFavs() { store.set("favs", favs); }
+function addFav(id) {
+  if (!id || favs.some(f => f.id === id)) return;
+  favs.push({id, added: Date.now()}); saveFavs(); renderFavs();
+}
+function removeFav(id) { favs = favs.filter(f => f.id !== id); saveFavs(); renderFavs(); }
+function renderFavs() {
+  document.getElementById("favCount").textContent = favs.length ? n(favs.length) : "";
+  document.getElementById("favPer").innerHTML = Object.entries(FAVPER).map(([k, [l]]) => `<button data-k="${k}" aria-pressed="${k === favPer}">${l}</button>`).join("");
+  document.getElementById("favSort").value = favSort;
+  document.getElementById("tWatch").checked = favs.some(f => f.id === S.id);
+  const list = document.getElementById("favList");
+  if (!favs.length) { list.innerHTML = `<div class="empty">Aucun favori. Ajoute un objet ci-dessus ou coche « Surveiller ».</div>`; return; }
+  Promise.all(favs.map(f => getT(f.id).then(T => [f, ...favChange(T)]).catch(() => [f, null, null]))).then(rows => {
+    const by = {
+      best: (a, b) => (b[2] ?? -Infinity) - (a[2] ?? -Infinity),
+      worst: (a, b) => (a[2] ?? Infinity) - (b[2] ?? Infinity),
+      price: (a, b) => (b[1] ?? -1) - (a[1] ?? -1),
+      name: (a, b) => itemOf(a[0].id).name.localeCompare(itemOf(b[0].id).name, "en"),
+      added: (a, b) => b[0].added - a[0].added,
+    }[favSort];
+    rows.sort(by);
+    list.innerHTML = rows.map(([f, price, ch]) => {
+      const it = itemOf(f.id);
+      return `<li data-id="${f.id}" aria-current="${f.id === S.id}" tabindex="0">${icon(it)}<span class="nm${qc(it)}" title="${esc(it.name)}">${esc(it.name)}</span>
+        <span class="r">${price != null ? `<span class="gold">${shortGold(price)}</span>` : "<span class=\"flat\">absent</span>"}<b class="${cls(ch)}">${pct(ch)}</b></span>
+        <button class="x" data-rm="${f.id}" aria-label="Retirer ${esc(it.name)} des favoris" title="Retirer">×</button></li>`;
+    }).join("");
+  });
+}
+{
+  const list = document.getElementById("favList");
+  list.addEventListener("click", e => {
+    const rm = e.target.closest("[data-rm]");
+    if (rm) return removeFav(Number(rm.dataset.rm));
+    const li = e.target.closest("li[data-id]");
+    if (li) openTerminal(Number(li.dataset.id));
+  });
+  list.addEventListener("keydown", e => { const li = e.target.closest("li[data-id]"); if (li && e.key === "Enter") openTerminal(Number(li.dataset.id)); });
+  document.getElementById("favPer").addEventListener("click", e => { const b = e.target.closest("button[data-k]"); if (b) { favPer = b.dataset.k; store.set("favPer", favPer); renderFavs(); } });
+  document.getElementById("favSort").addEventListener("change", e => { favSort = e.target.value; store.set("favSort", favSort); renderFavs(); });
+  const add = () => {
+    const inp = document.getElementById("favAdd"), v = inp.value.trim().toLowerCase();
+    const r = X && X.rows && X.rows.find(r => r[1].toLowerCase() === v);
+    if (r) { addFav(r[0]); inp.value = ""; }
+  };
+  document.getElementById("favAddBtn").addEventListener("click", add);
+  document.getElementById("favAdd").addEventListener("keydown", e => { if (e.key === "Enter") add(); });
+  document.getElementById("favCopy").addEventListener("click", () => {
+    // Format d'import des listes d'achat d'Auctionator : nom de la liste, puis chaque objet entre guillemets (recherche exacte), séparés par ^.
+    const names = favs.map(f => itemOf(f.id).name).filter(nm => !nm.startsWith("Objet n° "));
+    const txt = ["Phenix", ...names.map(nm => `"${nm}"`)].join("^");
+    const msg = document.getElementById("favCopied");
+    const done = ok => { msg.hidden = false; msg.textContent = ok ? `${n(names.length)} objets copiés. En jeu : Auctionator, onglet Shopping, Import, puis colle.` : "Copie impossible : " + txt; };
+    (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(() => done(true), () => done(false));
+  });
+}
+
 function openTerminal(id) {
-  const r = X && X.rows ? X.rows.find(r => r[0] === id) : null;
+  const it = itemOf(id);
   tab("terminal");
   history.replaceState(null, "", "#terminal-" + id);
-  document.getElementById("tName").textContent = r ? r[1] : "Objet n° " + id;
-  document.getElementById("tq").value = r ? r[1] : "";
-  fetch(`t/${id}.json`, {cache: "no-store"}).then(x => { if (!x.ok) throw new Error(x.status); return x.json(); }).then(T => {
-    const cs = T.candles, last = cs[cs.length - 1], first = cs[0];
-    document.getElementById("tMeta").innerHTML = r ? `${link({id, name: "Fiche Wowhead"})}` : "";
-    document.getElementById("tStats").innerHTML = last ? [
-      ["Prix de marché", money(last[4])], ["Depuis le début", `<span class="${cls(last[4] / first[1] - 1)}">${pct(last[4] / first[1] - 1)}</span>`],
-      ["Plus haut", money(Math.max(...cs.map(c => c[2])))], ["Plus bas", money(Math.min(...cs.map(c => c[3])))],
-      ["En vente", n(last[5]) + " u."], ["Ventes estimées 24 h", n(cs.filter(c => c[0] > last[0] - 86400).reduce((a, c) => a + c[6], 0)) + " u."]
-    ].map(([l, v]) => `<div><span>${l}</span><b>${v}</b></div>`).join("") : "";
-    drawCandles(T); drawDepth(T);
-  }).catch(e => { document.getElementById("tMeta").textContent = "Pas de données pour cet objet (" + e.message + ")."; });
+  S.id = id;
+  const h = document.getElementById("tName");
+  h.textContent = it.name;
+  document.getElementById("tq").value = "";
+  document.getElementById("tMeta").innerHTML = `${link({id, name: "Fiche Wowhead"})}. Dernier relevé ${esc(when(X.snapshot_at || D.snapshot_at))}.`;
+  renderFavs();
+  getT(id).then(T => {
+    if (S.id !== id) return;
+    S.T = T; S.slots = slotsOf(T);
+    resetView(true);
+    drawTerminal(); drawDepth();
+  }).catch(e => {
+    S.T = null; S.slots = [];
+    document.getElementById("tChart").innerHTML = `<text x="20" y="40">Pas de données pour cet objet.</text>`;
+    ["tStats", "tDepth", "tOhlc", "tDepthNote"].forEach(k => document.getElementById(k).innerHTML = "");
+    document.getElementById("tMeta").textContent = "Pas de données pour cet objet (" + e.message + ").";
+  });
 }
 function initTerminal(id) {
   const go = () => {
     document.getElementById("tlist").innerHTML = X.rows.map(r => `<option value="${esc(r[1])}">`).join("");
-    openTerminal(id || X.rows[0][0]);
+    openTerminal(id || S.id || (favs[0] && favs[0].id) || X.rows[0][0]);
   };
+  tab("terminal");
   if (X && X.rows && X.rows.length) go(); else { X = null; loadExpert(go); }
 }
 document.getElementById("tq").addEventListener("change", e => {
