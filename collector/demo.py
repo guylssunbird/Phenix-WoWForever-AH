@@ -107,6 +107,7 @@ def main() -> None:
     data["notes"].insert(0, "DONNÉES FICTIVES : générées par simulation, aucun prix ne vient du jeu.")
     expert = data.pop("_expert")
     data.pop("_crafts", None)
+    data.pop("_consumables", None)
     expert["demo"] = True
     os.makedirs(os.path.dirname(a.out) or ".", exist_ok=True)
     with open(os.path.join(os.path.dirname(a.out) or ".", "expert.json"), "w", encoding="utf-8") as f:
