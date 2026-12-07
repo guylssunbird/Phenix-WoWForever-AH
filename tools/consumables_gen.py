@@ -91,33 +91,49 @@ C = {
  277502:("autre","Scroll of Imbue Precision","UNCOMMON","inv_10_inscription2_repcontracts_scroll_02_uprez_color4","+1 % critique, 1 h."),
  277493:("autre","Scroll of Cat Familiar","COMMON","inv_10_inscription2_repcontracts_scroll_02_uprez_color1","Familier chat, +12 Intelligence, 1 h."),
  10305:("autre","Scroll of Protection IV","COMMON","inv_scroll_07","+240 Armure, 30 min."),
+ # Juju : liés quand ramassés, jamais à l'HV. Witch Doctor Mau'ari (Berceau-de-l'Hiver) donne 3 Juju contre 3 E'ko (quêtes répétables 4801-4807).
+ 12451:("juju","Juju Power","COMMON","inv_misc_monsterscales_11","+30 Force, 30 min."),
+ 12460:("juju","Juju Might","COMMON","inv_misc_monsterscales_07","+40 puissance d'attaque en mêlée et à distance, 10 min."),
+ 12450:("juju","Juju Flurry","COMMON","inv_misc_monsterscales_17","+3 % vitesse d'attaque pendant 20 s."),
+ 12458:("juju","Juju Guile","COMMON","inv_misc_monsterscales_13","+30 Intelligence, 30 min."),
+ 12459:("juju","Juju Escape","COMMON","inv_misc_monsterscales_17","+5 % esquive pendant 10 s."),
+ 12455:("juju","Juju Ember","COMMON","inv_misc_monsterscales_15","+15 résistance au feu, 10 min."),
+ 12457:("juju","Juju Chill","COMMON","inv_misc_monsterscales_09","+15 résistance au givre, 10 min."),
 }
+# E'ko (échangeables, en vente à l'HV) : juju -> (E'ko, nom anglais, quête). Vérifié sur Wowhead Forever le 7/12 : 3 E'ko donnent 3 Juju.
+EKO = {
+ 12451:(12431,"Winterfall E'ko",4802), 12460:(12436,"Frostmaul E'ko",4806), 12450:(12430,"Frostsaber E'ko",4801),
+ 12458:(12433,"Wildkin E'ko",4807), 12459:(12435,"Ice Thistle E'ko",4805), 12455:(12432,"Shardtooth E'ko",4803),
+ 12457:(12434,"Chillwind E'ko",4804),
+}
+JUJU = "Lié quand ramassé : achète l'E'ko à l'HV et rends-le à Witch Doctor Mau'ari (1 E'ko = 1 Juju)."
+FW = "Sur Classic, ne se cumulait pas avec Winterfall Firewater : à vérifier sur Forever."
 NAT = "Bonus seulement à Hyjal et aux Profondeurs des Saisons ; ailleurs (Onyxia), prends l'alternative."
 CRIT = "Les élixirs de critique ne se cumulent pas entre eux : un seul."
 M, A, S = 0, 1, 2   # principal, alternative, situationnel
 G = "https://www.method.gg/wow-forever/class-guides/{}/enchants-and-consumables"
 W = "https://www.wowhead.com/forever/guide/classes/{}/enchants-consumables-pve-{}"
 def mel_str(): return [[12404,M,"Arme tranchante"],[12643,M,"Arme contondante"],[18262,A,"Pas encore vue à l'HV"]]
-war_dps = [[274275,M,NAT],[13510,A,"Pour Onyxia"],[13452,A,"Ajout : agilité et critique. "+CRIT],[250351,A,CRIT],[9206,A,""],[12820,A,"Puissance d'attaque"],
+war_dps = [[274275,M,NAT],[13510,A,"Pour Onyxia"],[13452,A,"Ajout : agilité et critique. "+CRIT],[250351,A,CRIT],[9206,A,""],[12820,A,"Puissance d'attaque"],[12451,M,JUJU],[12460,M,FW],[12450,A,""],
            [13442,M,""],[13446,S,""],[13934,M,""],[250071,A,""]] + mel_str()
 caster_mage = lambda scroll: [[13512,M,""],[13454,M,""],[250341,M,""],[250335,M,""],[250338,A,CRIT],[250937,M,""],[13444,M,""],[13446,S,""],
-           [13935,M,""],[13933,A,""],[20749,M,"Pas encore vue à l'HV"],[20750,A,"En attendant l'huile brillante"],[scroll,M,""],[277493,M,""],[10305,A,""],[20520,A,""]]
+           [13935,M,""],[13933,A,""],[20749,M,"Pas encore vue à l'HV"],[20750,A,"En attendant l'huile brillante"],[scroll,M,""],[277493,M,""],[10305,A,""],[20520,A,""],[12458,A,JUJU]]
 lock = [[274274,M,NAT],[13512,A,"Pour Onyxia"],[9264,M,""],[13454,M,""],[250937,M,""],[18253,M,""],[20008,S,"Pas encore vue à l'HV"],
-        [13935,M,""],[13933,A,""],[20749,M,"Pas encore vue à l'HV"],[20750,A,""],[20520,M,""]]
+        [13935,M,""],[13933,A,""],[20749,M,"Pas encore vue à l'HV"],[20750,A,""],[20520,M,""],[12458,A,JUJU]]
 rogue = [[274273,M,NAT],[13510,A,"Pour Onyxia"],[13452,M,CRIT],[9187,A,""],[250943,M,""],[13446,M,""],
          [250072,M,"Viande exclusive à Forever"],[13928,A,"+1 % critique (choix de Method)"],[2892,M,"Fabriqué par le voleur lui-même"],[6947,M,"Fabriqué par le voleur lui-même"],[18262,A,"Pas encore vue à l'HV"],
-         [7676,M,""],[14530,M,""],[10646,S,"Ingénieur"]]
+         [7676,M,""],[14530,M,""],[10646,S,"Ingénieur"],[12460,M,JUJU+" "+FW],[12450,A,""],[12451,A,""],[12459,S,"Esquive"]]
 hunter = [[274274,M,"Bonus seulement à Hyjal et aux Profondeurs des Saisons. Aucun flacon classique n'aide vraiment le chasseur à Onyxia."],[274273,A,"Même zone que Flask of Natural Aggression."],[250328,M,"Agilité et intelligence"],[13452,A,CRIT],[250341,A,""],[250943,M,""],[250955,S,"Contre les bêtes"],[13444,M,""],
           [250072,M,"Viande exclusive à Forever"],[13932,A,""],[12217,A,""],[274388,M,"Arme à feu"],[274387,M,"Arc"],
-          [279272,S,"Permanent, ingénieur"],[18283,S,"Permanent, ingénieur"],[18588,S,"Ingénieur"],[20520,A,""]]
+          [279272,S,"Permanent, ingénieur"],[18283,S,"Permanent, ingénieur"],[18588,S,"Ingénieur"],[20520,A,""],[12460,M,"Compte aussi à distance. "+JUJU],[12458,A,"Intelligence : mana"]]
 heal = lambda flask_alt: [[13511,M,""],[274276,A,NAT] if flask_alt else None,[250333,M,""],[250341,M,""],[13447,A,""],[13444,M,""],[18253,M,""],[250949,A,""],
-          [249870,M,""],[238639,A,"Pas encore vue à l'HV"],[20748,M,"Pas encore vue à l'HV"],[20749,A,"Pas encore vue à l'HV"],[20520,M,""]]
+          [249870,M,""],[238639,A,"Pas encore vue à l'HV"],[20748,M,"Pas encore vue à l'HV"],[20749,A,"Pas encore vue à l'HV"],[20520,M,""],[12458,A,JUJU]]
 CLASSES = [
  ("Guerrier", [
    ("Armes","DPS mêlée",war_dps,G.format("arms-warrior"),"likely"),
    ("Fureur","DPS mêlée",war_dps,G.format("fury-warrior"),"likely"),
    ("Protection","Tank",[[274275,M,NAT],[13510,A,"Pour Onyxia"],[250329,M,""],[13445,A,""],[250335,A,""],[13455,M,""],[13446,M,""],[5634,S,""],
-      [250068,M,""],[21151,M,""],[12217,A,""]] + mel_str(),G.format("protection-warrior"),"likely")]),
+      [250068,M,""],[21151,M,""],[12217,A,""],[12451,M,JUJU],[12460,M,FW],[12459,S,"Esquive"]] + mel_str(),G.format("protection-warrior"),"likely")]),
  ("Voleur", [
    ("Assassinat","DPS mêlée",rogue,G.format("assassination-rogue"),"likely"),
    ("Combat","DPS mêlée",rogue,G.format("combat-rogue"),"likely"),
@@ -138,26 +154,26 @@ CLASSES = [
    ("Discipline","Soigneur",heal(True),None,"guessing"),
    ("Sacré","Soigneur",heal(True),None,"guessing"),
    ("Ombre","Lanceur",[[13512,M,""],[250337,M,CRIT],[13454,M,""],[9264,M,""],[250341,M,""],[250335,A,""],[250937,M,""],[13444,M,""],[3387,S,"Perd la menace"],[5634,S,""],
-      [13935,M,""],[20749,M,"Pas encore vue à l'HV"],[20750,A,""],[20520,A,""]],G.format("shadow-priest"),"likely")]),
+      [13935,M,""],[20749,M,"Pas encore vue à l'HV"],[20750,A,""],[20520,A,""],[12458,A,JUJU]],G.format("shadow-priest"),"likely")]),
  ("Druide", [
    ("Équilibre","Lanceur",[[13512,M,""],[250337,M,CRIT],[13454,M,""],[250343,M,""],[250341,M,""],[250335,A,""],[250937,M,""],[250954,S,"Contre les élémentaires"],[13444,M,""],
-      [250953,S,"Zone, en mêlée"],[13935,M,""],[20749,M,"Pas encore vue à l'HV"],[20750,A,""],[20520,M,""]],G.format("balance-druid"),"likely"),
+      [250953,S,"Zone, en mêlée"],[13935,M,""],[20749,M,"Pas encore vue à l'HV"],[20750,A,""],[20520,M,""],[12458,A,JUJU]],G.format("balance-druid"),"likely"),
    ("Farouche (DPS)","DPS mêlée",[[274274,M,NAT],[13510,A,"Pour Onyxia"],[13452,M,CRIT],[250351,A,CRIT],[12820,M,""],[246948,A,""],[13442,M,""],[250943,A,""],
-      [250072,M,"Viande exclusive à Forever"],[250071,A,""],[13932,A,""],[7676,S,""],[10646,S,"Ingénieur"],[20520,A,""]],G.format("feral-dps-druid"),"likely"),
+      [250072,M,"Viande exclusive à Forever"],[250071,A,""],[13932,A,""],[7676,S,""],[10646,S,"Ingénieur"],[20520,A,""],[12451,M,JUJU],[12460,M,FW]],G.format("feral-dps-druid"),"likely"),
    ("Farouche (tank)","Tank",[[13510,M,""],[274275,A,NAT],[250329,M,""],[13452,M,CRIT],[13454,A,"Renforce le chili"],[13455,M,""],[13446,M,""],
-      [250068,M,""],[21151,M,""],[12217,M,""],[10646,S,"Ingénieur"]],G.format("feral-tank-druid"),"likely"),
+      [250068,M,""],[21151,M,""],[12217,M,""],[10646,S,"Ingénieur"],[12451,M,JUJU],[12460,M,FW],[12459,S,"Esquive"]],G.format("feral-tank-druid"),"likely"),
    ("Restauration","Soigneur",heal(True),G.format("restoration-druid"),"likely")]),
  ("Paladin", [
    ("Sacré","Soigneur",heal(False),G.format("holy-paladin"),"likely"),
    ("Protection","Tank",[[13512,M,"Tank aux sorts"],[274275,A,NAT],[13510,A,""],[250329,M,""],[13454,M,""],[21546,M,""],[13445,A,""],[13455,M,""],[13444,M,""],[13446,M,""],[5634,S,""],
       [13935,M,""],[250068,A,""],[21151,M,""],[12217,M,""],[20750,M,""],[10646,S,"Ingénieur"],[20520,M,""]],G.format("protection-paladin"),"likely"),
    ("Vindicte","DPS mêlée",[[13512,M,""],[21546,M,""],[13454,M,""],[250351,M,CRIT],[250329,A,""],[250937,M,""],[250943,A,""],[13444,M,""],[13446,S,""],
-      [13933,M,""],[12217,M,""],[21151,A,""],[3824,M,""],[20749,A,"Pas encore vue à l'HV"],[12404,A,""],[12820,A,""],[20520,M,""]],W.format("paladin/retribution","dps"),"likely")]),
+      [13933,M,""],[12217,M,""],[21151,A,""],[3824,M,""],[20749,A,"Pas encore vue à l'HV"],[12404,A,""],[12820,A,""],[20520,M,""],[12451,A,JUJU],[12460,A,FW]],W.format("paladin/retribution","dps"),"likely")]),
  ("Chaman", [
    ("Élémentaire","Lanceur",[[13512,M,""],[13454,M,""],[250343,M,""],[250341,M,""],[250337,A,CRIT],[250937,M,""],[13444,M,""],
-      [13935,M,""],[13933,A,""],[20749,M,"Pas encore vue à l'HV"],[20750,A,""],[20520,M,""]],W.format("shaman/elemental","dps"),"guessing"),
+      [13935,M,""],[13933,A,""],[20749,M,"Pas encore vue à l'HV"],[20750,A,""],[20520,M,""],[12458,A,JUJU]],W.format("shaman/elemental","dps"),"guessing"),
    ("Amélioration","DPS mêlée",[[13512,M,"Choix de Wowhead"],[250351,M,CRIT],[9187,A,""],[13454,M,""],[250329,A,""],[250341,A,""],[12820,M,""],[246948,A,""],
-      [13444,M,""],[250943,A,""],[13928,M,""],[250072,A,"Viande exclusive à Forever"],[12217,A,""],[3824,M,""],[20520,M,""]],W.format("shaman/enhancement","dps"),"likely"),
+      [13444,M,""],[250943,A,""],[13928,M,""],[250072,A,"Viande exclusive à Forever"],[12217,A,""],[3824,M,""],[20520,M,""],[12451,M,JUJU],[12460,A,FW],[12450,A,""]],W.format("shaman/enhancement","dps"),"likely"),
    ("Restauration","Soigneur",heal(True),None,"guessing")]),
 ]
 specs = []
@@ -166,17 +182,21 @@ for cls, sl in CLASSES:
         p = [x for x in picks if x]
         for x in p: assert x[0] in C, x
         specs.append({"class": cls, "spec": spec, "role": role, "source": src, "confidence": conf, "picks": p})
+        assert len({x[0] for x in p}) == len(p), (cls, spec)
 out = {
  "_comment": "Consommables de raid de WoW Forever, par spé. Noms (anglais) et effets (français) : Wowhead Forever (patch 1.60.1). Choix par spé : guides Method et Wowhead Forever de novembre 2026. picks = [id, 0 principal | 1 alternative | 2 situationnel, note]. confidence guessing = spé sans guide de raid, liste adaptée d'une spé proche.",
  "notes": ["Sur Forever, flacon et élixirs se cumulent.",
            "Les flacons « Natural » (Flask of Natural…, exclusifs à Forever) ne donnent leur bonus qu'au mont Hyjal, au sommet d'Hyjal et aux Profondeurs des Saisons : pour Onyxia, reprends un flacon classique.",
-           "La nourriture de Forever donne +20 à une caractéristique (viandes exclusives) au lieu des anciens bonus de 10 ; le Grilled Squid donne désormais +1 % critique."],
- "categories": [["flacon","Flacons"],["elixir","Élixirs"],["potion","Potions"],["nourriture","Nourriture et boissons"],["arme","Armes : huiles, pierres, poisons"],["autre","Autres : runes, parchemins, munitions, explosifs"]],
- "items": {str(k): {"cat": v[0], "name": v[1], "q": v[2], "icon": v[3], "effect": v[4]} for k, v in C.items()},
+           "La nourriture de Forever donne +20 à une caractéristique (viandes exclusives) au lieu des anciens bonus de 10 ; le Grilled Squid donne désormais +1 % critique.",
+           "Les Juju sont liés quand ramassés et ne passent jamais à l'HV : leur prix, c'est celui des E'ko. Witch Doctor Mau'ari (Everlook) donne 3 Juju pour 3 E'ko ; il faut avoir fait sa quête Cache of Mau'ari avant."],
+ "categories": [["flacon","Flacons"],["elixir","Élixirs"],["potion","Potions"],["nourriture","Nourriture et boissons"],["arme","Armes : huiles, pierres, poisons"],["juju","Juju de Berceau-de-l'Hiver (prix des E'ko)"],["autre","Autres : runes, parchemins, munitions, explosifs"]],
+ "items": {str(k): {"cat": v[0], "name": v[1], "q": v[2], "icon": v[3], "effect": v[4],
+                    **({"via": {"id": EKO[k][0], "name": EKO[k][1], "per": 1, "quest": EKO[k][2]}} if k in EKO else {})} for k, v in C.items()},
  "specs": specs,
  "everyone": [[13457,M,"Onyxia : souffle de feu. Probable à chaque raid de 40."],[13513,S,"Résistances, combats magiques"],[5634,S,"Contre les étourdissements"],[3387,S,"Contre les dégâts physiques"],
-              [13456,S,""],[13458,S,""],[13459,S,""],[13461,S,""],[13446,M,"Tout le monde en garde quelques-unes"]],
+              [13456,S,""],[13458,S,""],[13459,S,""],[13461,S,""],[12455,S,"Onyxia, Ragnaros : feu. "+JUJU],[12457,S,"Combats de givre. "+JUJU],[13446,M,"Tout le monde en garde quelques-unes"]],
 }
 import sys
 json.dump(out, open(sys.argv[1], "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+assert all(k in C and C[k][0] == "juju" for k in EKO)
 print(len(C), "objets,", len(specs), "spés")

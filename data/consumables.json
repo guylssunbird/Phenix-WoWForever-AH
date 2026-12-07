@@ -3,7 +3,8 @@
  "notes": [
   "Sur Forever, flacon et élixirs se cumulent.",
   "Les flacons « Natural » (Flask of Natural…, exclusifs à Forever) ne donnent leur bonus qu'au mont Hyjal, au sommet d'Hyjal et aux Profondeurs des Saisons : pour Onyxia, reprends un flacon classique.",
-  "La nourriture de Forever donne +20 à une caractéristique (viandes exclusives) au lieu des anciens bonus de 10 ; le Grilled Squid donne désormais +1 % critique."
+  "La nourriture de Forever donne +20 à une caractéristique (viandes exclusives) au lieu des anciens bonus de 10 ; le Grilled Squid donne désormais +1 % critique.",
+  "Les Juju sont liés quand ramassés et ne passent jamais à l'HV : leur prix, c'est celui des E'ko. Witch Doctor Mau'ari (Everlook) donne 3 Juju pour 3 E'ko ; il faut avoir fait sa quête Cache of Mau'ari avant."
  ],
  "categories": [
   [
@@ -25,6 +26,10 @@
   [
    "arme",
    "Armes : huiles, pierres, poisons"
+  ],
+  [
+   "juju",
+   "Juju de Berceau-de-l'Hiver (prix des E'ko)"
   ],
   [
    "autre",
@@ -654,6 +659,97 @@
    "q": "COMMON",
    "icon": "inv_scroll_07",
    "effect": "+240 Armure, 30 min."
+  },
+  "12451": {
+   "cat": "juju",
+   "name": "Juju Power",
+   "q": "COMMON",
+   "icon": "inv_misc_monsterscales_11",
+   "effect": "+30 Force, 30 min.",
+   "via": {
+    "id": 12431,
+    "name": "Winterfall E'ko",
+    "per": 1,
+    "quest": 4802
+   }
+  },
+  "12460": {
+   "cat": "juju",
+   "name": "Juju Might",
+   "q": "COMMON",
+   "icon": "inv_misc_monsterscales_07",
+   "effect": "+40 puissance d'attaque en mêlée et à distance, 10 min.",
+   "via": {
+    "id": 12436,
+    "name": "Frostmaul E'ko",
+    "per": 1,
+    "quest": 4806
+   }
+  },
+  "12450": {
+   "cat": "juju",
+   "name": "Juju Flurry",
+   "q": "COMMON",
+   "icon": "inv_misc_monsterscales_17",
+   "effect": "+3 % vitesse d'attaque pendant 20 s.",
+   "via": {
+    "id": 12430,
+    "name": "Frostsaber E'ko",
+    "per": 1,
+    "quest": 4801
+   }
+  },
+  "12458": {
+   "cat": "juju",
+   "name": "Juju Guile",
+   "q": "COMMON",
+   "icon": "inv_misc_monsterscales_13",
+   "effect": "+30 Intelligence, 30 min.",
+   "via": {
+    "id": 12433,
+    "name": "Wildkin E'ko",
+    "per": 1,
+    "quest": 4807
+   }
+  },
+  "12459": {
+   "cat": "juju",
+   "name": "Juju Escape",
+   "q": "COMMON",
+   "icon": "inv_misc_monsterscales_17",
+   "effect": "+5 % esquive pendant 10 s.",
+   "via": {
+    "id": 12435,
+    "name": "Ice Thistle E'ko",
+    "per": 1,
+    "quest": 4805
+   }
+  },
+  "12455": {
+   "cat": "juju",
+   "name": "Juju Ember",
+   "q": "COMMON",
+   "icon": "inv_misc_monsterscales_15",
+   "effect": "+15 résistance au feu, 10 min.",
+   "via": {
+    "id": 12432,
+    "name": "Shardtooth E'ko",
+    "per": 1,
+    "quest": 4803
+   }
+  },
+  "12457": {
+   "cat": "juju",
+   "name": "Juju Chill",
+   "q": "COMMON",
+   "icon": "inv_misc_monsterscales_09",
+   "effect": "+15 résistance au givre, 10 min.",
+   "via": {
+    "id": 12434,
+    "name": "Chillwind E'ko",
+    "per": 1,
+    "quest": 4804
+   }
   }
  },
  "specs": [
@@ -693,6 +789,21 @@
      12820,
      1,
      "Puissance d'attaque"
+    ],
+    [
+     12451,
+     0,
+     "Lié quand ramassé : achète l'E'ko à l'HV et rends-le à Witch Doctor Mau'ari (1 E'ko = 1 Juju)."
+    ],
+    [
+     12460,
+     0,
+     "Sur Classic, ne se cumulait pas avec Winterfall Firewater : à vérifier sur Forever."
+    ],
+    [
+     12450,
+     1,
+     ""
     ],
     [
      13442,
@@ -767,6 +878,21 @@
      12820,
      1,
      "Puissance d'attaque"
+    ],
+    [
+     12451,
+     0,
+     "Lié quand ramassé : achète l'E'ko à l'HV et rends-le à Witch Doctor Mau'ari (1 E'ko = 1 Juju)."
+    ],
+    [
+     12460,
+     0,
+     "Sur Classic, ne se cumulait pas avec Winterfall Firewater : à vérifier sur Forever."
+    ],
+    [
+     12450,
+     1,
+     ""
     ],
     [
      13442,
@@ -868,6 +994,21 @@
      ""
     ],
     [
+     12451,
+     0,
+     "Lié quand ramassé : achète l'E'ko à l'HV et rends-le à Witch Doctor Mau'ari (1 E'ko = 1 Juju)."
+    ],
+    [
+     12460,
+     0,
+     "Sur Classic, ne se cumulait pas avec Winterfall Firewater : à vérifier sur Forever."
+    ],
+    [
+     12459,
+     2,
+     "Esquive"
+    ],
+    [
      12404,
      0,
      "Arme tranchante"
@@ -960,6 +1101,26 @@
      10646,
      2,
      "Ingénieur"
+    ],
+    [
+     12460,
+     0,
+     "Lié quand ramassé : achète l'E'ko à l'HV et rends-le à Witch Doctor Mau'ari (1 E'ko = 1 Juju). Sur Classic, ne se cumulait pas avec Winterfall Firewater : à vérifier sur Forever."
+    ],
+    [
+     12450,
+     1,
+     ""
+    ],
+    [
+     12451,
+     1,
+     ""
+    ],
+    [
+     12459,
+     2,
+     "Esquive"
     ]
    ]
   },
@@ -1039,6 +1200,26 @@
      10646,
      2,
      "Ingénieur"
+    ],
+    [
+     12460,
+     0,
+     "Lié quand ramassé : achète l'E'ko à l'HV et rends-le à Witch Doctor Mau'ari (1 E'ko = 1 Juju). Sur Classic, ne se cumulait pas avec Winterfall Firewater : à vérifier sur Forever."
+    ],
+    [
+     12450,
+     1,
+     ""
+    ],
+    [
+     12451,
+     1,
+     ""
+    ],
+    [
+     12459,
+     2,
+     "Esquive"
     ]
    ]
   },
@@ -1118,6 +1299,26 @@
      10646,
      2,
      "Ingénieur"
+    ],
+    [
+     12460,
+     0,
+     "Lié quand ramassé : achète l'E'ko à l'HV et rends-le à Witch Doctor Mau'ari (1 E'ko = 1 Juju). Sur Classic, ne se cumulait pas avec Winterfall Firewater : à vérifier sur Forever."
+    ],
+    [
+     12450,
+     1,
+     ""
+    ],
+    [
+     12451,
+     1,
+     ""
+    ],
+    [
+     12459,
+     2,
+     "Esquive"
     ]
    ]
   },
@@ -1212,6 +1413,16 @@
      20520,
      1,
      ""
+    ],
+    [
+     12460,
+     0,
+     "Compte aussi à distance. Lié quand ramassé : achète l'E'ko à l'HV et rends-le à Witch Doctor Mau'ari (1 E'ko = 1 Juju)."
+    ],
+    [
+     12458,
+     1,
+     "Intelligence : mana"
     ]
    ]
   },
@@ -1306,6 +1517,16 @@
      20520,
      1,
      ""
+    ],
+    [
+     12460,
+     0,
+     "Compte aussi à distance. Lié quand ramassé : achète l'E'ko à l'HV et rends-le à Witch Doctor Mau'ari (1 E'ko = 1 Juju)."
+    ],
+    [
+     12458,
+     1,
+     "Intelligence : mana"
     ]
    ]
   },
@@ -1400,6 +1621,16 @@
      20520,
      1,
      ""
+    ],
+    [
+     12460,
+     0,
+     "Compte aussi à distance. Lié quand ramassé : achète l'E'ko à l'HV et rends-le à Witch Doctor Mau'ari (1 E'ko = 1 Juju)."
+    ],
+    [
+     12458,
+     1,
+     "Intelligence : mana"
     ]
    ]
   },
@@ -1489,6 +1720,11 @@
      20520,
      1,
      ""
+    ],
+    [
+     12458,
+     1,
+     "Lié quand ramassé : achète l'E'ko à l'HV et rends-le à Witch Doctor Mau'ari (1 E'ko = 1 Juju)."
     ]
    ]
   },
@@ -1578,6 +1814,11 @@
      20520,
      1,
      ""
+    ],
+    [
+     12458,
+     1,
+     "Lié quand ramassé : achète l'E'ko à l'HV et rends-le à Witch Doctor Mau'ari (1 E'ko = 1 Juju)."
     ],
     [
      6373,
@@ -1672,6 +1913,11 @@
      20520,
      1,
      ""
+    ],
+    [
+     12458,
+     1,
+     "Lié quand ramassé : achète l'E'ko à l'HV et rends-le à Witch Doctor Mau'ari (1 E'ko = 1 Juju)."
     ]
    ]
   },
@@ -1741,6 +1987,11 @@
      20520,
      0,
      ""
+    ],
+    [
+     12458,
+     1,
+     "Lié quand ramassé : achète l'E'ko à l'HV et rends-le à Witch Doctor Mau'ari (1 E'ko = 1 Juju)."
     ]
    ]
   },
@@ -1810,6 +2061,11 @@
      20520,
      0,
      ""
+    ],
+    [
+     12458,
+     1,
+     "Lié quand ramassé : achète l'E'ko à l'HV et rends-le à Witch Doctor Mau'ari (1 E'ko = 1 Juju)."
     ]
    ]
   },
@@ -1879,6 +2135,11 @@
      20520,
      0,
      ""
+    ],
+    [
+     12458,
+     1,
+     "Lié quand ramassé : achète l'E'ko à l'HV et rends-le à Witch Doctor Mau'ari (1 E'ko = 1 Juju)."
     ]
    ]
   },
@@ -1953,6 +2214,11 @@
      20520,
      0,
      ""
+    ],
+    [
+     12458,
+     1,
+     "Lié quand ramassé : achète l'E'ko à l'HV et rends-le à Witch Doctor Mau'ari (1 E'ko = 1 Juju)."
     ]
    ]
   },
@@ -2027,6 +2293,11 @@
      20520,
      0,
      ""
+    ],
+    [
+     12458,
+     1,
+     "Lié quand ramassé : achète l'E'ko à l'HV et rends-le à Witch Doctor Mau'ari (1 E'ko = 1 Juju)."
     ]
    ]
   },
@@ -2106,6 +2377,11 @@
      20520,
      1,
      ""
+    ],
+    [
+     12458,
+     1,
+     "Lié quand ramassé : achète l'E'ko à l'HV et rends-le à Witch Doctor Mau'ari (1 E'ko = 1 Juju)."
     ]
    ]
   },
@@ -2185,6 +2461,11 @@
      20520,
      0,
      ""
+    ],
+    [
+     12458,
+     1,
+     "Lié quand ramassé : achète l'E'ko à l'HV et rends-le à Witch Doctor Mau'ari (1 E'ko = 1 Juju)."
     ]
    ]
   },
@@ -2264,6 +2545,16 @@
      20520,
      1,
      ""
+    ],
+    [
+     12451,
+     0,
+     "Lié quand ramassé : achète l'E'ko à l'HV et rends-le à Witch Doctor Mau'ari (1 E'ko = 1 Juju)."
+    ],
+    [
+     12460,
+     0,
+     "Sur Classic, ne se cumulait pas avec Winterfall Firewater : à vérifier sur Forever."
     ]
    ]
   },
@@ -2328,6 +2619,21 @@
      10646,
      2,
      "Ingénieur"
+    ],
+    [
+     12451,
+     0,
+     "Lié quand ramassé : achète l'E'ko à l'HV et rends-le à Witch Doctor Mau'ari (1 E'ko = 1 Juju)."
+    ],
+    [
+     12460,
+     0,
+     "Sur Classic, ne se cumulait pas avec Winterfall Firewater : à vérifier sur Forever."
+    ],
+    [
+     12459,
+     2,
+     "Esquive"
     ]
    ]
   },
@@ -2402,6 +2708,11 @@
      20520,
      0,
      ""
+    ],
+    [
+     12458,
+     1,
+     "Lié quand ramassé : achète l'E'ko à l'HV et rends-le à Witch Doctor Mau'ari (1 E'ko = 1 Juju)."
     ]
    ]
   },
@@ -2471,6 +2782,11 @@
      20520,
      0,
      ""
+    ],
+    [
+     12458,
+     1,
+     "Lié quand ramassé : achète l'E'ko à l'HV et rends-le à Witch Doctor Mau'ari (1 E'ko = 1 Juju)."
     ]
    ]
   },
@@ -2664,6 +2980,16 @@
      20520,
      0,
      ""
+    ],
+    [
+     12451,
+     1,
+     "Lié quand ramassé : achète l'E'ko à l'HV et rends-le à Witch Doctor Mau'ari (1 E'ko = 1 Juju)."
+    ],
+    [
+     12460,
+     1,
+     "Sur Classic, ne se cumulait pas avec Winterfall Firewater : à vérifier sur Forever."
     ]
    ]
   },
@@ -2733,6 +3059,11 @@
      20520,
      0,
      ""
+    ],
+    [
+     12458,
+     1,
+     "Lié quand ramassé : achète l'E'ko à l'HV et rends-le à Witch Doctor Mau'ari (1 E'ko = 1 Juju)."
     ]
    ]
   },
@@ -2817,6 +3148,21 @@
      20520,
      0,
      ""
+    ],
+    [
+     12451,
+     0,
+     "Lié quand ramassé : achète l'E'ko à l'HV et rends-le à Witch Doctor Mau'ari (1 E'ko = 1 Juju)."
+    ],
+    [
+     12460,
+     1,
+     "Sur Classic, ne se cumulait pas avec Winterfall Firewater : à vérifier sur Forever."
+    ],
+    [
+     12450,
+     1,
+     ""
     ]
    ]
   },
@@ -2891,6 +3237,11 @@
      20520,
      0,
      ""
+    ],
+    [
+     12458,
+     1,
+     "Lié quand ramassé : achète l'E'ko à l'HV et rends-le à Witch Doctor Mau'ari (1 E'ko = 1 Juju)."
     ]
    ]
   }
@@ -2935,6 +3286,16 @@
    13461,
    2,
    ""
+  ],
+  [
+   12455,
+   2,
+   "Onyxia, Ragnaros : feu. Lié quand ramassé : achète l'E'ko à l'HV et rends-le à Witch Doctor Mau'ari (1 E'ko = 1 Juju)."
+  ],
+  [
+   12457,
+   2,
+   "Combats de givre. Lié quand ramassé : achète l'E'ko à l'HV et rends-le à Witch Doctor Mau'ari (1 E'ko = 1 Juju)."
   ],
   [
    13446,

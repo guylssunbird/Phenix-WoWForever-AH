@@ -178,6 +178,9 @@ table.x.cx tbody tr{cursor:default}
 table.x.cx td.eff{white-space:normal;text-align:left;color:var(--mute);font-size:13px;min-width:16em}
 table.x.cx td.who{white-space:normal;text-align:left;font-size:13px;min-width:12em}
 table.x.cx th.l{text-align:left}
+.via{display:block;font-size:12px;color:var(--mute);margin-top:2px}
+.via .ico{display:inline-grid;width:16px;height:16px;vertical-align:-3px;margin-right:4px}
+.via .nm{font-size:12px}
 .cnotes{margin:0;padding-left:16px;font-size:13px;color:var(--mute)}
 .cnotes li{display:list-item;border:0;padding:1px 0}
 @media(max-width:700px){.crow{grid-template-columns:22px minmax(0,1fr)}.crow .r{grid-column:2;flex-direction:row;align-items:center;gap:8px;flex-wrap:wrap}}
@@ -639,14 +642,19 @@ const KROLES = ["Tank", "Soigneur", "DPS mêlée", "DPS distance", "Lanceur"];
 const KPICK = ["", "Alternative", "Situationnel"];
 const slug = s => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 function kItem(id) { const it = K.items[id] || {name: "Objet n° " + id}; return {...it, id}; }
+function kVia(it) {
+  // Juju lié quand ramassé : on l'obtient avec un E'ko acheté à l'HV.
+  const v = it.via;
+  return v ? `<span class="via">via ${v.per > 1 ? v.per + " × " : ""}${icon({...v, q: "COMMON"})}${link({...v, q: "COMMON"})}${v.qty ? `, ${n(v.qty)} en vente` : ""}</span>` : "";
+}
 function kPrice(it) {
-  if (it.price == null) return `<span class="chip nah" title="Aucune annonce au dernier relevé">Pas à l'HV</span>`;
+  if (it.price == null) return `<span class="chip nah" title="Aucune annonce au dernier relevé">${it.via ? "Pas d'E'ko à l'HV" : "Pas à l'HV"}</span>`;
   return `${money(it.price)}<span class="why">${it.spd != null ? n(it.spd) + " ventes/j" : ""}${it.habit ? `${it.spd != null ? ", " : ""}habituel ${money(it.habit)}` : ""}</span>`;
 }
 function kRow([id, kind, note]) {
   const it = kItem(id);
-  return `<li class="crow${kind ? " alt" : ""}">${icon(it)}<span>${link(it)}${it.forever ? `<span class="chip fv" title="Objet ajouté par Forever">Forever</span>` : ""}${kind ? `<span class="chip alt">${KPICK[kind]}</span>` : ""}
-    <span class="why">${esc(it.effect || "")}${note ? ` <b>${esc(note)}</b>` : ""}</span></span><span class="r">${kPrice(it)}</span></li>`;
+  return `<li class="crow${kind ? " alt" : ""}">${icon(it)}<span>${link(it)}${it.forever ? `<span class="chip fv" title="Objet ajouté par Forever">Forever</span>` : ""}${kind ? `<span class="chip alt">${KPICK[kind]}</span>` : ""}${it.via ? `<span class="chip" title="Lié quand ramassé">Lié</span>` : ""}
+    ${kVia(it)}<span class="why">${esc(it.effect || "")}${note ? ` <b>${esc(note)}</b>` : ""}</span></span><span class="r">${kPrice(it)}</span></li>`;
 }
 function kGroups(picks) {
   return K.categories.map(([c, lab]) => {
@@ -662,7 +670,7 @@ function kSpecView(cls) {
   const basket = [], missing = [];
   for (const [c] of K.categories) {
     const rows = main.filter(p => K.items[p[0]].cat === c);
-    const take = c === "elixir" ? rows : rows.slice(0, 1);
+    const take = c === "elixir" || c === "juju" ? rows : rows.slice(0, 1);
     for (const p of take) (K.items[p[0]].price != null ? basket : missing).push(p[0]);
   }
   const total = basket.reduce((a, id) => a + K.items[id].price, 0);
@@ -670,7 +678,7 @@ function kSpecView(cls) {
   return `<section class="panel"><div class="ph"><h2>${esc(sp.class)} ${esc(sp.spec)} <small>${esc(sp.role)}</small></h2>
       <p class="cap">${src} <span class="conf ${esc(sp.confidence)}">${sp.confidence === "likely" ? "Probable" : "Pari : liste adaptée d'une spé proche"}</span></p></div>
     <div class="pb">${kGroups(sp.picks)}
-      <div class="basket"><span>Panier d'une soirée : un exemplaire de chaque choix principal (flacon, élixirs, potion, nourriture, arme)${missing.length ? `, sans ${missing.length} objet${missing.length > 1 ? "s" : ""} absent${missing.length > 1 ? "s" : ""} de l'HV` : ""}.</span>${money(total)}</div></div></section>
+      <div class="basket"><span>Panier d'une soirée : un exemplaire de chaque choix principal (flacon, élixirs, potion, nourriture, arme, Juju)${missing.length ? `, sans ${missing.length} objet${missing.length > 1 ? "s" : ""} absent${missing.length > 1 ? "s" : ""} de l'HV` : ""}.</span>${money(total)}</div></div></section>
     <section class="panel"><div class="ph"><h2>Pour tout le raid</h2><p class="cap">Selon les boss</p></div><div class="pb"><ol>${K.everyone.map(kRow).join("")}</ol></div></section>`;
 }
 function kSummary() {
@@ -694,7 +702,7 @@ function kSummary() {
     return `<section class="panel"><div class="ph"><h2>${esc(lab)} <small>${rows.length}</small></h2></div><div class="pb"><div class="xscroll"><table class="x cx">
       <thead><tr><th class="l">Objet</th><th class="l">Effet</th><th class="l">Choix principal de</th><th>Spés</th><th>Prix HV</th><th>Habituel</th><th>Ventes/j</th></tr></thead><tbody>
       ${rows.map(id => { const it = kItem(id), u = uses[id];
-        return `<tr><td><span class="obj">${icon(it)}${link(it)}</span>${it.forever ? `<span class="chip fv">Forever</span>` : ""}</td><td class="eff">${esc(it.effect)}</td>
+        return `<tr><td><span class="obj">${icon(it)}${link(it)}</span>${it.forever ? `<span class="chip fv">Forever</span>` : ""}${kVia(it)}</td><td class="eff">${esc(it.effect)}</td>
         <td class="who">${u.main.length ? esc(who(u.main)) : `<span class="why">Alternative seulement${u.alt.length ? " : " + esc(who(u.alt)) : ""}</span>`}</td>
         <td>${u.main.length}${u.alt.length ? `<span class="sub">+${u.alt.length} alt.</span>` : ""}</td>
         <td>${it.price != null ? money(it.price) : `<span class="chip nah">Pas à l'HV</span>`}</td><td>${it.habit ? money(it.habit) : "–"}</td><td>${it.spd != null ? n(it.spd) : "–"}</td></tr>`; }).join("")}
@@ -705,7 +713,20 @@ function kSummary() {
     <section class="panel"><div class="ph"><h2>Tous les consommables</h2><p class="cap">${n(ids.length)} objets, dont ${n(nOnAh)} en vente au dernier relevé</p></div><div class="pb">
       <div class="cfil"><div class="per" id="cRoles">${["", ...KROLES].map(r => `<button data-r="${esc(r)}" aria-pressed="${r === kRole}">${r || "Tous les rôles"}</button>`).join("")}</div>
       <label class="budget"><input type="checkbox" id="cFv" ${kForever ? "checked" : ""}> Seulement les objets de Forever</label></div>
-      <p class="cap">Triés par nombre de spés qui en font un choix principal. Prix HV : moyenne des 15 % d'unités les moins chères au dernier relevé.</p></div></section>${body}`;
+      <p class="cap">Triés par nombre de spés qui en font un choix principal. Prix HV : moyenne des 15 % d'unités les moins chères au dernier relevé.</p></div></section>${kEko()}${body}`;
+}
+function kEko() {
+  // Les E'ko suivis pour les Juju : écart au prix habituel TSM, du plus cher au moins cher.
+  const rows = Object.entries(K.items).filter(([, it]) => it.via).map(([id, it]) => kItem(id)).sort((a, b) => (b.via.price || 0) - (a.via.price || 0));
+  if (!rows.length) return "";
+  const gap = v => v.price && v.habit ? Math.round((v.price / v.habit - 1) * 100) : null;
+  return `<section class="panel"><div class="ph"><h2>E'ko de Berceau-de-l'Hiver <small>${rows.length}</small></h2><p class="cap">1 E'ko = 1 Juju chez Witch Doctor Mau'ari</p></div><div class="pb"><div class="xscroll"><table class="x cx">
+    <thead><tr><th class="l">E'ko</th><th class="l">Donne</th><th class="l">Effet du Juju</th><th>Prix HV</th><th>Habituel</th><th>Écart</th><th>En vente</th><th>Ventes/j</th></tr></thead><tbody>
+    ${rows.map(it => { const v = it.via, g = gap(v);
+      return `<tr><td><span class="obj">${icon({...v, q: "COMMON"})}${link({...v, q: "COMMON"})}</span></td><td><span class="obj">${icon(it)}${link(it)}</span></td><td class="eff">${esc(it.effect)}</td>
+      <td>${v.price != null ? money(v.price) : `<span class="chip nah">Pas à l'HV</span>`}</td><td>${v.habit ? money(v.habit) : "–"}</td>
+      <td class="${g == null ? "" : g > 0 ? "up" : g < 0 ? "down" : ""}">${g == null ? "–" : (g > 0 ? "+" : g < 0 ? "−" : "") + Math.abs(g) + " %"}</td><td>${n(v.qty || 0)}</td><td>${v.spd != null ? n(v.spd) : "–"}</td></tr>`; }).join("")}
+    </tbody></table></div></div></section>`;
 }
 function drawConsos() {
   const classes = [...new Set(K.specs.map(s => s.class))];
