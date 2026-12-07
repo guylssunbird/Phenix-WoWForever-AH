@@ -203,6 +203,8 @@ def build_consumables(db, snap_now: int, path: str) -> dict:
     except (OSError, ValueError):
         return {}
     ids = [int(k) for k in data.get("items", {})]
+    # Juju liés quand ramassés : on suit l'E'ko qui les donne chez Witch Doctor Mau'ari.
+    ids += [it["via"]["id"] for it in data.get("items", {}).values() if it.get("via")]
     if not ids:
         return {}
     marks = ",".join("?" * len(ids))
@@ -216,10 +218,24 @@ def build_consumables(db, snap_now: int, path: str) -> dict:
         reg = {r[0]: r[1] for r in db.execute(f"SELECT item_id, sold_per_day FROM tsm_region WHERE item_id IN ({marks})", ids)}
     except Exception:
         tsm, reg = {}, {}
+    def market(i):
+        cur = now.get(i)
+        return {"price": (cur[0] or cur[1]) if cur else None, "qty": cur[2] if cur else 0,
+                "habit": tsm.get(i), "spd": round(reg[i], 1) if reg.get(i) else None}
+
     items = {}
     for k, it in data["items"].items():
         i = int(k)
         cur, m = now.get(i), meta.get(i)
+        if it.get("via"):
+            # Prix d'un Juju = prix des E'ko qu'il coûte (per E'ko par Juju).
+            v = it["via"]
+            em, per = market(v["id"]), v.get("per", 1)
+            items[k] = {**it, "icon": f"https://wow.zamimg.com/images/wow/icons/medium/{it['icon']}.jpg",
+                        "via": {**v, **em, "icon": "https://wow.zamimg.com/images/wow/icons/medium/inv_stone_01.jpg"},
+                        "price": em["price"] * per if em["price"] else None, "qty": em["qty"] // per,
+                        "habit": em["habit"] * per if em["habit"] else None, "spd": em["spd"], "forever": False}
+            continue
         items[k] = {
             **it,
             "name": it["name"],               # nom anglais du catalogue (Wowhead Forever), comme le reste du site
