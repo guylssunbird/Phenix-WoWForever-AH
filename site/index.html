@@ -200,6 +200,8 @@ table.x th:first-child,table.x td:first-child{text-align:left}
 table.x td{padding:5px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
 table.x tbody tr:nth-child(even){background:#1d1512}
 table.x .obj{display:flex;align-items:center;gap:8px;max-width:22em}
+table.x td.verdict,#xhead th:last-child{text-align:left}
+table.x td.verdict .sub{white-space:nowrap}
 table.x .obj .nm{overflow:hidden;text-overflow:ellipsis}
 table.x .sub{display:block;font-size:12px;color:var(--mute)}
 table.x tbody tr{cursor:pointer}
@@ -445,7 +447,7 @@ h1{background:linear-gradient(180deg,#e9d6a0,#c8a660 60%,#9a7a3e);-webkit-backgr
       <div class="xscroll"><table class="x"><thead><tr id="xhead"></tr></thead><tbody id="xbody"></tbody></table></div>
     </section>
     <button class="more" id="xmore" hidden>Afficher 100 de plus</button>
-    <p class="cap">Prix de marché : moyenne des 15 % d'unités les moins chères. Variation calculée seulement si l'objet a au moins 2 annonces aux deux relevés. Volume : annonces disparues sur 24 h, estimation haute. Courbe : prix de marché sur les 7 derniers jours. Ventes par jour : toute la région EU, Pricing data from <a class="gold" href="https://tradeskillmaster.com" target="_blank" rel="noopener">TradeSkillMaster</a>.</p>
+    <p class="cap">Prix de marché : moyenne des 15 % d'unités les moins chères. Variation calculée seulement si l'objet a au moins 2 annonces aux deux relevés. Volume : annonces disparues sur 24 h, estimation haute. Courbe : prix de marché sur les 7 derniers jours. Conseil : même verdict que l'onglet Conseils (plan d'événement s'il y en a un, sinon prix actuel comparé au prix habituel TSM), survole-le pour la raison ; « – » quand l'objet se vend trop peu. Cuirs et tissus restent à garder. Ventes par jour : toute la région EU, Pricing data from <a class="gold" href="https://tradeskillmaster.com" target="_blank" rel="noopener">TradeSkillMaster</a>.</p>
   </div>
 </div></div>
 
@@ -833,7 +835,16 @@ const XCOLS = [
   {k: "vol", label: "Volume 24 h", v: r => r[11]},
   {k: "spd", label: "Ventes/j EU", v: r => r[14]},
   {k: "qty", label: "En vente", v: r => r[6]},
+  {k: "verdict", label: "Conseil", v: r => r[17] ? VORDER.indexOf(r[17][0]) : null, asc: true},
 ];
+const VORDER = ["acheter", "vendre", "garder", "attendre"];
+// Verdict du même calcul que l'onglet Conseils (événements, puis « Que vendre » / « Qu'acheter », puis prix habituel).
+function verdictCell(v) {
+  if (!v) return `<td class="verdict" title="Pas de verdict : trop peu de ventes ou pas de données TSM.">–</td>`;
+  const [a, lim, w] = v, why = (X.verdict_why || [])[w] || "";
+  const pre = a === "vendre" || a === "garder" ? "pas sous" : "au plus";
+  return `<td class="verdict" title="${esc(why)}"><span class="act ${esc(a)}">${esc(a)}</span>${lim ? `<span class="sub">${pre} ${money(lim)}</span>` : ""}</td>`;
+}
 function trendOf(sp) {
   const pts = sp.filter(x => x != null);
   return pts.length < 2 ? null : pts[pts.length - 1] / pts[0] - 1;
@@ -862,7 +873,7 @@ function xRender() {
     `<th ${c.k === xSort.k ? `aria-sort="${xSort.dir > 0 ? "ascending" : "descending"}"` : ""}><button data-k="${c.k}">${c.label}${c.k === xSort.k ? (xSort.dir > 0 ? " ▲" : " ▼") : ""}</button></th>`).join("");
   document.querySelectorAll("#xhead button").forEach(b => b.addEventListener("click", () => {
     const c = XCOLS.find(c => c.k === b.dataset.k);
-    xSort = xSort.k === c.k ? {k: c.k, dir: -xSort.dir} : {k: c.k, dir: c.txt ? 1 : -1};
+    xSort = xSort.k === c.k ? {k: c.k, dir: -xSort.dir} : {k: c.k, dir: c.txt || c.asc ? 1 : -1};
     xRender();
   }));
   const chg = x => `<span class="${cls(x)}">${pct(x)}</span>`;
@@ -874,7 +885,8 @@ function xRender() {
       <td>${spark(r[15])}</td>
       <td class="gold">${r[11] ? po(r[11] / 10000) : "–"}${r[12] ? `<span class="sub">${n(r[12])} u.</span>` : ""}</td>
       <td>${r[14] != null ? n(r[14]) : "–"}</td>
-      <td>${n(r[6])}<span class="sub">${n(r[7])} annonces</span></td></tr>`;
+      <td>${n(r[6])}<span class="sub">${n(r[7])} annonces</span></td>
+      ${verdictCell(r[17])}</tr>`;
   }).join("") || `<tr><td colspan="${XCOLS.length}" class="empty">Aucun objet ne correspond.</td></tr>`;
   const more = document.getElementById("xmore");
   more.hidden = rows.length <= xShown;

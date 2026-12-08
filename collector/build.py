@@ -43,17 +43,44 @@ MIN_SOLD_PER_DAY = 5     # ventes par jour dans la région (TSM)
 MIN_SALE_RATE = 0.2      # part des annonces qui finissent vendues (TSM)
 
 
-def build_advice(db, house: int, snap_now: int, ref_item) -> dict:
-    """Que vendre / Qu'acheter, à partir des moyennes publiques de TSM et du dernier relevé."""
+KEEP_CATEGORIES = {"cuir": "Travail du cuir", "tissu": "Couture"}   # Greg garde cuirs et tissus pour ses persos secondaires
+# Produits des recharges (Mooncloth, Cured Rugged Hide, Refined Deeprock Salt) : faits pour être vendus.
+KEEP_EXCEPT = {14342, 15407, 15409}
+
+
+def build_advice(db, house: int, snap_now: int, ref_item, meta: dict | None = None,
+                 events: list | None = None) -> tuple[dict, dict]:
+    """Que vendre / Qu'acheter, à partir des moyennes publiques de TSM et du dernier relevé.
+
+    Renvoie aussi un verdict par objet ({id: (action, limite, raison)}), le même que celui de
+    l'onglet Conseils, repris ligne à ligne dans l'onglet Expert. Priorité : plan d'événement,
+    puis les règles « Que vendre » / « Qu'acheter », puis garder / attendre selon le prix habituel."""
+    meta = meta or {}
+    verdicts: dict[int, tuple] = {}
+    # Plans d'événement (calendrier de raid) : plus précis que la règle générale, ils passent devant.
+    for ev in events or []:
+        for g in ev["groups"]:
+            for it in g["items"]:
+                verdicts.setdefault(it["id"], (it["action"], it["limit"], it["why"]))
+
+    def keep(item_id):
+        """Cuir et tissu : jamais « vendre » ni « attendre », Greg les garde pour ses persos secondaires."""
+        cat = meta.get(item_id, {}).get("category")
+        v = verdicts.get(item_id)
+        if cat in KEEP_CATEGORIES and item_id not in KEEP_EXCEPT and v and v[0] != "acheter":
+            verdicts[item_id] = ("garder", None, f"Gardé pour monter {KEEP_CATEGORIES[cat]} sur tes persos secondaires.")
+
     try:
         realm = {r[0]: r[1:] for r in db.execute(
             "SELECT item_id, market, historical, updated_at FROM tsm_realm")}
         region = {r[0]: r[1:] for r in db.execute(
             "SELECT item_id, avg_sale, sale_rate, sold_per_day, updated_at FROM tsm_region")}
     except Exception:
-        return {"available": False}
+        realm = region = {}
     if not realm or not region:
-        return {"available": False}
+        for i in list(verdicts):
+            keep(i)
+        return {"available": False}, verdicts
 
     # Seulement consommables et composants : l'équipement a des variantes (« de l'ours »,
     # « des éléments »...) qui partagent un numéro d'objet, leurs prix ne se comparent pas.
@@ -62,18 +89,27 @@ def build_advice(db, house: int, snap_now: int, ref_item) -> dict:
         "SELECT item_id, min_unit, quantity FROM item_stats WHERE snapshot_id = ?", (snap_now,))
         if r[0] in tradable}
 
-    sell = []
+    sell, base = [], {}
     for item_id, (min_unit, qty) in current.items():
         if item_id not in realm or item_id not in region:
             continue
         market, historical, _ = realm[item_id]
         avg_sale, rate, spd, _ = region[item_id]
         ref = max(market or 0, historical or 0)
-        if not ref or (spd or 0) < MIN_SOLD_PER_DAY or (rate or 0) < MIN_SALE_RATE:
-            continue
+        if not ref or (spd or 0) < MIN_SOLD_PER_DAY:
+            continue                                             # trop peu de ventes : pas de verdict
         ratio = min_unit / ref
-        if ratio >= SELL_RATIO:
+        if ratio >= SELL_RATIO and (rate or 0) >= MIN_SALE_RATE:
             sell.append(((ratio - 1) * ref * min(spd, 200), item_id, min_unit, ref, ratio - 1))
+            base[item_id] = ("vendre", ref, f"+{round((ratio - 1) * 100)} % au-dessus de l'habitude : vends maintenant, pas sous la limite.")
+        elif ratio < 1:
+            base[item_id] = ("garder", ref, "Sous le prix habituel : si tu en as, garde-les et vends quand le prix revient à la limite.")
+        else:
+            resale = min(market or ref, historical or ref, avg_sale or market or ref)   # même limite que « Qu'acheter »
+            base[item_id] = ("attendre", int(resale * BUY_RATIO),
+                             "Cher, mais trop peu d'annonces finissent vendues pour conseiller de vendre : attends."
+                             if ratio >= SELL_RATIO else
+                             "Prix normal, ni bonne affaire ni pic : attends une annonce sous la limite pour acheter.")
     sell.sort(reverse=True)
 
     listings: dict[int, list[tuple[int, int]]] = {}
@@ -105,7 +141,17 @@ def build_advice(db, house: int, snap_now: int, ref_item) -> dict:
         if margin < 10000:                                       # moins de 1 po de marge : ignoré
             continue
         buy.append((margin, item_id, qty, limit, int(resale), cost))
+        base[item_id] = ("acheter", limit, f"Annonces sous le prix habituel : achètes-en {qty} au plus à la limite, "
+                                           f"revends vers le prix habituel (marge estimée {margin // 10000} po).")
     buy.sort(reverse=True)
+
+    for item_id, v in base.items():
+        verdicts.setdefault(item_id, v)
+    for item_id in list(verdicts):
+        keep(item_id)
+    # Les listes ne gardent que les objets dont le verdict final est le même : les deux onglets concordent.
+    sell = [x for x in sell if verdicts[x[1]][0] == "vendre"]
+    buy = [x for x in buy if verdicts[x[1]][0] == "acheter"]
 
     any_realm = next(iter(realm.values()))
     return {
@@ -115,7 +161,7 @@ def build_advice(db, house: int, snap_now: int, ref_item) -> dict:
         "sell": [ref_item(i, price=p, floor=f, above=round(a, 3)) for _, i, p, f, a in sell[:12]],
         "buy": [ref_item(i, quantity=q, max_price=l, resale=r, cost=c, margin=m)
                 for m, i, q, l, r, c in buy[:30]],
-    }
+    }, verdicts
 
 
 BUY_MAX = 1.10          # on achète jusqu'à 10 % au-dessus du prix habituel
@@ -424,7 +470,7 @@ SPARK_POINTS = 28
 ICON_BASE = "https://render.worldofwarcraft.com/"
 
 
-def build_expert(db, house: int, snap_now: int, t_now: int, meta: dict, eligible) -> dict:
+def build_expert(db, house: int, snap_now: int, t_now: int, meta: dict, eligible, verdicts: dict | None = None) -> dict:
     """Table complète de l'onglet Expert : un objet par ligne, colonnes compactes."""
     def stats(snap_id):
         return {r[0]: r[1:] for r in db.execute(
@@ -474,6 +520,18 @@ def build_expert(db, house: int, snap_now: int, t_now: int, meta: dict, eligible
             return None
         return round(cur[1] / r[1] - 1, 4)
 
+    whys: list[str] = []                     # raisons des verdicts, partagées entre lignes (indice dans la ligne)
+    why_ix: dict[str, int] = {}
+
+    def verdict(item_id):
+        v = (verdicts or {}).get(item_id)
+        if not v:
+            return None
+        k = why_ix.setdefault(v[2], len(whys))
+        if k == len(whys):
+            whys.append(v[2])
+        return [v[0], round(v[1]) if v[1] else None, k]
+
     rows = []
     for item_id, (min_unit, market, qty, listings) in now.items():
         m = meta.get(item_id, {})
@@ -484,7 +542,7 @@ def build_expert(db, house: int, snap_now: int, t_now: int, meta: dict, eligible
                      m.get("category"), min_unit, market, qty, listings,
                      change(item_id, "1h"), change(item_id, "24h"), change(item_id, "7j"),
                      g[0] or 0, g[1] or 0, tsm.get(item_id), round(spd[item_id], 1) if spd.get(item_id) else None,
-                     spark[item_id], m.get("quality")])
+                     spark[item_id], m.get("quality"), verdict(item_id)])
     rows.sort(key=lambda r: -(r[11] or 0))
     return {
         "snapshot_at": t_now,
@@ -492,7 +550,8 @@ def build_expert(db, house: int, snap_now: int, t_now: int, meta: dict, eligible
         "refs": {k: v[1] for k, v in refs.items()},
         "spark_at": [s[1] for s in snaps],
         "columns": ["id", "name", "icon", "category", "min", "market", "quantity", "listings",
-                    "ch1h", "ch24h", "ch7j", "gone_copper_24h", "gone_qty_24h", "tsm_market", "tsm_sold_per_day", "spark", "quality"],
+                    "ch1h", "ch24h", "ch7j", "gone_copper_24h", "gone_qty_24h", "tsm_market", "tsm_sold_per_day", "spark", "quality", "verdict"],
+        "verdict_why": whys,
         "categories": [[k, label] for k, label in CATEGORIES],
         "rows": rows,
     }
@@ -647,10 +706,10 @@ def build(db_path: str, house_id: int | None, overrides_path: str) -> dict:
             "blocks": [[ref_item(i)["id"], round(v / 10000), round(changes[i], 4)] for i, v in blocks],
         }
 
-    advice = build_advice(db, house, snap_now, ref_item)
-    expert = build_expert(db, house, snap_now, t_now, meta, eligible)
-    crafts = build_crafts(db, snap_now, os.path.join(os.path.dirname(overrides_path) or ".", "recipes.json"))
     events = build_events(db, snap_now, t_now, ref_item, os.path.join(os.path.dirname(overrides_path) or ".", "events.json"))
+    advice, verdicts = build_advice(db, house, snap_now, ref_item, meta, events)
+    expert = build_expert(db, house, snap_now, t_now, meta, eligible, verdicts)
+    crafts = build_crafts(db, snap_now, os.path.join(os.path.dirname(overrides_path) or ".", "recipes.json"))
     consumables = build_consumables(db, snap_now, os.path.join(os.path.dirname(overrides_path) or ".", "consumables.json"))
 
     notes = ["Volumes et « plus échangés » sont des estimations : annonces disparues entre deux relevés, "
