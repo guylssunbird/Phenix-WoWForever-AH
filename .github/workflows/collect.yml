@@ -35,10 +35,16 @@ jobs:
 
       # La base SQLite vit sur la branche « data », réécrite à chaque passage
       # (un seul commit) pour que l'historique git ne grossisse pas.
+      # Elle y est compressée (ah.sqlite.gz) : brute, elle dépasse la limite
+      # de 100 Mo par fichier de GitHub (11/12). Repli sur l'ancien ah.sqlite.
       - name: Récupérer la base
         run: |
           if git fetch --depth 1 origin data 2>/dev/null; then
-            git show FETCH_HEAD:ah.sqlite > data/ah.sqlite || true
+            if git cat-file -e FETCH_HEAD:ah.sqlite.gz 2>/dev/null; then
+              git show FETCH_HEAD:ah.sqlite.gz | gunzip > data/ah.sqlite
+            else
+              git show FETCH_HEAD:ah.sqlite > data/ah.sqlite || true
+            fi
           fi
 
       - uses: actions/setup-python@v5
@@ -71,12 +77,13 @@ jobs:
       - name: Sauvegarder la base
         run: |
           tmp=$(mktemp -d)
-          cp data/ah.sqlite "$tmp/"
+          gzip -9 -c data/ah.sqlite > "$tmp/ah.sqlite.gz"
+          ls -l data/ah.sqlite "$tmp/ah.sqlite.gz"
           cd "$tmp"
           git init -q -b data
           git config user.name "releve-hv"
           git config user.email "releve-hv@users.noreply.github.com"
-          git add ah.sqlite
+          git add ah.sqlite.gz
           git commit -qm "Relevé $(date -u +%FT%TZ)"
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" data
 
