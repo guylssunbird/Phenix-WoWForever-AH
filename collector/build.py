@@ -82,9 +82,9 @@ def build_advice(db, house: int, snap_now: int, ref_item, meta: dict | None = No
             keep(i)
         return {"available": False}, verdicts
 
-    # Seulement consommables et composants : l'équipement a des variantes (« de l'ours »,
+    # Seulement consommables, munitions et composants : l'équipement a des variantes (« de l'ours »,
     # « des éléments »...) qui partagent un numéro d'objet, leurs prix ne se comparent pas.
-    tradable = {r[0] for r in db.execute("SELECT item_id FROM items WHERE class_id IN (0, 7)")}
+    tradable = {r[0] for r in db.execute("SELECT item_id FROM items WHERE class_id IN (0, 6, 7)")}
     current = {r[0]: r[1:] for r in db.execute(
         "SELECT item_id, min_unit, quantity FROM item_stats WHERE snapshot_id = ?", (snap_now,))
         if r[0] in tradable}

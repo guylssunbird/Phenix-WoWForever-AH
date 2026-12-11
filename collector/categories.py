@@ -1,6 +1,6 @@
 """Catégories du tableau de bord, à partir de la classe et sous-classe d'objet.
 
-Classes d'objets de l'ère Classic : 0 = Consommable, 7 = Artisanat.
+Classes d'objets de l'ère Classic : 0 = Consommable, 6 = Projectile (flèches, balles), 7 = Artisanat.
 """
 
 CATEGORIES = [
@@ -11,6 +11,7 @@ CATEGORIES = [
     ("nourriture", "Nourriture"),
     ("parchemins", "Parchemins"),
     ("divers", "Divers"),
+    ("munitions", "Munitions"),
     ("tissu", "Tissu"),
     ("metaux", "Métaux et pierres"),
     ("cuir", "Cuir"),
@@ -28,6 +29,8 @@ def category_for(class_id: int | None, subclass_id: int | None) -> str | None:
     """Renvoie la clé de catégorie, ou None si l'objet n'entre pas dans le tableau."""
     if class_id == 0:
         return _CONSUMABLE.get(subclass_id, "divers")
+    if class_id == 6:
+        return "munitions"
     if class_id == 7:
         return _TRADE.get(subclass_id, "autres")
     return None
